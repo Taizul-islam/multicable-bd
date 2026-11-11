@@ -1,0 +1,26 @@
+INFO:     Initialized Async PostgreSQL Engine: localhost:5432/multicable_bd_db
+INFO:     Started server process [1568]
+INFO:     Waiting for application startup.
+INFO:     Database schema initialized successfully.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:49384 - "POST /api/v1/auth/me/device-heartbeat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49385 - "POST /api/v1/auth/me/device-heartbeat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49386 - "DELETE /api/v1/auth/me/active-devices?email=mdtaizulislam50@gmail.com&device_id=firestick-livingroom-01 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49387 - "POST /api/v1/auth/me/device-heartbeat HTTP/1.1" 200 OK
+WARNING:  Unsupported upgrade request.
+INFO:     127.0.0.1:49391 - "GET /api/v1/health/ HTTP/1.1" 307 Temporary Redirect
+WARNING:  Unsupported upgrade request.
+INFO:     127.0.0.1:49391 - "GET /api/v1/health HTTP/1.1" 200 OK
+WARNING:  Unsupported upgrade request.
+INFO:     127.0.0.1:49392 - "GET /api/v1/auth/me/subscription?email=mdtaizulislam50@gmail.com HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49393 - "POST /api/v1/auth/me/device-heartbeat HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49395 - "POST /api/v1/payments/paypal/create-order HTTP/1.1" 200 OK
+WARNING:  Unsupported upgrade request.
+INFO:     127.0.0.1:49398 - "GET /api/v1/channels/tv-slides HTTP/1.1" 200 OK
+WARNING:  Unsupported upgrade request.
+INFO:     127.0.0.1:49399 - "GET /api/v1/admin/movies-content HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [1568]

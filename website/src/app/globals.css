@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #0a1824;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  overflow-x: hidden;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Subtle dot pattern for pricing cards */
+.bg-pricing-dots {
+  background-image: radial-gradient(circle, #fed7aa 1.5px, transparent 1.5px);
+  background-size: 16px 16px;
+}
+
+/* Dotted grid for Channels showcase section */
+.bg-channels-grid {
+  background-color: #172232;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Glassmorphism helpers */
+.glass-panel {
+  background: rgba(18, 30, 46, 0.75);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Staggered bottom-to-top entrance animation for pricing cards */
+@keyframes slideUpStagger {
+  0% {
+    opacity: 0;
+    transform: translateY(48px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-slide-up-stagger {
+  opacity: 0;
+  animation: slideUpStagger 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}

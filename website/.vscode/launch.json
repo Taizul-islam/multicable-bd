@@ -1,0 +1,29 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "1. Next.js Frontend Website",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm run dev",
+      "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "2. FastAPI Backend Service",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "cd backend && source .venv/bin/activate && uvicorn app.main:app --reload --port 8000",
+      "cwd": "${workspaceFolder}"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "🚀 Run Fullstack (Website + Backend)",
+      "configurations": [
+        "1. Next.js Frontend Website",
+        "2. FastAPI Backend Service"
+      ],
+      "stopAll": true
+    }
+  ]
+}
