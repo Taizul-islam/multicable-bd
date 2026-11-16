@@ -227,6 +227,8 @@ export default function ForgotPasswordPage() {
                   type="text"
                   required
                   maxLength={6}
+                  autoComplete="one-time-code"
+                  name="verification-code"
                   placeholder="Enter 6-digit PIN"
                   value={resetCode}
                   onChange={(e) => setResetCode(e.target.value)}
