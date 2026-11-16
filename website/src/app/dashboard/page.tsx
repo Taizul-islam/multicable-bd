@@ -14,8 +14,10 @@ import {
   fetchUserActiveSubscription,
   fetchUserActiveDevices,
   disconnectUserDevice,
+  fetchAdminPlans,
   UserSubscriptionStatus,
   UserDeviceItem,
+  AdminPlan,
 } from "@/utils/adminApi";
 
 export default function DashboardPage() {
@@ -29,6 +31,7 @@ export default function DashboardPage() {
 
   const [subStatus, setSubStatus] = useState<UserSubscriptionStatus | null>(null);
   const [activeDevices, setActiveDevices] = useState<UserDeviceItem[]>([]);
+  const [plans, setPlans] = useState<AdminPlan[]>([]);
   const [disconnectingId, setDisconnectingId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -49,12 +52,14 @@ export default function DashboardPage() {
   }, []);
 
   const loadUserSubAndDevices = async (userEmail: string) => {
-    const [sub, devs] = await Promise.all([
+    const [sub, devs, allPlans] = await Promise.all([
       fetchUserActiveSubscription(userEmail),
       fetchUserActiveDevices(userEmail),
+      fetchAdminPlans(),
     ]);
     if (sub) setSubStatus(sub);
     if (devs) setActiveDevices(devs);
+    if (allPlans) setPlans(allPlans);
   };
 
   const handleDisconnect = async (deviceId: string) => {
@@ -265,6 +270,104 @@ export default function DashboardPage() {
                         </button>
                       </div>
                     ))}
+                  </div>
+                )}
+              </div>
+
+              {/* All Subscription Packages & Active Plan Section */}
+              <div className="rounded-3xl bg-white shadow-xl border border-slate-200/80 p-6 sm:p-8 space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+                  <div>
+                    <span className="text-[10px] font-extrabold text-[#f58220] uppercase tracking-widest block mb-0.5">
+                      SUBSCRIPTION CATALOG &amp; PRICING
+                    </span>
+                    <h3 className="text-lg font-black text-slate-900">Available Subscription Packages</h3>
+                    <p className="text-xs text-slate-500 mt-1">
+                      Explore all available streaming packages. Your currently active plan is highlighted below.
+                    </p>
+                  </div>
+                  <Link
+                    href="/packages"
+                    className="px-4 py-2 rounded-xl bg-orange-50 hover:bg-orange-100 text-[#f58220] font-extrabold text-xs uppercase tracking-wider transition-colors inline-flex items-center gap-1.5 shrink-0"
+                  >
+                    View All Plans <span>→</span>
+                  </Link>
+                </div>
+
+                {plans.length === 0 ? (
+                  <div className="p-8 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-slate-400 text-xs font-bold uppercase tracking-wider">
+                    Loading subscription plans...
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {plans.map((plan) => {
+                      const isActivePlan =
+                        plan.id === subStatus?.plan_id ||
+                        plan.name.toLowerCase() === subStatus?.plan_name?.toLowerCase();
+
+                      return (
+                        <div
+                          key={plan.id}
+                          className={`rounded-2xl p-5 border flex flex-col justify-between transition-all relative overflow-hidden ${
+                            isActivePlan
+                              ? "bg-gradient-to-br from-orange-50/80 via-white to-amber-50/50 border-[#f58220] ring-2 ring-[#f58220]/20 shadow-lg"
+                              : "bg-slate-50 border-slate-200 hover:border-slate-300"
+                          }`}
+                        >
+                          {isActivePlan && (
+                            <div className="absolute top-0 right-0 bg-[#f58220] text-white text-[9px] font-black uppercase tracking-widest px-3 py-1 rounded-bl-xl shadow-xs">
+                              ⭐ Active Plan
+                            </div>
+                          )}
+
+                          <div>
+                            <div className="flex items-center justify-between mb-2">
+                              <h4 className="font-extrabold text-slate-900 text-base">{plan.name}</h4>
+                              <span className="text-lg font-black text-[#f58220]">
+                                ${plan.price.toFixed(2)}
+                              </span>
+                            </div>
+
+                            <p className="text-xs text-slate-600 line-clamp-2 mb-4">
+                              {plan.description}
+                            </p>
+
+                            <div className="space-y-1.5 text-[11px] font-bold text-slate-700 mb-4">
+                              <div className="flex items-center gap-2">
+                                <span className="text-emerald-500">✓</span>
+                                <span>{plan.devices_count} Concurrent Device(s)</span>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <span className="text-emerald-500">✓</span>
+                                <span>{plan.duration_months} Month(s) Duration</span>
+                              </div>
+                              {plan.features?.slice(0, 3).map((feat, idx) => (
+                                <div key={idx} className="flex items-center gap-2">
+                                  <span className="text-emerald-500">✓</span>
+                                  <span>{feat}</span>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div className="pt-3 border-t border-slate-200/60 flex items-center justify-between">
+                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                              {isActivePlan ? "Currently Active" : "Available Plan"}
+                            </span>
+                            <Link
+                              href="/checkout"
+                              className={`px-3.5 py-1.5 rounded-xl font-extrabold text-xs uppercase tracking-wider transition-colors ${
+                                isActivePlan
+                                  ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm"
+                                  : "bg-[#0c1826] hover:bg-[#1b2533] text-white"
+                              }`}
+                            >
+                              {isActivePlan ? "Manage / Renew" : "Select Plan"}
+                            </Link>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
               </div>
