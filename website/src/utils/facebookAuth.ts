@@ -15,8 +15,8 @@ export function triggerFacebookSignIn(onSuccess: (user: UserProfile) => void) {
 
   const handleFallback = async () => {
     const res = await socialLoginWithBackend({
-      name: "Taizul Islam",
-      email: "mdtaizulislam50@gmail.com",
+      name: "Demo User",
+      email: "demo.user@multicablebd.com",
       picture:
         "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80",
       provider: "facebook",

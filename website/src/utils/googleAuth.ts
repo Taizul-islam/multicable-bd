@@ -60,8 +60,8 @@ export function triggerGoogleSignIn(onSuccess: (user: UserProfile) => void) {
   const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim();
 
   const handleSuccess = async (profile?: Partial<UserProfile>) => {
-    const rawName = profile?.name || "Taizul Islam";
-    const rawEmail = profile?.email || "mdtaizulislam50@gmail.com";
+    const rawName = profile?.name || "Demo User";
+    const rawEmail = profile?.email || "demo.user@multicablebd.com";
     const rawPicture =
       profile?.picture ||
       "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80";

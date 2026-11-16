@@ -43,9 +43,7 @@ export default function LoginPage() {
   }, []);
 
   const handleAuthSuccessRedirect = (userProfile?: { is_admin?: boolean; email?: string }) => {
-    const isAdmin =
-      userProfile?.is_admin === true ||
-      checkIsAdminEmail(userProfile?.email || email);
+    const isAdmin = userProfile?.is_admin === true;
 
     if (isAdmin) {
       router.push("/admin");
