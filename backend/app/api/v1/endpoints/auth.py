@@ -66,6 +66,37 @@ async def login(payload: UserLoginRequest, db: AsyncSession = Depends(get_db)):
     )
 
 
+async def dispatch_welcome_email(db: AsyncSession, user_email: str, user_name: str):
+    """Helper to query popular package and dispatch welcome email."""
+    try:
+        plan_result = await db.execute(select(Plan).where(Plan.is_popular == True))
+        popular_plan = plan_result.scalars().first()
+        if not popular_plan:
+            all_plans_result = await db.execute(select(Plan).order_by(Plan.id.asc()))
+            popular_plan = all_plans_result.scalars().first()
+
+        if popular_plan:
+            await send_welcome_email(
+                recipient_email=user_email,
+                user_name=user_name,
+                plan_name=popular_plan.name,
+                plan_price=popular_plan.price,
+                plan_devices=popular_plan.devices_count,
+                plan_desc=popular_plan.description
+            )
+        else:
+            await send_welcome_email(
+                recipient_email=user_email,
+                user_name=user_name,
+                plan_name="Multicable Ultimate Stream Plan",
+                plan_price=9.99,
+                plan_devices=3,
+                plan_desc="Full access to 1000+ Live Channels, Movies, and Series on any device."
+            )
+    except Exception as e:
+        logger.error(f"Failed to dispatch welcome email to user {user_email}: {e}")
+
+
 @router.post(
     "/register",
     response_model=UserProfileResponse,
@@ -97,6 +128,9 @@ async def register(payload: UserRegisterRequest, db: AsyncSession = Depends(get_
     db.add(new_user)
     await db.commit()
     await db.refresh(new_user)
+
+    # Dispatch welcome & congratulations email with popular package
+    await dispatch_welcome_email(db, new_user.email, new_user.name)
 
     return UserProfileResponse(
         name=new_user.name,
@@ -137,34 +171,8 @@ async def social_login(payload: SocialLoginRequest, db: AsyncSession = Depends(g
         await db.commit()
         await db.refresh(user)
 
-        # Query popular package plan for congratulatory welcome email
-        try:
-            plan_result = await db.execute(select(Plan).where(Plan.is_popular == True))
-            popular_plan = plan_result.scalars().first()
-            if not popular_plan:
-                all_plans_result = await db.execute(select(Plan).order_by(Plan.id.asc()))
-                popular_plan = all_plans_result.scalars().first()
-
-            if popular_plan:
-                await send_welcome_email(
-                    recipient_email=user.email,
-                    user_name=user.name,
-                    plan_name=popular_plan.name,
-                    plan_price=popular_plan.price,
-                    plan_devices=popular_plan.devices_count,
-                    plan_desc=popular_plan.description
-                )
-            else:
-                await send_welcome_email(
-                    recipient_email=user.email,
-                    user_name=user.name,
-                    plan_name="Multicable Ultimate Stream Plan",
-                    plan_price=9.99,
-                    plan_devices=3,
-                    plan_desc="Full access to 1000+ Live Channels, Movies, and Series on any device."
-                )
-        except Exception as e:
-            logger.error(f"Failed to dispatch welcome email to new user {user.email}: {e}")
+        # Dispatch welcome & congratulations email with popular package
+        await dispatch_welcome_email(db, user.email, user.name)
     else:
         # Existing user -> sync picture & admin status if email matches admin list
         updated = False
