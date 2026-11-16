@@ -46,9 +46,6 @@ export default function ForgotPasswordPage() {
     setIsSubmitting(false);
 
     if (result.success) {
-      if (result.reset_code) {
-        setResetCode(result.reset_code); // Pre-fill PIN for smooth testing
-      }
       setSuccessMessage(result.message);
       setStep(2);
     } else {
