@@ -9,6 +9,7 @@ from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
+from app.core.email import send_contact_inquiry_email
 from app.models import (
     User,
     Plan,
@@ -1323,6 +1324,18 @@ async def create_contact_message(payload: CreateContactRequest, db: AsyncSession
     db.add(new_msg)
     await db.commit()
     await db.refresh(new_msg)
+
+    # Send email notification to support@multicablebd.com
+    try:
+        await send_contact_inquiry_email(
+            sender_name=new_msg.name,
+            sender_email=new_msg.email,
+            sender_phone=new_msg.phone,
+            subject=new_msg.subject,
+            message=new_msg.message
+        )
+    except Exception as e:
+        logger.error(f"Failed to dispatch contact inquiry email notification: {e}")
 
     return ContactMessageItem(
         id=new_msg.id,

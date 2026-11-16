@@ -321,3 +321,133 @@ async def send_welcome_email(
         sender_email=settings.SMTP_NOREPLY_USER,
         sender_password=settings.SMTP_NOREPLY_PASSWORD
     )
+
+
+async def send_contact_inquiry_email(
+    sender_name: str,
+    sender_email: str,
+    sender_phone: Optional[str],
+    subject: str,
+    message: str
+):
+    """Asynchronously dispatches a customer contact inquiry notification email to support@multicablebd.com."""
+    recipient_email = "support@multicablebd.com"
+    email_subject = f"New Support Inquiry: {subject}"
+
+    html_content = f"""
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <meta charset="utf-8">
+        <title>New Customer Contact Inquiry</title>
+        <style>
+            body {{
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+                background-color: #f8fafc;
+                margin: 0;
+                padding: 20px;
+                color: #334155;
+            }}
+            .card {{
+                max-width: 560px;
+                margin: 0 auto;
+                background: #ffffff;
+                border-radius: 24px;
+                overflow: hidden;
+                box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+                border: 1px solid #e2e8f0;
+            }}
+            .header {{
+                background: #1b2533;
+                padding: 32px 24px;
+                text-align: center;
+                color: #ffffff;
+            }}
+            .brand-title {{
+                font-size: 24px;
+                font-weight: 900;
+                letter-spacing: -0.5px;
+                margin: 0;
+            }}
+            .brand-title span {{
+                color: #f58220;
+            }}
+            .content {{
+                padding: 32px 28px;
+            }}
+            .heading {{
+                font-size: 18px;
+                font-weight: 800;
+                color: #0f172a;
+                margin-bottom: 16px;
+            }}
+            .info-box {{
+                background: #f8fafc;
+                border: 1px solid #e2e8f0;
+                border-radius: 16px;
+                padding: 20px;
+                margin-bottom: 20px;
+            }}
+            .info-row {{
+                font-size: 13px;
+                margin-bottom: 8px;
+            }}
+            .info-row strong {{
+                color: #0f172a;
+            }}
+            .message-box {{
+                background: #fff7ed;
+                border-left: 4px solid #f58220;
+                padding: 16px;
+                border-radius: 0 12px 12px 0;
+                font-size: 14px;
+                color: #334155;
+                line-height: 1.6;
+                margin-top: 16px;
+            }}
+            .footer {{
+                background: #f1f5f9;
+                padding: 20px;
+                text-align: center;
+                font-size: 11px;
+                color: #94a3b8;
+                border-top: 1px solid #e2e8f0;
+            }}
+        </style>
+    </head>
+    <body>
+        <div class="card">
+            <div class="header">
+                <h1 class="brand-title">Multicable <span>BD</span> — Support Desk</h1>
+            </div>
+            <div class="content">
+                <div class="heading">📩 New Customer Inquiry Received</div>
+                
+                <div class="info-box">
+                    <div class="info-row"><strong>Name:</strong> {sender_name}</div>
+                    <div class="info-row"><strong>Email:</strong> <a href="mailto:{sender_email}" style="color: #f58220;">{sender_email}</a></div>
+                    <div class="info-row"><strong>Phone:</strong> {sender_phone or "Not provided"}</div>
+                    <div class="info-row"><strong>Subject:</strong> {subject}</div>
+                </div>
+
+                <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; color: #64748b; letter-spacing: 0.5px;">Message Content:</div>
+                <div class="message-box">
+                    {message.replace("\n", "<br>")}
+                </div>
+            </div>
+            <div class="footer">
+                &copy; 2026 Multicable BD Admin System. All rights reserved.
+            </div>
+        </div>
+    </body>
+    </html>
+    """
+
+    await asyncio.to_thread(
+        _send_email_sync,
+        recipient_email,
+        email_subject,
+        html_content,
+        sender_email=settings.SMTP_SUPPORT_USER or settings.SMTP_USER,
+        sender_password=settings.SMTP_SUPPORT_PASSWORD or settings.SMTP_PASSWORD
+    )
