@@ -207,8 +207,16 @@ export default function Footer() {
                     />
                   </svg>
                   <div className="leading-tight">
-                    {contactInfo.email_1 && <div>{contactInfo.email_1}</div>}
-                    {contactInfo.email_2 && <div className="mt-1">{contactInfo.email_2}</div>}
+                    {contactInfo.email_1 && (
+                      <a href={`mailto:${contactInfo.email_1}`} className="block hover:text-white transition-colors">
+                        {contactInfo.email_1}
+                      </a>
+                    )}
+                    {contactInfo.email_2 && (
+                      <a href={`mailto:${contactInfo.email_2}`} className="block hover:text-white transition-colors mt-1">
+                        {contactInfo.email_2}
+                      </a>
+                    )}
                   </div>
                 </div>
               )}
