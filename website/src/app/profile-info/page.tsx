@@ -106,7 +106,7 @@ export default function ProfileInfoPage() {
               <div className="relative shrink-0">
                 {user.picture ? (
                   <div className="w-16 h-16 rounded-2xl overflow-hidden border border-orange-500/30 relative shadow-lg">
-                    <Image src={user.picture} alt={user.name} fill sizes="64px" className="object-cover" />
+                    <Image src={user.picture} alt={user.name} fill unoptimized sizes="64px" className="object-cover" />
                   </div>
                 ) : (
                   <div className="w-16 h-16 rounded-2xl bg-[#0f172a] text-white flex items-center justify-center font-black text-xl border border-orange-500/30 shadow-lg">
