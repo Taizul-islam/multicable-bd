@@ -136,7 +136,7 @@ async def send_reset_password_email(recipient_email: str, user_name: str, reset_
 
                 <p class="warning">
                     ⚠️ <strong>Note:</strong> This verification code will expire in <strong>15 minutes</strong>.<br>
-                    If you did not request a password reset, please ignore this email or contact support at <a href="mailto:multicablebd@gmail.com" style="color: #f58220;">multicablebd@gmail.com</a>.
+                    If you did not request a password reset, please ignore this email or contact support at <a href="mailto:support@multicablebd.com" style="color: #f58220;">support@multicablebd.com</a>.
                 </p>
             </div>
             <div class="footer">

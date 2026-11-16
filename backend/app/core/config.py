@@ -10,12 +10,12 @@ class Settings(BaseSettings):
     # PostgreSQL Connection URL with asyncpg driver
     DATABASE_URL: str = "postgresql+asyncpg://postgres:miurin@localhost:5432/multicable_bd_db"
 
-    # SMTP Email Configuration
-    SMTP_HOST: str = "smtp.gmail.com"
+    # SMTP Email Configuration (Zoho Mail)
+    SMTP_HOST: str = "smtp.zoho.com"
     SMTP_PORT: int = 587
-    SMTP_USER: Optional[str] = "multicablebd@gmail.com"
-    SMTP_PASSWORD: Optional[str] = ""
-    EMAILS_FROM_EMAIL: str = "multicablebd@gmail.com"
+    SMTP_USER: Optional[str] = "info@multicablebd.com"
+    SMTP_PASSWORD: Optional[str] = "u1t!@2027"
+    EMAILS_FROM_EMAIL: str = "info@multicablebd.com"
     EMAILS_FROM_NAME: str = "Multicable BD"
 
     # CORS Origins allowed to communicate with FastAPI
