@@ -29,7 +29,7 @@ export default function FloatingActions() {
   };
 
   const cleanPhone = (phone: string) => phone.replace(/[^0-9+]/g, "");
-  const whatsappNumber = contactInfo.whatsapp || siteConfig.contact.whatsapp;
+  const whatsappNumber = contactInfo.whatsapp_number || contactInfo.whatsapp || siteConfig.contact.whatsapp;
   const whatsappUrl = `https://wa.me/${cleanPhone(whatsappNumber)}`;
 
   return (
