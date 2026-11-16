@@ -160,3 +160,164 @@ async def send_reset_password_email(recipient_email: str, user_name: str, reset_
         sender_email=settings.SMTP_NOREPLY_USER,
         sender_password=settings.SMTP_NOREPLY_PASSWORD
     )
+
+
+async def send_welcome_email(
+    recipient_email: str,
+    user_name: str,
+    plan_name: str,
+    plan_price: float,
+    plan_devices: int,
+    plan_desc: str
+):
+    """Asynchronously dispatches a congratulatory welcome email featuring the popular package."""
+    subject = "Welcome to Multicable BD! 🎉 Congratulations & Special Package Offer"
+
+    html_content = f"""
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <meta charset="utf-8">
+        <title>Welcome to Multicable BD</title>
+        <style>
+            body {{
+                font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+                background-color: #f8fafc;
+                margin: 0;
+                padding: 20px;
+                color: #334155;
+            }}
+            .card {{
+                max-width: 560px;
+                margin: 0 auto;
+                background: #ffffff;
+                border-radius: 24px;
+                overflow: hidden;
+                box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+                border: 1px solid #e2e8f0;
+            }}
+            .header {{
+                background: #1b2533;
+                padding: 36px 24px;
+                text-align: center;
+                color: #ffffff;
+            }}
+            .brand-title {{
+                font-size: 26px;
+                font-weight: 900;
+                letter-spacing: -0.5px;
+                margin: 0;
+            }}
+            .brand-title span {{
+                color: #f58220;
+            }}
+            .content {{
+                padding: 36px 30px;
+            }}
+            .greeting {{
+                font-size: 20px;
+                font-weight: 800;
+                color: #0f172a;
+                margin-bottom: 14px;
+            }}
+            .package-box {{
+                background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+                border: 2px solid #f58220;
+                border-radius: 20px;
+                padding: 24px;
+                margin: 24px 0;
+                text-align: left;
+            }}
+            .package-badge {{
+                display: inline-block;
+                background: #f58220;
+                color: #ffffff;
+                font-size: 11px;
+                font-weight: 900;
+                text-transform: uppercase;
+                letter-spacing: 1px;
+                padding: 4px 12px;
+                border-radius: 50px;
+                margin-bottom: 12px;
+            }}
+            .package-title {{
+                font-size: 22px;
+                font-weight: 900;
+                color: #0f172a;
+                margin: 0 0 6px 0;
+            }}
+            .package-price {{
+                font-size: 28px;
+                font-weight: 900;
+                color: #f58220;
+                margin-bottom: 10px;
+            }}
+            .package-desc {{
+                font-size: 13px;
+                color: #475569;
+                line-height: 1.5;
+                margin-bottom: 16px;
+            }}
+            .btn {{
+                display: block;
+                background: #f58220;
+                color: #ffffff;
+                text-align: center;
+                text-decoration: none;
+                font-weight: 800;
+                font-size: 14px;
+                padding: 14px 24px;
+                border-radius: 14px;
+                margin-top: 20px;
+                box-shadow: 0 4px 14px rgba(245, 130, 32, 0.3);
+            }}
+            .footer {{
+                background: #f1f5f9;
+                padding: 20px;
+                text-align: center;
+                font-size: 11px;
+                color: #94a3b8;
+                border-top: 1px solid #e2e8f0;
+            }}
+        </style>
+    </head>
+    <body>
+        <div class="card">
+            <div class="header">
+                <h1 class="brand-title">Multicable <span>BD</span></h1>
+            </div>
+            <div class="content">
+                <div class="greeting">Congratulations & Welcome, {user_name}! 🎉</div>
+                <p>We are absolutely thrilled to welcome you to <strong>Multicable BD</strong>! Your account has been successfully created.</p>
+                
+                <p>To help you get the ultimate streaming experience, we recommend our platform's most popular package:</p>
+                
+                <div class="package-box">
+                    <span class="package-badge">⭐ Most Popular Choice</span>
+                    <div class="package-title">{plan_name}</div>
+                    <div class="package-price">${plan_price:.2f}</div>
+                    <div class="package-desc">{plan_desc}</div>
+                    <div style="font-size: 12px; font-weight: 700; color: #1e293b;">
+                        📺 Supported Devices: <strong>{plan_devices} Concurrent Screen(s)</strong>
+                    </div>
+                </div>
+
+                <a href="https://multicablebd.com/packages" class="btn">Explore All Packages &amp; Subscribe Now</a>
+            </div>
+            <div class="footer">
+                &copy; 2026 Multicable BD. All rights reserved.<br>
+                Need help? Contact support at <a href="mailto:support@multicablebd.com" style="color: #64748b;">support@multicablebd.com</a>.
+            </div>
+        </div>
+    </body>
+    </html>
+    """
+
+    await asyncio.to_thread(
+        _send_email_sync,
+        recipient_email,
+        subject,
+        html_content,
+        sender_email=settings.SMTP_NOREPLY_USER,
+        sender_password=settings.SMTP_NOREPLY_PASSWORD
+    )

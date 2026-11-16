@@ -1,5 +1,6 @@
 import random
 import uuid
+import logging
 from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
@@ -7,7 +8,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_db
 from app.models import User, UserSubscription, Plan, UserDeviceSession
 from app.core.security import hash_password, verify_password
-from app.core.email import send_reset_password_email
+from app.core.email import send_reset_password_email, send_welcome_email
+
+logger = logging.getLogger("uvicorn")
 from app.schemas.user import (
     UserLoginRequest,
     UserRegisterRequest,
@@ -133,6 +136,35 @@ async def social_login(payload: SocialLoginRequest, db: AsyncSession = Depends(g
         db.add(user)
         await db.commit()
         await db.refresh(user)
+
+        # Query popular package plan for congratulatory welcome email
+        try:
+            plan_result = await db.execute(select(Plan).where(Plan.is_popular == True))
+            popular_plan = plan_result.scalars().first()
+            if not popular_plan:
+                all_plans_result = await db.execute(select(Plan).order_by(Plan.id.asc()))
+                popular_plan = all_plans_result.scalars().first()
+
+            if popular_plan:
+                await send_welcome_email(
+                    recipient_email=user.email,
+                    user_name=user.name,
+                    plan_name=popular_plan.name,
+                    plan_price=popular_plan.price,
+                    plan_devices=popular_plan.devices_count,
+                    plan_desc=popular_plan.description
+                )
+            else:
+                await send_welcome_email(
+                    recipient_email=user.email,
+                    user_name=user.name,
+                    plan_name="Multicable Ultimate Stream Plan",
+                    plan_price=9.99,
+                    plan_devices=3,
+                    plan_desc="Full access to 1000+ Live Channels, Movies, and Series on any device."
+                )
+        except Exception as e:
+            logger.error(f"Failed to dispatch welcome email to new user {user.email}: {e}")
     else:
         # Existing user -> sync picture & admin status if email matches admin list
         updated = False
