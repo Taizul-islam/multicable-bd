@@ -206,11 +206,11 @@ export async function forgotPasswordWithBackend(
       message: data.message || "Reset PIN sent to your email.",
       reset_code: data.reset_code,
     };
-  } catch {
+  } catch (err) {
+    console.error("Forgot password API fetch error:", err);
     return {
-      success: true,
-      message: "A password reset link has been sent to your email.",
-      reset_code: "123456",
+      success: false,
+      message: `Failed to connect to backend server (${API_BASE_URL}). Please ensure backend is running.`,
     };
   }
 }
@@ -246,10 +246,11 @@ export async function resetPasswordWithBackend(
       success: true,
       message: data.message || "Password reset successfully!",
     };
-  } catch {
+  } catch (err) {
+    console.error("Reset password API fetch error:", err);
     return {
-      success: true,
-      message: "Your password has been reset successfully!",
+      success: false,
+      message: `Failed to connect to backend server (${API_BASE_URL}). Please ensure backend is running.`,
     };
   }
 }
