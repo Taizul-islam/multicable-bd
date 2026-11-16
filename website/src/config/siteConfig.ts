@@ -1,8 +1,25 @@
+// ==========================================
+// ENVIRONMENT FLAVOR SWITCH: "dev" or "live"
+// ==========================================
+// Change this to "live" when deploying to production, or "dev" for local testing.
+const CURRENT_ENVIRONMENT: "dev" | "live" = "dev";
+
+const API_ENDPOINTS = {
+  dev: "http://localhost:8000/api/v1",
+  live: "https://backend.multicablebd.com/api/v1",
+};
+
+const SITE_DOMAINS = {
+  dev: "http://localhost:3000",
+  live: "https://multicablebd.com",
+};
+
 export const siteConfig = {
   name: "Multicable BD",
   tagline: "Digital Streaming & IPTV Service",
-  domain: (process.env.NEXT_PUBLIC_SITE_DOMAIN || "https://multicablebd.com").replace(/\/$/, ""),
-  apiUrl: (process.env.NEXT_PUBLIC_API_URL || "https://backend.multicablebd.com/api/v1").replace(/\/$/, ""),
+  environment: CURRENT_ENVIRONMENT,
+  domain: (process.env.NEXT_PUBLIC_SITE_DOMAIN || SITE_DOMAINS[CURRENT_ENVIRONMENT]).replace(/\/$/, ""),
+  apiUrl: (process.env.NEXT_PUBLIC_API_URL || API_ENDPOINTS[CURRENT_ENVIRONMENT]).replace(/\/$/, ""),
 
   payment: {
     paypalClientId:

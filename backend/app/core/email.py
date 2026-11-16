@@ -1,3 +1,4 @@
+from typing import Optional
 import asyncio
 import logging
 import smtplib
@@ -8,18 +9,22 @@ from app.core.config import settings
 logger = logging.getLogger("uvicorn")
 
 
-def _send_email_sync(recipient_email: str, subject: str, html_content: str):
+def _send_email_sync(recipient_email: str, subject: str, html_content: str, sender_email: Optional[str] = None, sender_password: Optional[str] = None):
     """Synchronous SMTP email delivery."""
-    if not settings.SMTP_USER or not settings.SMTP_PASSWORD:
+    mail_user = sender_email or settings.SMTP_USER
+    mail_pass = sender_password or settings.SMTP_PASSWORD
+    from_email = sender_email or settings.EMAILS_FROM_EMAIL
+
+    if not mail_user or not mail_pass:
         logger.warning(
-            f"[SMTP Notice] SMTP_USER or SMTP_PASSWORD is not set in backend/.env. "
+            f"[SMTP Notice] SMTP user or password is not set. "
             f"Skipping actual SMTP dispatch to {recipient_email}."
         )
         return False
 
     msg = MIMEMultipart("alternative")
     msg["Subject"] = subject
-    msg["From"] = f"{settings.EMAILS_FROM_NAME} <{settings.EMAILS_FROM_EMAIL}>"
+    msg["From"] = f"{settings.EMAILS_FROM_NAME} <{from_email}>"
     msg["To"] = recipient_email
 
     html_part = MIMEText(html_content, "html")
@@ -28,9 +33,9 @@ def _send_email_sync(recipient_email: str, subject: str, html_content: str):
     try:
         with smtplib.SMTP(settings.SMTP_HOST, settings.SMTP_PORT, timeout=10) as server:
             server.starttls()
-            server.login(settings.SMTP_USER, settings.SMTP_PASSWORD)
-            server.sendmail(settings.EMAILS_FROM_EMAIL, [recipient_email], msg.as_string())
-        logger.info(f"Successfully sent email to {recipient_email}")
+            server.login(mail_user, mail_pass)
+            server.sendmail(from_email, [recipient_email], msg.as_string())
+        logger.info(f"Successfully sent email to {recipient_email} from {from_email}")
         return True
     except Exception as e:
         logger.error(f"Failed to send email to {recipient_email}: {e}")
@@ -147,4 +152,11 @@ async def send_reset_password_email(recipient_email: str, user_name: str, reset_
     </html>
     """
 
-    await asyncio.to_thread(_send_email_sync, recipient_email, subject, html_content)
+    await asyncio.to_thread(
+        _send_email_sync,
+        recipient_email,
+        subject,
+        html_content,
+        sender_email=settings.SMTP_NOREPLY_USER,
+        sender_password=settings.SMTP_NOREPLY_PASSWORD
+    )
