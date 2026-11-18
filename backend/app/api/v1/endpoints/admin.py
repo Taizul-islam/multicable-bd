@@ -119,6 +119,7 @@ class UserSubscriptionItem(BaseModel):
     expires_at: str
     auto_renew: bool
     is_active: bool
+    status: str = "Active"
     xtream_username: Optional[str] = None
     xtream_password: Optional[str] = None
     server_url: Optional[str] = None
@@ -1045,12 +1046,119 @@ async def get_admin_subscriptions(db: AsyncSession = Depends(get_db)):
                 expires_at=s.expires_at.isoformat() if s.expires_at else "",
                 auto_renew=s.auto_renew,
                 is_active=s.is_active,
+                status=s.status,
+                xtream_username=s.xtream_username,
+                xtream_password=s.xtream_password,
+                server_url=s.server_url,
+                max_connections=s.max_connections,
             )
             for s in subs
         ]
     except Exception as e:
         logger.warning(f"Error querying subscriptions from PostgreSQL DB: {e}")
     return INITIAL_SUBSCRIPTIONS
+
+
+@router.get(
+    "/subscriptions/pending",
+    response_model=List[UserSubscriptionItem],
+    summary="Get List of Pending Customer Subscriptions / Transactions",
+)
+async def get_pending_subscriptions(db: AsyncSession = Depends(get_db)):
+    try:
+        result = await db.execute(
+            select(UserSubscription)
+            .where(UserSubscription.status == "Pending")
+            .order_by(UserSubscription.id.desc())
+        )
+        subs = result.scalars().all()
+        return [
+            UserSubscriptionItem(
+                id=s.id,
+                user_id=s.user_id,
+                user_name=s.user_name,
+                user_email=s.user_email,
+                plan_id=s.plan_id,
+                plan_name=s.plan_name,
+                devices_count=s.devices_count,
+                price=s.price,
+                started_at=s.started_at.isoformat() if s.started_at else "",
+                expires_at=s.expires_at.isoformat() if s.expires_at else "",
+                auto_renew=s.auto_renew,
+                is_active=s.is_active,
+                status=s.status,
+                xtream_username=s.xtream_username,
+                xtream_password=s.xtream_password,
+                server_url=s.server_url,
+                max_connections=s.max_connections,
+            )
+            for s in subs
+        ]
+    except Exception as e:
+        logger.warning(f"Error querying pending subscriptions: {e}")
+    return []
+
+
+@router.post(
+    "/subscriptions/{sub_id}/approve",
+    response_model=UserSubscriptionItem,
+    summary="Approve Pending Subscription & Generate Xtream Credentials",
+)
+async def approve_subscription(sub_id: int, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(UserSubscription).where(UserSubscription.id == sub_id))
+    sub = result.scalars().first()
+    if not sub:
+        raise HTTPException(status_code=404, detail=f"Subscription #{sub_id} not found.")
+
+    sub.status = "Active"
+    sub.is_active = True
+    if not sub.xtream_username:
+        sub.xtream_username = f"mc_{sub.user_id}_{secrets.token_hex(3)}"
+    if not sub.xtream_password:
+        sub.xtream_password = secrets.token_urlsafe(8)
+    if not sub.server_url:
+        sub.server_url = "https://orbixaio.com:443"
+    if not sub.max_connections:
+        sub.max_connections = sub.devices_count or 1
+
+    await db.commit()
+    await db.refresh(sub)
+
+    return UserSubscriptionItem(
+        id=sub.id,
+        user_id=sub.user_id,
+        user_name=sub.user_name,
+        user_email=sub.user_email,
+        plan_id=sub.plan_id,
+        plan_name=sub.plan_name,
+        devices_count=sub.devices_count,
+        price=sub.price,
+        started_at=sub.started_at.isoformat() if sub.started_at else "",
+        expires_at=sub.expires_at.isoformat() if sub.expires_at else "",
+        auto_renew=sub.auto_renew,
+        is_active=sub.is_active,
+        status=sub.status,
+        xtream_username=sub.xtream_username,
+        xtream_password=sub.xtream_password,
+        server_url=sub.server_url,
+        max_connections=sub.max_connections,
+    )
+
+
+@router.post(
+    "/subscriptions/{sub_id}/reject",
+    summary="Reject Pending Subscription Request",
+)
+async def reject_subscription(sub_id: int, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(UserSubscription).where(UserSubscription.id == sub_id))
+    sub = result.scalars().first()
+    if not sub:
+        raise HTTPException(status_code=404, detail=f"Subscription #{sub_id} not found.")
+
+    sub.status = "Rejected"
+    sub.is_active = False
+    await db.commit()
+    return {"success": True, "message": f"Subscription #{sub_id} rejected successfully."}
 
 
 @router.post(

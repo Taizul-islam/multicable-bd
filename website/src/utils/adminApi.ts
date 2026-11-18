@@ -820,6 +820,49 @@ export async function fetchAdminSubscriptions(): Promise<UserSubscription[]> {
   return INITIAL_MOCK_SUBSCRIPTIONS;
 }
 
+export async function fetchPendingSubscriptions(): Promise<UserSubscription[]> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/admin/subscriptions/pending`, { cache: "no-store" });
+    if (res.ok) {
+      const subs = await res.json();
+      if (Array.isArray(subs)) return subs;
+    }
+  } catch {}
+  return [];
+}
+
+export async function approveSubscription(subId: number): Promise<{ success: boolean; subscription?: UserSubscription; message?: string }> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/admin/subscriptions/${subId}/approve`, {
+      method: "POST",
+    });
+    const data = await res.json();
+    if (res.ok) {
+      return { success: true, subscription: data };
+    } else {
+      return { success: false, message: data.detail || "Failed to approve subscription" };
+    }
+  } catch (err: any) {
+    return { success: false, message: err?.message || "Network error" };
+  }
+}
+
+export async function rejectSubscription(subId: number): Promise<{ success: boolean; message?: string }> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/admin/subscriptions/${subId}/reject`, {
+      method: "POST",
+    });
+    const data = await res.json();
+    if (res.ok) {
+      return { success: true };
+    } else {
+      return { success: false, message: data.detail || "Failed to reject subscription" };
+    }
+  } catch (err: any) {
+    return { success: false, message: err?.message || "Network error" };
+  }
+}
+
 export async function assignUserSubscription(
   params: AssignSubscriptionParams
 ): Promise<{ success: boolean; subscription?: UserSubscription; message?: string }> {

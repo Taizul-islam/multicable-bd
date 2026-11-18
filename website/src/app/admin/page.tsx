@@ -29,6 +29,9 @@ import {
   fetchAdminUsers,
   fetchAdminPlans,
   fetchAdminSubscriptions,
+  fetchPendingSubscriptions,
+  approveSubscription,
+  rejectSubscription,
   fetchAdminCoupons,
   fetchContactMessages,
   fetchBlogPosts,
@@ -137,6 +140,32 @@ export default function AdminPage() {
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [plans, setPlans] = useState<AdminPlan[]>([]);
   const [subscriptions, setSubscriptions] = useState<UserSubscription[]>([]);
+  const [pendingSubscriptions, setPendingSubscriptions] = useState<UserSubscription[]>([]);
+
+  const handleApproveSubscription = async (subId: number) => {
+    const res = await approveSubscription(subId);
+    if (res.success && res.subscription) {
+      setPendingSubscriptions((prev) => prev.filter((s) => s.id !== subId));
+      setSubscriptions((prev) => [res.subscription!, ...prev]);
+      setStatusMessage(`Subscription #${subId} approved & Xtream credentials generated!`);
+    } else {
+      setStatusMessage(res.message || "Failed to approve subscription");
+    }
+    setTimeout(() => setStatusMessage(null), 4000);
+  };
+
+  const handleRejectSubscription = async (subId: number) => {
+    if (confirm(`Are you sure you want to reject subscription request #${subId}?`)) {
+      const res = await rejectSubscription(subId);
+      if (res.success) {
+        setPendingSubscriptions((prev) => prev.filter((s) => s.id !== subId));
+        setStatusMessage(`Subscription request #${subId} rejected.`);
+      } else {
+        setStatusMessage(res.message || "Failed to reject subscription");
+      }
+      setTimeout(() => setStatusMessage(null), 3000);
+    }
+  };
   const [coupons, setCoupons] = useState<AdminCoupon[]>([]);
   const [contactMessages, setContactMessages] = useState<ContactMessage[]>([]);
   const [blogPosts, setBlogPosts] = useState<BlogPost[]>([]);
@@ -245,6 +274,7 @@ export default function AdminPage() {
       fetchedUsers,
       fetchedPlans,
       fetchedSubs,
+      fetchedPending,
       fetchedCoupons,
       fetchedMsgs,
       fetchedPosts,
@@ -264,6 +294,7 @@ export default function AdminPage() {
       fetchAdminUsers(),
       fetchAdminPlans(),
       fetchAdminSubscriptions(),
+      fetchPendingSubscriptions(),
       fetchAdminCoupons(),
       fetchContactMessages(),
       fetchBlogPosts(),
@@ -283,6 +314,7 @@ export default function AdminPage() {
     setUsers(fetchedUsers);
     setPlans(fetchedPlans);
     setSubscriptions(fetchedSubs);
+    setPendingSubscriptions(fetchedPending);
     setCoupons(fetchedCoupons);
     setContactMessages(fetchedMsgs);
     setBlogPosts(fetchedPosts);
@@ -2782,6 +2814,78 @@ export default function AdminPage() {
                             </div>
                           </div>
                         ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Pending Subscription Requests & Transactions Card */}
+                  <div className="rounded-3xl bg-white shadow-xl border border-orange-200 p-6 sm:p-8 space-y-4">
+                    <div className="flex items-center justify-between pb-3 border-b border-orange-100">
+                      <div>
+                        <h3 className="text-lg font-black text-[#101e2e]">Pending Subscription Requests & Transactions</h3>
+                        <p className="text-xs text-slate-500">Review pending checkout payments, bank deposits, or manual activation requests.</p>
+                      </div>
+                      <span className="px-3 py-1 rounded-full bg-orange-100 text-orange-700 font-extrabold text-xs uppercase">
+                        {pendingSubscriptions.length} PENDING
+                      </span>
+                    </div>
+
+                    {pendingSubscriptions.length === 0 ? (
+                      <div className="py-8 text-center text-slate-400 text-xs font-bold uppercase tracking-wider bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+                        No pending subscription requests waiting for approval.
+                      </div>
+                    ) : (
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-left border-collapse">
+                          <thead>
+                            <tr className="border-b border-slate-200 text-[10px] font-black uppercase text-slate-400 tracking-wider">
+                              <th className="py-3 px-4">CUSTOMER</th>
+                              <th className="py-3 px-4">PACKAGE PLAN</th>
+                              <th className="py-3 px-4">REQUESTED DATE</th>
+                              <th className="py-3 px-4 text-right">ACTIONS</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-100 text-xs font-medium">
+                            {pendingSubscriptions.map((sub) => (
+                              <tr key={sub.id} className="hover:bg-slate-50/80 transition-colors">
+                                <td className="py-3.5 px-4">
+                                  <div className="font-extrabold text-slate-900">{sub.user_name}</div>
+                                  <div className="text-[11px] text-slate-400">{sub.user_email}</div>
+                                </td>
+
+                                <td className="py-3.5 px-4">
+                                  <div className="font-extrabold text-[#f58220]">{sub.plan_name}</div>
+                                  <div className="text-[10px] text-slate-500 font-semibold">
+                                    {sub.devices_count} Device(s) • ${sub.price}
+                                  </div>
+                                </td>
+
+                                <td className="py-3.5 px-4">
+                                  <div className="text-slate-800 font-bold">
+                                    {new Date(sub.started_at).toLocaleDateString()}
+                                  </div>
+                                </td>
+
+                                <td className="py-3.5 px-4 text-right">
+                                  <div className="flex items-center justify-end gap-2">
+                                    <button
+                                      onClick={() => handleApproveSubscription(sub.id)}
+                                      className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[10px] uppercase tracking-wider shadow-sm transition-all cursor-pointer"
+                                    >
+                                      ✓ Approve & Generate
+                                    </button>
+                                    <button
+                                      onClick={() => handleRejectSubscription(sub.id)}
+                                      className="px-3.5 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-extrabold text-[10px] uppercase tracking-wider transition-all cursor-pointer"
+                                    >
+                                      ✕ Reject
+                                    </button>
+                                  </div>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
                       </div>
                     )}
                   </div>

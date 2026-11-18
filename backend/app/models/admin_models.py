@@ -35,6 +35,7 @@ class UserSubscription(Base):
     expires_at = Column(DateTime(timezone=True), nullable=False)
     auto_renew = Column(Boolean, default=True, nullable=False)
     is_active = Column(Boolean, default=True, nullable=False)
+    status = Column(String(50), default="Active", nullable=False)
     xtream_username = Column(String(100), nullable=True)
     xtream_password = Column(String(100), nullable=True)
     server_url = Column(String(255), nullable=True)
