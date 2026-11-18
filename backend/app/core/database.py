@@ -1,9 +1,9 @@
 import logging
 from typing import AsyncGenerator
-from sqlalchemy import text
+from sqlalchemy import text, select
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from app.core.config import settings
-from app.models import Base
+from app.models import Base, TvAppSlide
 
 logger = logging.getLogger("uvicorn")
 
@@ -53,6 +53,26 @@ async def init_db():
             await conn.execute(text("ALTER TABLE blog_posts ALTER COLUMN image TYPE TEXT;"))
             await conn.execute(text("ALTER TABLE supported_devices ALTER COLUMN image_url TYPE TEXT;"))
             await conn.execute(text("ALTER TABLE app_releases ALTER COLUMN download_url TYPE TEXT;"))
+
+        # Seed default TV app slides into DB if empty so admin can edit/delete/update them
+        async with AsyncSessionLocal() as session:
+            result = await session.execute(select(TvAppSlide))
+            existing_slides = result.scalars().all()
+            if not existing_slides:
+                from app.api.v1.endpoints.admin import INITIAL_TV_APP_SLIDES
+                for s in INITIAL_TV_APP_SLIDES:
+                    db_slide = TvAppSlide(
+                        title=s.title,
+                        image_url=s.image_url,
+                        target_type=s.target_type,
+                        target_value=s.target_value,
+                        order_num=s.order_num,
+                        is_active=s.is_active,
+                    )
+                    session.add(db_slide)
+                await session.commit()
+                logger.info("Seeded 5 default TV app carousel slides into PostgreSQL DB.")
+
         logger.info("Database schema initialized successfully.")
     except Exception as e:
         logger.warning(
@@ -61,3 +81,19 @@ async def init_db():
         fallback_engine = create_async_engine("sqlite+aiosqlite:///./multicable_fallback.db", echo=False)
         async with fallback_engine.begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
+            async with async_sessionmaker(bind=fallback_engine, class_=AsyncSession)() as session:
+                result = await session.execute(select(TvAppSlide))
+                existing_slides = result.scalars().all()
+                if not existing_slides:
+                    from app.api.v1.endpoints.admin import INITIAL_TV_APP_SLIDES
+                    for s in INITIAL_TV_APP_SLIDES:
+                        db_slide = TvAppSlide(
+                            title=s.title,
+                            image_url=s.image_url,
+                            target_type=s.target_type,
+                            target_value=s.target_value,
+                            order_num=s.order_num,
+                            is_active=s.is_active,
+                        )
+                        session.add(db_slide)
+                    await session.commit()
