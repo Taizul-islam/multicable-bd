@@ -39,7 +39,7 @@ export default function CheckoutPage() {
   // Form fields
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
-  const [countryCode, setCountryCode] = useState("+1");
+  const [countryCode, setCountryCode] = useState("US");
   const [phone, setPhone] = useState("");
   const [streetAddress, setStreetAddress] = useState("");
   const [country, setCountry] = useState("United States (US)");
@@ -116,13 +116,13 @@ export default function CheckoutPage() {
     setCountry(newCountryName);
     const matched = ALL_COUNTRIES.find((c) => c.name === newCountryName);
     if (matched) {
-      setCountryCode(matched.dialCode);
+      setCountryCode(matched.code);
     }
   };
 
   const handleCountryCodeChange = (newCode: string) => {
     setCountryCode(newCode);
-    const matched = ALL_COUNTRIES.find((c) => c.dialCode === newCode);
+    const matched = ALL_COUNTRIES.find((c) => c.code === newCode);
     if (matched) {
       setCountry(matched.name);
     }
@@ -409,7 +409,7 @@ export default function CheckoutPage() {
                             className="px-3 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-[#f58220] outline-none text-xs font-bold text-slate-800 shrink-0 max-w-[140px]"
                           >
                             {ALL_COUNTRIES.map((c) => (
-                              <option key={`${c.code}-${c.dialCode}`} value={c.dialCode}>
+                              <option key={`${c.code}-${c.dialCode}`} value={c.code}>
                                 {c.flag} {c.code} ({c.dialCode})
                               </option>
                             ))}
