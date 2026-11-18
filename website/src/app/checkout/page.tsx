@@ -51,6 +51,10 @@ export default function CheckoutPage() {
   // Selected Payment Method
   const [paymentMethod, setPaymentMethod] = useState<"paypal" | "card">("paypal");
 
+  // Subscription Billing Options
+  const [billingCycle, setBillingCycle] = useState<"monthly" | "yearly">("monthly");
+  const [billingType, setBillingType] = useState<"one-time" | "auto-renew">("auto-renew");
+
   // Auto-Detected Location State
   const [detectedLocation, setDetectedLocation] = useState<{
     city?: string;
@@ -240,9 +244,10 @@ export default function CheckoutPage() {
   };
 
   // Pricing calculations
-  const baseItemTotal = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
+  const multiplier = billingCycle === "yearly" ? 10 : 1;
+  const baseItemTotal = cartItems.reduce((acc, item) => acc + (item.price * multiplier) * item.quantity, 0);
   const appTotal = cartItems.reduce((acc, item) => {
-    const appCost = item.appCount && item.appCount > 0 ? (item.appCount - 1) * 3 : 0;
+    const appCost = item.appCount && item.appCount > 0 ? (item.appCount - 1) * 3 * multiplier : 0;
     return acc + appCost;
   }, 0);
 
@@ -314,7 +319,9 @@ export default function CheckoutPage() {
           customer_email: email.trim(),
           customer_name: fullName.trim(),
           plan_id: cartItems[0]?.id || 1,
-          duration_months: 1,
+          duration_months: billingCycle === "yearly" ? 12 : 1,
+          billing_type: billingType,
+          billing_cycle: billingCycle,
         }),
       });
 
@@ -705,7 +712,99 @@ export default function CheckoutPage() {
                   )}
                 </div>
 
-                {/* 2. Single Dedicated PayPal Payment Gateway */}
+                {/* 2. Billing & Subscription Options Card */}
+                <div className="rounded-3xl bg-white shadow-xl border border-slate-200/80 p-6 space-y-5 text-slate-800">
+                  <div className="flex items-center gap-2 text-xs font-black tracking-widest uppercase text-slate-500">
+                    <span className="text-[#f58220]">⏳</span>
+                    <span>SUBSCRIPTION &amp; BILLING FREQUENCY</span>
+                  </div>
+
+                  {/* Billing Cycle: Monthly vs Yearly */}
+                  <div className="space-y-2">
+                    <label className="block text-xs font-bold text-slate-700">Billing Cycle</label>
+                    <div className="grid grid-cols-2 gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setBillingCycle("monthly")}
+                        className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${
+                          billingCycle === "monthly"
+                            ? "border-[#f58220] bg-orange-50/40 shadow-sm ring-2 ring-[#f58220]/20"
+                            : "border-slate-200 bg-slate-50/60 hover:bg-slate-100"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="font-black text-xs text-slate-900">Monthly Billing</span>
+                          <span className={`w-3.5 h-3.5 rounded-full border-2 flex items-center justify-center ${billingCycle === "monthly" ? "border-[#f58220] bg-[#f58220]" : "border-slate-300"}`}>
+                            {billingCycle === "monthly" && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+                          </span>
+                        </div>
+                        <span className="text-[10px] font-bold text-slate-500">Standard monthly renewal</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setBillingCycle("yearly")}
+                        className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${
+                          billingCycle === "yearly"
+                            ? "border-[#f58220] bg-orange-50/40 shadow-sm ring-2 ring-[#f58220]/20"
+                            : "border-slate-200 bg-slate-50/60 hover:bg-slate-100"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="font-black text-xs text-slate-900">Yearly (Save 16%)</span>
+                          <span className={`w-3.5 h-3.5 rounded-full border-2 flex items-center justify-center ${billingCycle === "yearly" ? "border-[#f58220] bg-[#f58220]" : "border-slate-300"}`}>
+                            {billingCycle === "yearly" && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+                          </span>
+                        </div>
+                        <span className="text-[10px] font-extrabold text-emerald-600">Get 2 Months Free</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Payment Mode: One-Time vs Auto-Renewal */}
+                  <div className="space-y-2 pt-2 border-t border-slate-100">
+                    <label className="block text-xs font-bold text-slate-700">Payment &amp; Renewal Type</label>
+                    <div className="grid grid-cols-2 gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setBillingType("auto-renew")}
+                        className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${
+                          billingType === "auto-renew"
+                            ? "border-emerald-600 bg-emerald-50/40 shadow-sm ring-2 ring-emerald-600/20"
+                            : "border-slate-200 bg-slate-50/60 hover:bg-slate-100"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="font-black text-xs text-slate-900">🔄 Auto-Renewal</span>
+                          <span className={`w-3.5 h-3.5 rounded-full border-2 flex items-center justify-center ${billingType === "auto-renew" ? "border-emerald-600 bg-emerald-600" : "border-slate-300"}`}>
+                            {billingType === "auto-renew" && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+                          </span>
+                        </div>
+                        <span className="text-[10px] font-bold text-slate-500">Billed automatically</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setBillingType("one-time")}
+                        className={`p-3.5 rounded-2xl border text-left transition-all cursor-pointer ${
+                          billingType === "one-time"
+                            ? "border-emerald-600 bg-emerald-50/40 shadow-sm ring-2 ring-emerald-600/20"
+                            : "border-slate-200 bg-slate-50/60 hover:bg-slate-100"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="font-black text-xs text-slate-900">⚡ One-Time Payment</span>
+                          <span className={`w-3.5 h-3.5 rounded-full border-2 flex items-center justify-center ${billingType === "one-time" ? "border-emerald-600 bg-emerald-600" : "border-slate-300"}`}>
+                            {billingType === "one-time" && <span className="w-1.5 h-1.5 rounded-full bg-white" />}
+                          </span>
+                        </div>
+                        <span className="text-[10px] font-bold text-slate-500">Manual renewal only</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* 3. Single Dedicated PayPal Payment Gateway */}
                 <div className="rounded-3xl bg-white shadow-xl border border-slate-200/80 p-6 space-y-4 text-slate-800">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2 text-xs font-black tracking-widest uppercase text-slate-500">

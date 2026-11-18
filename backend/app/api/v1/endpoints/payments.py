@@ -33,6 +33,8 @@ class CapturePaypalOrderRequest(BaseModel):
   customer_name: Optional[str] = ""
   plan_id: Optional[int] = 1
   duration_months: Optional[int] = 1
+  billing_type: Optional[str] = "one-time"  # "one-time" or "auto-renew"
+  billing_cycle: Optional[str] = "monthly"  # "monthly" or "yearly"
 
 
 def _get_paypal_base_url() -> str:
@@ -256,8 +258,9 @@ async def capture_paypal_order(
 
     # 4. Activate User Subscription in PostgreSQL
     now = datetime.now(timezone.utc)
-    months = payload.duration_months or 1
+    months = 12 if payload.billing_cycle == "yearly" else (payload.duration_months or 1)
     end_dt = now + timedelta(days=months * 30)
+    is_auto_renew = (payload.billing_type == "auto-renew")
 
     import secrets
     xtream_username = f"mc_{user.id}_{secrets.token_hex(3)}"
@@ -270,12 +273,12 @@ async def capture_paypal_order(
         user_name=user.name or "Customer",
         user_email=user.email,
         plan_id=payload.plan_id or 1,
-        plan_name="Streaming Plan",
+        plan_name="Streaming Plan" if payload.billing_cycle != "yearly" else "Yearly VIP Plan",
         devices_count=max_connections,
-        price=39.99,
+        price=39.99 if payload.billing_cycle != "yearly" else 399.99,
         started_at=now,
         expires_at=end_dt,
-        auto_renew=True,
+        auto_renew=is_auto_renew,
         is_active=True,
         xtream_username=xtream_username,
         xtream_password=xtream_password,
