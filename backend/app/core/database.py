@@ -54,14 +54,16 @@ async def init_db():
             await conn.execute(text("ALTER TABLE supported_devices ALTER COLUMN image_url TYPE TEXT;"))
             await conn.execute(text("ALTER TABLE app_releases ALTER COLUMN download_url TYPE TEXT;"))
 
-        # Seed default TV app slides into DB if empty so admin can edit/delete/update them
+        # Seed default TV app slides into DB if empty or has only 1 dummy slide
         async with AsyncSessionLocal() as session:
             result = await session.execute(select(TvAppSlide))
             existing_slides = result.scalars().all()
-            if not existing_slides:
+            if not existing_slides or len(existing_slides) <= 1:
+                await session.execute(text("DELETE FROM tv_app_slides;"))
                 from app.api.v1.endpoints.admin import INITIAL_TV_APP_SLIDES
                 for s in INITIAL_TV_APP_SLIDES:
                     db_slide = TvAppSlide(
+                        id=s.id,
                         title=s.title,
                         image_url=s.image_url,
                         target_type=s.target_type,
@@ -71,7 +73,7 @@ async def init_db():
                     )
                     session.add(db_slide)
                 await session.commit()
-                logger.info("Seeded 5 default TV app carousel slides into PostgreSQL DB.")
+                logger.info("Reset and seeded 5 default TV app carousel slides into PostgreSQL DB.")
 
         logger.info("Database schema initialized successfully.")
     except Exception as e:

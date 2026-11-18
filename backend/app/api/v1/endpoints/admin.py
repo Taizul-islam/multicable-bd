@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 import re
 from fastapi import APIRouter, Depends, HTTPException, status, File, UploadFile
 from pydantic import BaseModel, EmailStr
-from sqlalchemy import select, func
+from sqlalchemy import select, func, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 logger = logging.getLogger("uvicorn")
@@ -2807,21 +2807,20 @@ async def get_admin_tv_slides(db: AsyncSession = Depends(get_db)):
         result = await db.execute(select(TvAppSlide).order_by(TvAppSlide.order_num.asc(), TvAppSlide.id.desc()))
         slides = result.scalars().all()
         if not slides or len(slides) <= 1:
-            # Seed default slides if table is empty or has only 1 dummy slide
-            if not slides:
-                for s in INITIAL_TV_APP_SLIDES:
-                    db_slide = TvAppSlide(
-                        title=s.title,
-                        image_url=s.image_url,
-                        target_type=s.target_type,
-                        target_value=s.target_value,
-                        order_num=s.order_num,
-                        is_active=s.is_active,
-                    )
-                    db.add(db_slide)
-                await db.commit()
-                result = await db.execute(select(TvAppSlide).order_by(TvAppSlide.order_num.asc(), TvAppSlide.id.desc()))
-                slides = result.scalars().all()
+            await db.execute(text("DELETE FROM tv_app_slides;"))
+            for s in INITIAL_TV_APP_SLIDES:
+                db_slide = TvAppSlide(
+                    title=s.title,
+                    image_url=s.image_url,
+                    target_type=s.target_type,
+                    target_value=s.target_value,
+                    order_num=s.order_num,
+                    is_active=s.is_active,
+                )
+                db.add(db_slide)
+            await db.commit()
+            result = await db.execute(select(TvAppSlide).order_by(TvAppSlide.order_num.asc(), TvAppSlide.id.desc()))
+            slides = result.scalars().all()
 
         if slides:
             return [
