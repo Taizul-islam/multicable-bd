@@ -87,6 +87,8 @@ export default function ContactPage() {
     }
   };
 
+  const cleanPhone = (phone: string) => phone.replace(/[^0-9+]/g, "");
+
   return (
     <main className="min-h-screen flex flex-col bg-white">
       {/* Dynamic Header */}
@@ -267,7 +269,7 @@ export default function ContactPage() {
               </div>
             </div>
 
-            {/* Right Column: Contact Information Cards (lg:col-span-5) */}
+            {/* Right Column: Contact Information Cards (lg:col-span-5) - Dynamic from DB */}
             <div className="lg:col-span-5 space-y-4">
               <h2 className="text-2xl sm:text-3xl font-black text-[#101e2e] tracking-tight mb-4">
                 Visit or call us
@@ -285,74 +287,90 @@ export default function ContactPage() {
                     COMPANY
                   </div>
                   <div className="text-sm font-black text-slate-900 tracking-wide">
-                    IDEAS EVENTS &amp; BEYOND, INC.
+                    MULTICABLE BD
                   </div>
                 </div>
               </div>
 
               {/* Card 2: Telephone */}
-              <div className="rounded-2xl bg-white shadow-md border border-slate-200/80 p-5 flex items-start gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-orange-50 text-[#f58220] flex items-center justify-center shrink-0 border border-orange-100">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-                  </svg>
-                </div>
-                <div>
-                  <div className="text-[10px] font-extrabold text-slate-400 tracking-[0.16em] uppercase mb-1">
-                    TELEPHONE
+              {(contactInfo.phone_1 || contactInfo.phone_2) && (
+                <div className="rounded-2xl bg-white shadow-md border border-slate-200/80 p-5 flex items-start gap-4">
+                  <div className="w-12 h-12 rounded-2xl bg-orange-50 text-[#f58220] flex items-center justify-center shrink-0 border border-orange-100">
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                    </svg>
                   </div>
-                  <a href="tel:9143039433" className="block text-sm font-black text-slate-900 hover:text-[#f58220] transition-colors">
-                    (914) 303-9433
-                  </a>
-                  <a href="tel:9293695430" className="block text-sm font-black text-slate-900 hover:text-[#f58220] transition-colors mt-0.5">
-                    (929) 369-5430
-                  </a>
+                  <div>
+                    <div className="text-[10px] font-extrabold text-slate-400 tracking-[0.16em] uppercase mb-1">
+                      TELEPHONE
+                    </div>
+                    {contactInfo.phone_1 && (
+                      <a href={`tel:${cleanPhone(contactInfo.phone_1)}`} className="block text-sm font-black text-slate-900 hover:text-[#f58220] transition-colors">
+                        {contactInfo.phone_1}
+                      </a>
+                    )}
+                    {contactInfo.phone_2 && (
+                      <a href={`tel:${cleanPhone(contactInfo.phone_2)}`} className="block text-sm font-black text-slate-900 hover:text-[#f58220] transition-colors mt-0.5">
+                        {contactInfo.phone_2}
+                      </a>
+                    )}
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* Card 3: Email */}
-              <div className="rounded-2xl bg-white shadow-md border border-slate-200/80 p-5 flex items-start gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-orange-50 text-[#f58220] flex items-center justify-center shrink-0 border border-orange-100">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                  </svg>
-                </div>
-                <div>
-                  <div className="text-[10px] font-extrabold text-slate-400 tracking-[0.16em] uppercase mb-1">
-                    EMAIL
+              {(contactInfo.email_1 || contactInfo.email_2) && (
+                <div className="rounded-2xl bg-white shadow-md border border-slate-200/80 p-5 flex items-start gap-4">
+                  <div className="w-12 h-12 rounded-2xl bg-orange-50 text-[#f58220] flex items-center justify-center shrink-0 border border-orange-100">
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                    </svg>
                   </div>
-                  <a href="mailto:info@ideaseventsusa.com" className="text-sm font-black text-slate-900 hover:text-[#f58220] transition-colors">
-                    info@ideaseventsusa.com
-                  </a>
+                  <div>
+                    <div className="text-[10px] font-extrabold text-slate-400 tracking-[0.16em] uppercase mb-1">
+                      EMAIL
+                    </div>
+                    {contactInfo.email_1 && (
+                      <a href={`mailto:${contactInfo.email_1}`} className="block text-sm font-black text-slate-900 hover:text-[#f58220] transition-colors">
+                        {contactInfo.email_1}
+                      </a>
+                    )}
+                    {contactInfo.email_2 && (
+                      <a href={`mailto:${contactInfo.email_2}`} className="block text-sm font-black text-slate-900 hover:text-[#f58220] transition-colors mt-0.5">
+                        {contactInfo.email_2}
+                      </a>
+                    )}
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* Card 4: Office */}
-              <div className="rounded-2xl bg-white shadow-md border border-slate-200/80 p-5 flex items-start gap-4">
-                <div className="w-12 h-12 rounded-2xl bg-orange-50 text-[#f58220] flex items-center justify-center shrink-0 border border-orange-100">
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                  </svg>
-                </div>
-                <div>
-                  <div className="text-[10px] font-extrabold text-slate-400 tracking-[0.16em] uppercase mb-1">
-                    OFFICE
+              {contactInfo.address && (
+                <div className="rounded-2xl bg-white shadow-md border border-slate-200/80 p-5 flex items-start gap-4">
+                  <div className="w-12 h-12 rounded-2xl bg-orange-50 text-[#f58220] flex items-center justify-center shrink-0 border border-orange-100">
+                    <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
                   </div>
-                  <div className="text-sm font-black text-slate-900 leading-snug">
-                    87-54 168th Street, 2nd Floor<br />
-                    Jamaica, NY 11432
+                  <div>
+                    <div className="text-[10px] font-extrabold text-slate-400 tracking-[0.16em] uppercase mb-1">
+                      OFFICE
+                    </div>
+                    <div className="text-sm font-black text-slate-900 leading-snug">
+                      {contactInfo.address}
+                    </div>
+                    <a
+                      href={`https://maps.google.com/?q=${encodeURIComponent(contactInfo.address)}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-xs font-bold text-[#f58220] hover:underline inline-block mt-1.5"
+                    >
+                      Open in Google Maps
+                    </a>
                   </div>
-                  <a
-                    href="https://maps.google.com/?q=87-54+168th+Street,+Jamaica,+NY+11432"
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-xs font-bold text-[#f58220] hover:underline inline-block mt-1.5"
-                  >
-                    Open in Google Maps
-                  </a>
                 </div>
-              </div>
+              )}
 
               {/* Card 5: Meetings */}
               <div className="rounded-2xl bg-white shadow-md border border-slate-200/80 p-5 flex items-start gap-4">
@@ -382,8 +400,8 @@ export default function ContactPage() {
                   <div className="text-[10px] font-extrabold text-slate-400 tracking-[0.16em] uppercase mb-1">
                     WEBSITE
                   </div>
-                  <a href="https://ideaseventsusa.com" target="_blank" rel="noreferrer" className="text-sm font-black text-slate-900 hover:text-[#f58220] transition-colors">
-                    ideaseventsusa.com
+                  <a href="https://multicablebd.com" target="_blank" rel="noreferrer" className="text-sm font-black text-slate-900 hover:text-[#f58220] transition-colors">
+                    multicablebd.com
                   </a>
                 </div>
               </div>
