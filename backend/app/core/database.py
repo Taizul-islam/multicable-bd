@@ -48,6 +48,8 @@ async def init_db():
             await conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS is_admin BOOLEAN DEFAULT FALSE NOT NULL;"))
             await conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_code VARCHAR(10);"))
             await conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_code_expires_at TIMESTAMP WITH TIME ZONE;"))
+            await conn.execute(text("ALTER TABLE contact_messages ADD COLUMN IF NOT EXISTS sms_service_updates BOOLEAN DEFAULT FALSE NOT NULL;"))
+            await conn.execute(text("ALTER TABLE contact_messages ADD COLUMN IF NOT EXISTS sms_promotional_updates BOOLEAN DEFAULT FALSE NOT NULL;"))
             await conn.execute(text("ALTER TABLE blog_posts ALTER COLUMN image TYPE TEXT;"))
             await conn.execute(text("ALTER TABLE supported_devices ALTER COLUMN image_url TYPE TEXT;"))
             await conn.execute(text("ALTER TABLE app_releases ALTER COLUMN download_url TYPE TEXT;"))

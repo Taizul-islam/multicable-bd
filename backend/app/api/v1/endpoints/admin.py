@@ -1,5 +1,6 @@
 import os
 import shutil
+import logging
 from typing import List, Optional
 from datetime import datetime, timedelta, timezone
 import re
@@ -7,6 +8,8 @@ from fastapi import APIRouter, Depends, HTTPException, status, File, UploadFile
 from pydantic import BaseModel, EmailStr
 from sqlalchemy import select, func
 from sqlalchemy.ext.asyncio import AsyncSession
+
+logger = logging.getLogger("uvicorn")
 
 from app.core.database import get_db
 from app.core.email import send_contact_inquiry_email
