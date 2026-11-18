@@ -71,6 +71,8 @@ class ContactMessage(Base):
     subject = Column(String(255), nullable=False)
     message = Column(Text, nullable=False)
     status = Column(String(50), default="Unread", nullable=False)
+    sms_service_updates = Column(Boolean, default=False, nullable=False)
+    sms_promotional_updates = Column(Boolean, default=False, nullable=False)
     created_at = Column(
         DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc),

@@ -73,6 +73,8 @@ export interface ContactMessage {
   subject: string;
   message: string;
   status: "Unread" | "Read" | "Replied";
+  sms_service_updates?: boolean;
+  sms_promotional_updates?: boolean;
   created_at: string;
 }
 
@@ -424,6 +426,8 @@ export interface SendContactMessageParams {
   phone?: string;
   subject: string;
   message: string;
+  sms_service_updates?: boolean;
+  sms_promotional_updates?: boolean;
 }
 
 export interface CreateAdminUserParams {

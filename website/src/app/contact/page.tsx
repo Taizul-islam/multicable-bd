@@ -20,6 +20,9 @@ export default function ContactPage() {
     phone: "",
     message: "",
   });
+  const [smsServiceUpdates, setSmsServiceUpdates] = useState(false);
+  const [smsPromotionalUpdates, setSmsPromotionalUpdates] = useState(false);
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -66,6 +69,8 @@ export default function ContactPage() {
       phone: formData.phone,
       subject: formData.subject,
       message: formData.message,
+      sms_service_updates: smsServiceUpdates,
+      sms_promotional_updates: smsPromotionalUpdates,
     });
 
     setIsSubmitting(false);
@@ -81,6 +86,8 @@ export default function ContactPage() {
           phone: "",
           message: "",
         });
+        setSmsServiceUpdates(false);
+        setSmsPromotionalUpdates(false);
       }, 5000);
     } else {
       setErrorMsg(res.detail || "Failed to send message. Please try again.");
@@ -254,6 +261,56 @@ export default function ContactPage() {
                         onChange={handleChange}
                         className="w-full px-4 py-3.5 rounded-xl bg-white border border-[#f58220] focus:ring-2 focus:ring-[#f58220] outline-none text-sm text-slate-800 transition-all font-medium"
                       />
+                      <p className="text-[11px] text-slate-500 mt-2 leading-relaxed">
+                        We use your information to respond to your inquiry and discuss the services you request. Receiving text messages is optional and requires a separate choice. Read our <Link href="/privacy-policy" className="text-[#f58220] hover:underline font-semibold">Privacy Policy</Link>.
+                      </p>
+                    </div>
+
+                    {/* US Policy SMS Consent Checkboxes */}
+                    <div className="pt-2">
+                      <h4 className="text-xs font-black text-slate-900 uppercase tracking-wider mb-2">
+                        Text message updates (optional)
+                      </h4>
+
+                      <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-5 space-y-4">
+                        <p className="text-[11px] text-slate-600 leading-relaxed">
+                          Leave both boxes unchecked if you do not want text messages. Your inquiry will be sent either way.
+                        </p>
+
+                        {/* Checkbox 1 */}
+                        <label className="flex items-start gap-3 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={smsServiceUpdates}
+                            onChange={(e) => setSmsServiceUpdates(e.target.checked)}
+                            className="mt-0.5 w-4 h-4 rounded text-[#f58220] focus:ring-[#f58220] border-slate-300"
+                          />
+                          <span className="text-xs text-slate-700 leading-relaxed">
+                            <strong className="text-slate-900 block mb-0.5">Event and customer service updates</strong>
+                            I agree to receive text messages from Multicable BD about my inquiries, appointment reminders, booking details and event coordination, including messages sent using automated technology. Message frequency varies with my requests and event arrangements. Message and data rates may apply. Reply STOP to unsubscribe or HELP for help. SMS consent is optional. See the Privacy Policy and Terms and SMS.
+                          </span>
+                        </label>
+
+                        {/* Checkbox 2 */}
+                        <label className="flex items-start gap-3 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={smsPromotionalUpdates}
+                            onChange={(e) => setSmsPromotionalUpdates(e.target.checked)}
+                            className="mt-0.5 w-4 h-4 rounded text-[#f58220] focus:ring-[#f58220] border-slate-300"
+                          />
+                          <span className="text-xs text-slate-700 leading-relaxed">
+                            <strong className="text-slate-900 block mb-0.5">Event announcements and promotions</strong>
+                            I agree to receive recurring promotional text messages from Multicable BD, including event announcements, invitations and offers, using automated technology. Message frequency varies. Message and data rates may apply. Consent is not a condition of purchasing services. Reply STOP to unsubscribe or HELP for help. See the Privacy Policy and Terms and SMS.
+                          </span>
+                        </label>
+
+                        <div className="pt-2 border-t border-slate-200/80 flex items-center gap-2 text-[11px]">
+                          <Link href="/privacy-policy" className="text-[#f58220] hover:underline font-bold">Privacy Policy</Link>
+                          <span className="text-slate-300">|</span>
+                          <Link href="/terms" className="text-[#f58220] hover:underline font-bold">Terms and SMS</Link>
+                        </div>
+                      </div>
                     </div>
 
                     {/* Submit Button */}

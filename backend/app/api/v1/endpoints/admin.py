@@ -155,6 +155,8 @@ class ContactMessageItem(BaseModel):
     subject: str
     message: str
     status: str = "Unread"  # "Unread" | "Read" | "Replied"
+    sms_service_updates: bool = False
+    sms_promotional_updates: bool = False
     created_at: str
 
 
@@ -164,6 +166,8 @@ class CreateContactRequest(BaseModel):
     phone: Optional[str] = None
     subject: str
     message: str
+    sms_service_updates: bool = False
+    sms_promotional_updates: bool = False
 
 
 class UpdateContactStatusRequest(BaseModel):
@@ -1295,6 +1299,8 @@ async def get_admin_contact_messages(db: AsyncSession = Depends(get_db)):
                 subject=m.subject,
                 message=m.message,
                 status=m.status,
+                sms_service_updates=m.sms_service_updates,
+                sms_promotional_updates=m.sms_promotional_updates,
                 created_at=m.created_at.isoformat() if m.created_at else "",
             )
             for m in messages
@@ -1319,6 +1325,8 @@ async def create_contact_message(payload: CreateContactRequest, db: AsyncSession
         subject=payload.subject.strip(),
         message=payload.message.strip(),
         status="Unread",
+        sms_service_updates=payload.sms_service_updates,
+        sms_promotional_updates=payload.sms_promotional_updates,
         created_at=now,
     )
     db.add(new_msg)
@@ -1345,6 +1353,8 @@ async def create_contact_message(payload: CreateContactRequest, db: AsyncSession
         subject=new_msg.subject,
         message=new_msg.message,
         status=new_msg.status,
+        sms_service_updates=new_msg.sms_service_updates,
+        sms_promotional_updates=new_msg.sms_promotional_updates,
         created_at=new_msg.created_at.isoformat() if new_msg.created_at else "",
     )
 
