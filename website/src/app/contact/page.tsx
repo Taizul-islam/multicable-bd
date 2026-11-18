@@ -290,8 +290,8 @@ export default function ContactPage() {
                             className="mt-0.5 w-4 h-4 rounded text-[#f58220] focus:ring-[#f58220] border-slate-300"
                           />
                           <span className="text-xs text-slate-700 leading-relaxed">
-                            <strong className="text-slate-900 block mb-0.5">Event and customer service updates</strong>
-                            I agree to receive text messages from Multicable BD about my inquiries, appointment reminders, booking details and event coordination, including messages sent using automated technology. Message frequency varies with my requests and event arrangements. Message and data rates may apply. Reply STOP to unsubscribe or HELP for help. SMS consent is optional. See the Privacy Policy and Terms and SMS.
+                            <strong className="text-slate-900 block mb-0.5">Customer service and support updates</strong>
+                            I agree to receive text messages from Multicable BD about my inquiries, subscription status, account updates and customer support, including messages sent using automated technology. Message frequency varies with my requests. Message and data rates may apply. Reply STOP to unsubscribe or HELP for help. SMS consent is optional. See the Privacy Policy and Terms and SMS.
                           </span>
                         </label>
 
@@ -304,8 +304,8 @@ export default function ContactPage() {
                             className="mt-0.5 w-4 h-4 rounded text-[#f58220] focus:ring-[#f58220] border-slate-300"
                           />
                           <span className="text-xs text-slate-700 leading-relaxed">
-                            <strong className="text-slate-900 block mb-0.5">Event announcements and promotions</strong>
-                            I agree to receive recurring promotional text messages from Multicable BD, including event announcements, invitations and offers, using automated technology. Message frequency varies. Message and data rates may apply. Consent is not a condition of purchasing services. Reply STOP to unsubscribe or HELP for help. See the Privacy Policy and Terms and SMS.
+                            <strong className="text-slate-900 block mb-0.5">Service announcements and promotions</strong>
+                            I agree to receive recurring promotional text messages from Multicable BD, including service announcements, subscription offers and discounts, using automated technology. Message frequency varies. Message and data rates may apply. Consent is not a condition of purchasing services. Reply STOP to unsubscribe or HELP for help. See the Privacy Policy and Terms and SMS.
                           </span>
                         </label>
 
