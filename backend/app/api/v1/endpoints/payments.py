@@ -259,14 +259,28 @@ async def capture_paypal_order(
     months = payload.duration_months or 1
     end_dt = now + timedelta(days=months * 30)
 
+    import secrets
+    xtream_username = f"mc_{user.id}_{secrets.token_hex(3)}"
+    xtream_password = secrets.token_urlsafe(8)
+    server_url = "https://orbixaio.com:443"
+    max_connections = 1
+
     new_sub = UserSubscription(
         user_id=user.id,
+        user_name=user.name or "Customer",
+        user_email=user.email,
         plan_id=payload.plan_id or 1,
-        status="Active",
+        plan_name="Streaming Plan",
+        devices_count=max_connections,
+        price=39.99,
+        started_at=now,
+        expires_at=end_dt,
         auto_renew=True,
-        start_date=now,
-        end_date=end_dt,
-        created_at=now,
+        is_active=True,
+        xtream_username=xtream_username,
+        xtream_password=xtream_password,
+        server_url=server_url,
+        max_connections=max_connections,
     )
     db.add(new_sub)
     await db.commit()

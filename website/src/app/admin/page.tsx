@@ -206,6 +206,7 @@ export default function AdminPage() {
 
   // Contact View Modal State
   const [selectedMessage, setSelectedMessage] = useState<ContactMessage | null>(null);
+  const [replyText, setReplyText] = useState("");
 
   // Blog Modal State
   const [isBlogModalOpen, setIsBlogModalOpen] = useState(false);
@@ -3125,6 +3126,9 @@ export default function AdminPage() {
                                   <button
                                     onClick={() => {
                                       setSelectedMessage(msg);
+                                      setReplyText(
+                                        `Hi ${msg.name},\n\nThank you for reaching out to Multicable BD regarding "${msg.subject}".\n\nBest regards,\nSupport Team\nMulticable BD`
+                                      );
                                       if (msg.status === "Unread") {
                                         handleUpdateContactStatus(msg.id, "Read");
                                       }
@@ -4891,8 +4895,25 @@ export default function AdminPage() {
             </div>
 
             {/* Message Content */}
-            <div className="p-4 rounded-2xl bg-slate-100/70 border border-slate-200 text-xs font-medium text-slate-800 leading-relaxed max-h-48 overflow-y-auto whitespace-pre-wrap">
-              {selectedMessage.message}
+            <div className="space-y-1">
+              <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block">Customer Message</span>
+              <div className="p-4 rounded-2xl bg-slate-100/70 border border-slate-200 text-xs font-medium text-slate-800 leading-relaxed max-h-36 overflow-y-auto whitespace-pre-wrap">
+                {selectedMessage.message}
+              </div>
+            </div>
+
+            {/* Admin Reply Composition */}
+            <div className="space-y-1.5">
+              <label className="text-[11px] font-extrabold text-slate-700 uppercase tracking-wider block">
+                Type Reply Message to Customer:
+              </label>
+              <textarea
+                value={replyText}
+                onChange={(e) => setReplyText(e.target.value)}
+                rows={4}
+                placeholder="Type your response or reply message here..."
+                className="w-full p-3 rounded-2xl bg-white border border-slate-300 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#f58220]/50 resize-y shadow-sm"
+              />
             </div>
 
             {/* Modal Actions */}
@@ -4900,7 +4921,7 @@ export default function AdminPage() {
               <div className="flex flex-wrap items-center gap-2">
                 {selectedMessage.email && (
                   <a
-                    href={`mailto:${selectedMessage.email}?subject=Re: ${encodeURIComponent(selectedMessage.subject)}`}
+                    href={`mailto:${selectedMessage.email}?subject=Re: ${encodeURIComponent(selectedMessage.subject)}&body=${encodeURIComponent(replyText)}`}
                     className="px-4 py-2.5 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-extrabold text-xs uppercase tracking-wider shadow-md transition-all flex items-center gap-1.5 cursor-pointer"
                   >
                     📧 Send Email
@@ -4909,7 +4930,7 @@ export default function AdminPage() {
                 {selectedMessage.phone && (
                   <>
                     <a
-                      href={`https://wa.me/${selectedMessage.phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(`Hi ${selectedMessage.name}, regarding your inquiry on Multicable BD ("${selectedMessage.subject}").`)}`}
+                      href={`https://wa.me/${selectedMessage.phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(replyText)}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs uppercase tracking-wider shadow-md transition-all flex items-center gap-1.5 cursor-pointer"

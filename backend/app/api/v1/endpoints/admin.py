@@ -1,6 +1,7 @@
 import os
 import shutil
 import logging
+import secrets
 from typing import List, Optional
 from datetime import datetime, timedelta, timezone
 import re
@@ -99,6 +100,10 @@ class AssignSubscriptionRequest(BaseModel):
     plan_id: int
     duration_months: int = 1
     auto_renew: bool = True
+    xtream_username: Optional[str] = None
+    xtream_password: Optional[str] = None
+    server_url: Optional[str] = None
+    max_connections: Optional[int] = None
 
 
 class UserSubscriptionItem(BaseModel):
@@ -114,6 +119,10 @@ class UserSubscriptionItem(BaseModel):
     expires_at: str
     auto_renew: bool
     is_active: bool
+    xtream_username: Optional[str] = None
+    xtream_password: Optional[str] = None
+    server_url: Optional[str] = None
+    max_connections: int = 1
 
 
 class AdminCouponItem(BaseModel):
@@ -1070,6 +1079,12 @@ async def assign_user_subscription(
     now = datetime.now(timezone.utc)
     expiry = now + timedelta(days=30 * payload.duration_months)
 
+    import secrets
+    xtream_username = payload.xtream_username or f"mc_{payload.user_id}_{secrets.token_hex(3)}"
+    xtream_password = payload.xtream_password or secrets.token_urlsafe(8)
+    server_url = payload.server_url or "https://orbixaio.com:443"
+    max_connections = payload.max_connections or plan.devices_count
+
     new_sub = UserSubscription(
         user_id=payload.user_id,
         user_name=user_name,
@@ -1082,6 +1097,10 @@ async def assign_user_subscription(
         expires_at=expiry,
         auto_renew=payload.auto_renew,
         is_active=True,
+        xtream_username=xtream_username,
+        xtream_password=xtream_password,
+        server_url=server_url,
+        max_connections=max_connections,
     )
 
     db.add(new_sub)
@@ -1102,6 +1121,10 @@ async def assign_user_subscription(
         expires_at=new_sub.expires_at.isoformat() if new_sub.expires_at else "",
         auto_renew=new_sub.auto_renew,
         is_active=new_sub.is_active,
+        xtream_username=new_sub.xtream_username,
+        xtream_password=new_sub.xtream_password,
+        server_url=new_sub.server_url,
+        max_connections=new_sub.max_connections,
     )
 
 

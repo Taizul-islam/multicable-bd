@@ -73,6 +73,10 @@ class UserSubscriptionStatusResponse(BaseModel):
     days_remaining: int = 0
     auto_renew: bool = False
     server_max_connections: int = 0
+    xtream_username: Optional[str] = None
+    xtream_password: Optional[str] = None
+    server_url: Optional[str] = None
+    max_connections: int = 1
 
 
 class UserDeviceItem(BaseModel):

@@ -217,6 +217,106 @@ export default function DashboardPage() {
                 </div>
               </div>
 
+              {/* Xtream Playlist Credentials Card */}
+              {subStatus?.has_active_subscription && (
+                <div className="rounded-3xl bg-gradient-to-br from-[#101e2e] to-[#1c2e44] text-white shadow-2xl border border-slate-700/80 p-6 sm:p-8 space-y-6">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-700/80">
+                    <div>
+                      <span className="text-[10px] font-extrabold text-[#f58220] uppercase tracking-widest block mb-0.5">
+                        SMART TV & IPTV APP CONNECTION
+                      </span>
+                      <h3 className="text-xl font-black text-white">Your Xtream Playlist Credentials</h3>
+                      <p className="text-xs text-slate-300 mt-1">
+                        Use these dedicated subscriber credentials to connect your Android TV app, IPTV Smarters Pro, IBO Player, or VLC.
+                      </p>
+                    </div>
+                    <span className="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 font-extrabold text-xs uppercase tracking-wider">
+                      Ready to Stream
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {/* Server URL */}
+                    <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1">
+                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Server / Portal URL</span>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-xs text-orange-400 truncate">{subStatus.server_url || "https://orbixaio.com:443"}</span>
+                        <button
+                          onClick={() => {
+                            navigator.clipboard.writeText(subStatus.server_url || "https://orbixaio.com:443");
+                            alert("Server URL copied to clipboard!");
+                          }}
+                          className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[10px] font-bold uppercase transition-colors cursor-pointer shrink-0"
+                        >
+                          Copy
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Username */}
+                    <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1">
+                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Xtream Username</span>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-xs text-emerald-400 font-bold tracking-wide">{subStatus.xtream_username || "mc_sub_user"}</span>
+                        <button
+                          onClick={() => {
+                            navigator.clipboard.writeText(subStatus.xtream_username || "");
+                            alert("Username copied to clipboard!");
+                          }}
+                          className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[10px] font-bold uppercase transition-colors cursor-pointer shrink-0"
+                        >
+                          Copy
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Password */}
+                    <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1">
+                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Xtream Password</span>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-xs text-emerald-400 font-bold tracking-wide">{subStatus.xtream_password || "••••••••"}</span>
+                        <button
+                          onClick={() => {
+                            navigator.clipboard.writeText(subStatus.xtream_password || "");
+                            alert("Password copied to clipboard!");
+                          }}
+                          className="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[10px] font-bold uppercase transition-colors cursor-pointer shrink-0"
+                        >
+                          Copy
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Expiry & Connections */}
+                    <div className="p-4 rounded-2xl bg-white/5 border border-white/10 space-y-1">
+                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Subscription Validity</span>
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="text-slate-300">Expires: <strong className="text-white">{subStatus.end_date ? new Date(subStatus.end_date).toLocaleDateString() : "N/A"}</strong></span>
+                        <span className="px-2 py-0.5 rounded bg-orange-500/20 text-orange-300 font-extrabold text-[10px]">Max {subStatus.max_connections || subStatus.devices_limit || 1} Device(s)</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* M3U Playlist Quick Link */}
+                  <div className="p-4 rounded-2xl bg-orange-500/10 border border-orange-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                    <div>
+                      <strong className="text-orange-300 block mb-0.5">Quick IPTV App Setup Instructions:</strong>
+                      <span className="text-slate-300">Open your Smart TV app (IPTV Smarters, IBO Player, XCIPTV), select <strong>Xtream Codes API Login</strong>, and enter the Server URL, Username, and Password above.</span>
+                    </div>
+                    <button
+                      onClick={() => {
+                        const m3u = `${subStatus.server_url || "https://orbixaio.com:443"}/get.php?username=${subStatus.xtream_username}&password=${subStatus.xtream_password}&type=m3u_plus`;
+                        navigator.clipboard.writeText(m3u);
+                        alert("M3U Playlist URL copied to clipboard!");
+                      }}
+                      className="px-4 py-2.5 rounded-xl bg-[#f58220] hover:bg-[#e0751a] text-white font-extrabold text-xs uppercase tracking-wider shadow-md transition-all shrink-0 cursor-pointer"
+                    >
+                      🔗 Copy M3U URL
+                    </button>
+                  </div>
+                </div>
+              )}
+
               {/* Active Streaming Devices Management Card */}
               <div className="rounded-3xl bg-white shadow-xl border border-slate-200/80 p-6 sm:p-8 space-y-6">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">

@@ -51,6 +51,10 @@ export interface UserSubscription {
   expires_at: string;
   auto_renew: boolean;
   is_active: boolean;
+  xtream_username?: string | null;
+  xtream_password?: string | null;
+  server_url?: string | null;
+  max_connections?: number;
 }
 
 export interface AdminCoupon {
@@ -306,6 +310,10 @@ export interface UserSubscriptionStatus {
   days_remaining: number;
   auto_renew: boolean;
   server_max_connections: number;
+  xtream_username?: string | null;
+  xtream_password?: string | null;
+  server_url?: string | null;
+  max_connections?: number;
 }
 
 export interface UserDeviceItem {
