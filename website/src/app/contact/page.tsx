@@ -161,7 +161,7 @@ export default function ContactPage() {
               <span className="text-[#f58220] italic font-serif">planning</span>
             </h2>
             <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-              Share a few details about your streaming needs so we can understand your requirements. If you are still deciding on a package or setup, let us know what you have in mind.
+              Share a few details about your streaming needs so we can understand your needs. If you are still deciding on a package or setup, let us know what you have in mind.
             </p>
           </div>
 
