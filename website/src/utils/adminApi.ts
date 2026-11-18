@@ -464,6 +464,7 @@ export interface CreateAdminPlanParams {
   duration_months?: number;
   description: string;
   is_popular?: boolean;
+  trial_days?: number;
   features?: string[];
 }
 
@@ -474,6 +475,7 @@ export interface UpdateAdminPlanParams {
   duration_months?: number;
   description?: string;
   is_popular?: boolean;
+  trial_days?: number;
   features?: string[];
 }
 
@@ -742,6 +744,7 @@ export async function createAdminPlan(
       description: params.description,
       is_popular: params.is_popular || false,
       active_subscribers: 0,
+      trial_days: params.trial_days || 0,
       features: params.features || ["Simultaneous Streaming", "24/7 Support"],
     };
     INITIAL_MOCK_PLANS.unshift(newPlan);
@@ -776,6 +779,7 @@ export async function updateAdminPlan(
       if (params.duration_months !== undefined) existing.duration_months = params.duration_months;
       if (params.description !== undefined) existing.description = params.description;
       if (params.is_popular !== undefined) existing.is_popular = params.is_popular;
+      if (params.trial_days !== undefined) existing.trial_days = params.trial_days;
       if (params.features !== undefined) existing.features = params.features;
       return { success: true, plan: { ...existing } };
     }
