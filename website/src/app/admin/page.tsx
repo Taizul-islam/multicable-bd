@@ -2781,7 +2781,7 @@ export default function AdminPage() {
                                 <span className="text-xs font-semibold text-slate-400">/ mo</span>
                               </div>
 
-                              {plan.trial_days && plan.trial_days > 0 && (
+                              {(plan.trial_days ?? 0) > 0 && (
                                 <div className="pt-1">
                                   <span className="inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-extrabold text-[10px] uppercase">
                                     🎁 {plan.trial_days} Days Free Trial

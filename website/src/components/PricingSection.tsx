@@ -175,7 +175,7 @@ export default function PricingSection({ onAddToCart }: PricingSectionProps) {
                         </div>
                       </div>
 
-                      {plan.trial_days && plan.trial_days > 0 && (
+                      {(plan.trial_days ?? 0) > 0 && (
                         <div className="text-center mt-2 mb-1">
                           <span className="inline-block px-3 py-1 rounded-full bg-emerald-500/10 group-hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-600 group-hover:text-emerald-300 font-extrabold text-[10px] uppercase tracking-wider transition-colors">
                             🎁 {plan.trial_days} Days Free Trial Included
