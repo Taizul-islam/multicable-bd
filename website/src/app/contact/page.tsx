@@ -154,6 +154,17 @@ export default function ContactPage() {
       {/* Main Contact Section */}
       <section className="py-20 lg:py-28 bg-[#f8fafc] text-slate-800 flex-1">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          {/* Top Heading Section matching reference design */}
+          <div className="max-w-3xl mb-16">
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-[#101e2e] tracking-tight leading-tight mb-4">
+              Tell us what you are <br />
+              <span className="text-[#f58220] italic font-serif">planning</span>
+            </h2>
+            <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
+              Share a few details about your streaming needs so we can understand your requirements. If you are still deciding on a package or setup, let us know what you have in mind.
+            </p>
+          </div>
+
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
             {/* Left Column: Contact Form Card (lg:col-span-7) */}
             <div className="lg:col-span-7">
