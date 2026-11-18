@@ -31,6 +31,7 @@ export default function PricingSection({ onAddToCart }: PricingSectionProps) {
       price: plan.price,
       devices: `${plan.devices_count} DEVICE PLAN`,
       duration: `${plan.duration_months} MONTHS`,
+      trial_days: plan.trial_days || 0,
     };
 
     addToCart(itemToAdd);

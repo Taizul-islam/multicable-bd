@@ -72,6 +72,7 @@ class AdminPlanItem(BaseModel):
     description: str
     is_popular: bool = False
     active_subscribers: int = 0
+    trial_days: int = 0
     features: List[str] = []
 
 
@@ -82,6 +83,7 @@ class CreatePlanRequest(BaseModel):
     duration_months: int = 1
     description: str
     is_popular: bool = False
+    trial_days: int = 0
     features: List[str] = []
 
 
@@ -92,6 +94,7 @@ class UpdatePlanRequest(BaseModel):
     duration_months: Optional[int] = None
     description: Optional[str] = None
     is_popular: Optional[bool] = None
+    trial_days: Optional[int] = None
     features: Optional[List[str]] = None
 
 
@@ -936,6 +939,7 @@ async def create_admin_plan(payload: CreatePlanRequest, db: AsyncSession = Depen
         description=payload.description.strip(),
         is_popular=payload.is_popular,
         active_subscribers=0,
+        trial_days=payload.trial_days,
         features=payload.features if payload.features else ["Simultaneous Streaming", "24/7 Support"],
     )
     try:
@@ -951,6 +955,7 @@ async def create_admin_plan(payload: CreatePlanRequest, db: AsyncSession = Depen
             description=new_plan.description,
             is_popular=new_plan.is_popular,
             active_subscribers=new_plan.active_subscribers,
+            trial_days=new_plan.trial_days,
             features=new_plan.features if isinstance(new_plan.features, list) else [],
         )
     except Exception as e:
@@ -985,6 +990,8 @@ async def update_admin_plan(plan_id: int, payload: UpdatePlanRequest, db: AsyncS
         plan.description = payload.description.strip()
     if payload.is_popular is not None:
         plan.is_popular = payload.is_popular
+    if payload.trial_days is not None:
+        plan.trial_days = payload.trial_days
     if payload.features is not None:
         plan.features = payload.features
 
@@ -1000,6 +1007,7 @@ async def update_admin_plan(plan_id: int, payload: UpdatePlanRequest, db: AsyncS
         description=plan.description,
         is_popular=plan.is_popular,
         active_subscribers=plan.active_subscribers,
+        trial_days=plan.trial_days,
         features=plan.features if isinstance(plan.features, list) else [],
     )
 

@@ -13,6 +13,7 @@ interface PlanModalProps {
     duration_months: number;
     description: string;
     is_popular: boolean;
+    trial_days: number;
     features: string[];
   }) => Promise<void>;
   planToEdit?: AdminPlan | null;
@@ -32,6 +33,7 @@ export default function PlanModal({
   const [durationMonths, setDurationMonths] = useState<number>(1);
   const [description, setDescription] = useState("");
   const [isPopular, setIsPopular] = useState(false);
+  const [trialDays, setTrialDays] = useState<number>(0);
   const [featuresText, setFeaturesText] = useState("");
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -45,6 +47,7 @@ export default function PlanModal({
       setDurationMonths(planToEdit.duration_months || 1);
       setDescription(planToEdit.description || "");
       setIsPopular(planToEdit.is_popular || false);
+      setTrialDays(planToEdit.trial_days || 0);
       setFeaturesText(planToEdit.features ? planToEdit.features.join("\n") : "");
     } else {
       setName("");
@@ -53,6 +56,7 @@ export default function PlanModal({
       setDurationMonths(1);
       setDescription("");
       setIsPopular(false);
+      setTrialDays(0);
       setFeaturesText("Simultaneous Device Streaming\n1080p Full HD Resolution\n24/7 Customer Support");
     }
     setErrorMsg(null);
@@ -88,6 +92,7 @@ export default function PlanModal({
         duration_months: durationMonths,
         description,
         is_popular: isPopular,
+        trial_days: trialDays,
         features: featuresList,
       });
       onClose();
@@ -207,6 +212,23 @@ export default function PlanModal({
                 <span>Tag as &quot;POPULAR&quot; Plan</span>
               </label>
             </div>
+          </div>
+
+          {/* Free Trial Days */}
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1">
+              Free Trial Days (Optional)
+            </label>
+            <input
+              type="number"
+              min="0"
+              max="365"
+              placeholder="e.g. 7 for 7 days free trial (0 for none)"
+              value={trialDays}
+              onChange={(e) => setTrialDays(parseInt(e.target.value) || 0)}
+              className="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-[#f58220] text-xs font-semibold outline-none"
+            />
+            <span className="text-[10px] text-slate-400 mt-1 block">Set 0 if no free trial is offered for this plan.</span>
           </div>
 
           {/* Description */}

@@ -58,6 +58,7 @@ async def init_db():
             await conn.execute(text("ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS server_url VARCHAR(255);"))
             await conn.execute(text("ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS max_connections INTEGER DEFAULT 1 NOT NULL;"))
             await conn.execute(text("ALTER TABLE subscriptions ADD COLUMN IF NOT EXISTS status VARCHAR(50) DEFAULT 'Active' NOT NULL;"))
+            await conn.execute(text("ALTER TABLE plans ADD COLUMN IF NOT EXISTS trial_days INTEGER DEFAULT 0 NOT NULL;"))
 
         # Seed default TV app slides into DB if empty or has only 1 dummy slide
         async with AsyncSessionLocal() as session:

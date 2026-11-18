@@ -35,6 +35,7 @@ export interface AdminPlan {
   description: string;
   is_popular?: boolean;
   active_subscribers?: number;
+  trial_days?: number;
   features?: string[];
 }
 

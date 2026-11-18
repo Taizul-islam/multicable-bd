@@ -761,6 +761,19 @@ export default function CheckoutPage() {
                     <span>Order Summary</span>
                   </div>
 
+                  {/* Free Trial Active Notice */}
+                  {cartItems.some((item) => (item.trial_days || 0) > 0) && (
+                    <div className="p-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white space-y-1 shadow-md">
+                      <div className="flex items-center gap-2 font-black text-xs uppercase tracking-wide">
+                        <span>🎉</span>
+                        <span>{Math.max(...cartItems.map((item) => item.trial_days || 0), 0)}-Day Free Trial Active</span>
+                      </div>
+                      <p className="text-[11px] text-emerald-100 font-medium">
+                        You won&apos;t be charged today. Your paid subscription billing will start automatically after your trial ends.
+                      </p>
+                    </div>
+                  )}
+
                   {/* Items List */}
                   {cartItems.length === 0 ? (
                     <div className="text-xs text-slate-400 font-bold py-2">

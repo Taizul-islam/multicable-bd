@@ -14,6 +14,7 @@ class Plan(Base):
     description = Column(Text, nullable=False)
     is_popular = Column(Boolean, default=False, nullable=False)
     active_subscribers = Column(Integer, default=0, nullable=False)
+    trial_days = Column(Integer, default=0, nullable=False)
     features = Column(JSON, nullable=True)
 
     def __repr__(self):

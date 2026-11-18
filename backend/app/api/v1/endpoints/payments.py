@@ -257,9 +257,13 @@ async def capture_paypal_order(
       await db.refresh(user)
 
     # 4. Activate User Subscription in PostgreSQL
+    plan_res = await db.execute(select(Plan).where(Plan.id == (payload.plan_id or 1)))
+    plan = plan_res.scalars().first()
+    trial_days = plan.trial_days if plan and plan.trial_days else 0
+
     now = datetime.now(timezone.utc)
-    months = 12 if payload.billing_cycle == "yearly" else (payload.duration_months or 1)
-    end_dt = now + timedelta(days=months * 30)
+    months = 12 if payload.billing_cycle == "yearly" else (payload.duration_months or (plan.duration_months if plan else 1))
+    end_dt = now + timedelta(days=(months * 30) + trial_days)
     is_auto_renew = (payload.billing_type == "auto-renew")
 
     import secrets

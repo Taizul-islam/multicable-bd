@@ -8,6 +8,7 @@ export interface CartItem {
   duration?: string;
   quantity: number;
   appCount?: number;
+  trial_days?: number;
 }
 
 const STORAGE_KEY = siteConfig.storageKeys.cart;
