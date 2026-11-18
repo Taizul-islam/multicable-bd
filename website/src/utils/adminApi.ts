@@ -2488,6 +2488,28 @@ export const INITIAL_MOCK_MOVIES_CONTENT: MoviesPageContentSettings = {
   updated_at: "2026-03-01T00:00:00Z",
 };
 
+export async function activateFreeTrialSubscription(params: {
+  customer_email: string;
+  customer_name: string;
+  plan_id: number;
+}): Promise<{ success: boolean; subscription_id?: number; message?: string }> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/payments/free-trial/activate`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(params),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      return { success: true, subscription_id: data.subscription_id, message: data.message };
+    } else {
+      return { success: false, message: data.detail || "Failed to activate free trial" };
+    }
+  } catch (err: any) {
+    return { success: false, message: err?.message || "Network error" };
+  }
+}
+
 export async function fetchMoviesPageContent(): Promise<MoviesPageContentSettings> {
   try {
     const res = await fetch(`${API_BASE_URL}/admin/movies-content`, {

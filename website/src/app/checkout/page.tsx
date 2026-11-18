@@ -12,7 +12,7 @@ import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
 import { getCurrentUser } from "@/utils/googleAuth";
 import { getCartItems, clearCart, CartItem } from "@/utils/cartStorage";
 import { ALL_COUNTRIES } from "@/utils/countries";
-import { fetchAdminCoupons, AdminCoupon } from "@/utils/adminApi";
+import { fetchAdminCoupons, AdminCoupon, activateFreeTrialSubscription } from "@/utils/adminApi";
 import { siteConfig } from "@/config/siteConfig";
 
 const API_BASE_URL = siteConfig.apiUrl;
@@ -71,6 +71,32 @@ export default function CheckoutPage() {
 
   // Checkout Status / Error
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const [activatingTrial, setActivatingTrial] = useState(false);
+  const hasFreeTrial = cartItems.some((item) => (item.trial_days || 0) > 0);
+
+  const handleStartFreeTrial = async () => {
+    if (!validateAddressForm()) return;
+    setActivatingTrial(true);
+    setCheckoutError(null);
+    try {
+      const planId = parseInt(cartItems[0]?.id.replace("plan-", "") || "1");
+      const res = await activateFreeTrialSubscription({
+        customer_email: email.trim(),
+        customer_name: fullName.trim(),
+        plan_id: planId,
+      });
+      if (res.success) {
+        clearCart();
+        window.location.href = "/dashboard";
+      } else {
+        setCheckoutError(res.message || "Failed to activate free trial.");
+      }
+    } catch (err: any) {
+      setCheckoutError(err.message || "Network error during free trial activation.");
+    } finally {
+      setActivatingTrial(false);
+    }
+  };
 
   // Order Placement Modal State
   const [isOrderPlaced, setIsOrderPlaced] = useState(false);
@@ -787,9 +813,16 @@ export default function CheckoutPage() {
                             <span className="font-extrabold text-xs text-slate-800 block">
                               {ci.name} × {ci.quantity}
                             </span>
-                            <span className="bg-slate-100 text-slate-600 font-black text-[9px] uppercase px-2 py-0.5 rounded">
-                              {ci.duration || "1 MONTHS"} ({ci.devices || "1 DEVICE"})
-                            </span>
+                            <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                              <span className="bg-slate-100 text-slate-600 font-black text-[9px] uppercase px-2 py-0.5 rounded">
+                                {ci.duration || "1 MONTHS"} ({ci.devices || "1 DEVICE"})
+                              </span>
+                              {ci.trial_days && ci.trial_days > 0 && (
+                                <span className="bg-emerald-100 text-emerald-700 font-extrabold text-[9px] uppercase px-2 py-0.5 rounded">
+                                  🎁 {ci.trial_days} Days Free Trial
+                                </span>
+                              )}
+                            </div>
                           </div>
                           <span className="font-black text-[#f58220] text-sm">
                             ${(ci.price * ci.quantity).toFixed(2)}
@@ -835,27 +868,46 @@ export default function CheckoutPage() {
                     <span className="text-2xl font-black text-[#101e2e]">${grandTotal.toFixed(2)}</span>
                   </div>
 
-                  {/* Official PayPal Smart Payment Buttons */}
+                  {/* Free Trial Activation or Official PayPal Smart Payment Buttons */}
                   <div className="space-y-3 pt-2">
-                    <div className="p-3 rounded-2xl bg-amber-50/80 border border-amber-200 text-[11px] font-semibold text-amber-900 flex items-center gap-2">
-                      <span>💡</span>
-                      <span>Click the yellow PayPal button below to pay securely with your PayPal account or Card.</span>
-                    </div>
+                    {hasFreeTrial ? (
+                      <div className="space-y-3">
+                        <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-900 flex items-center gap-2">
+                          <span>🎁</span>
+                          <span>Free Trial active: No payment required today. Click below to start your trial instantly.</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={handleStartFreeTrial}
+                          disabled={activatingTrial || cartItems.length === 0}
+                          className="w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-black text-sm uppercase tracking-wider shadow-lg shadow-emerald-600/30 transition-all cursor-pointer flex items-center justify-center gap-2"
+                        >
+                          {activatingTrial ? "Activating Free Trial..." : "🚀 Start Free Trial Now ($0.00 Today)"}
+                        </button>
+                      </div>
+                    ) : (
+                      <div className="space-y-3">
+                        <div className="p-3 rounded-2xl bg-amber-50/80 border border-amber-200 text-[11px] font-semibold text-amber-900 flex items-center gap-2">
+                          <span>💡</span>
+                          <span>Click the yellow PayPal button below to pay securely with your PayPal account or Card.</span>
+                        </div>
 
-                    <PayPalButtons
-                      style={{
-                        layout: "vertical",
-                        color: "gold",
-                        shape: "rect",
-                        label: "pay",
-                      }}
-                      disabled={cartItems.length === 0}
-                      createOrder={handleCreatePaypalOrder}
-                      onApprove={handleApprovePaypalOrder}
-                      onError={(err) => {
-                        setCheckoutError("PayPal checkout error. Please check your details and try again.");
-                      }}
-                    />
+                        <PayPalButtons
+                          style={{
+                            layout: "vertical",
+                            color: "gold",
+                            shape: "rect",
+                            label: "pay",
+                          }}
+                          disabled={cartItems.length === 0}
+                          createOrder={handleCreatePaypalOrder}
+                          onApprove={handleApprovePaypalOrder}
+                          onError={(err) => {
+                            setCheckoutError("PayPal checkout error. Please check your details and try again.");
+                          }}
+                        />
+                      </div>
+                    )}
                   </div>
 
                   <span className="text-[10px] font-extrabold text-slate-400 uppercase text-center block pt-1 tracking-wider flex items-center justify-center gap-1">

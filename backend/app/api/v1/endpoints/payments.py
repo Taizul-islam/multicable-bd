@@ -37,6 +37,12 @@ class CapturePaypalOrderRequest(BaseModel):
   billing_cycle: Optional[str] = "monthly"  # "monthly" or "yearly"
 
 
+class ActivateFreeTrialRequest(BaseModel):
+  customer_email: EmailStr
+  customer_name: Optional[str] = ""
+  plan_id: Optional[int] = 1
+
+
 def _get_paypal_base_url() -> str:
   mode = (settings.PAYPAL_MODE or "sandbox").lower()
   if mode == "live" or mode == "production":
@@ -312,3 +318,96 @@ async def capture_paypal_order(
   except Exception as e:
     logger.error(f"Error capturing PayPal order {payload.orderID}: {e}")
     raise HTTPException(status_code=500, detail=f"PayPal Capture Error: {str(e)}")
+
+
+@router.post(
+    "/free-trial/activate",
+    summary="Activate Free Trial Subscription & Generate Xtream Credentials",
+)
+async def activate_free_trial(
+    payload: ActivateFreeTrialRequest,
+    db: AsyncSession = Depends(get_db),
+):
+  try:
+    user_res = await db.execute(
+        select(User).where(User.email == payload.customer_email.lower().strip())
+    )
+    user = user_res.scalars().first()
+
+    if not user:
+      user = User(
+          name=payload.customer_name.strip() if payload.customer_name else "Customer",
+          email=payload.customer_email.lower().strip(),
+          hashed_password="[TRIAL_CUSTOMER]",
+          is_active=True,
+          is_admin=False,
+      )
+      db.add(user)
+      await db.commit()
+      await db.refresh(user)
+
+    plan_res = await db.execute(select(Plan).where(Plan.id == (payload.plan_id or 1)))
+    plan = plan_res.scalars().first()
+    if not plan:
+      raise HTTPException(status_code=404, detail=f"Plan ID {payload.plan_id} not found.")
+
+    trial_days = plan.trial_days if plan.trial_days else 7
+    months = plan.duration_months or 1
+
+    now = datetime.now(timezone.utc)
+    end_dt = now + timedelta(days=(months * 30) + trial_days)
+
+    import secrets
+    xtream_username = f"mc_{user.id}_{secrets.token_hex(3)}"
+    xtream_password = secrets.token_urlsafe(8)
+    server_url = "https://orbixaio.com:443"
+    max_connections = plan.devices_count or 1
+
+    new_sub = UserSubscription(
+        user_id=user.id,
+        user_name=user.name or "Customer",
+        user_email=user.email,
+        plan_id=plan.id,
+        plan_name=plan.name,
+        devices_count=max_connections,
+        price=0.0,
+        started_at=now,
+        expires_at=end_dt,
+        auto_renew=True,
+        is_active=True,
+        xtream_username=xtream_username,
+        xtream_password=xtream_password,
+        server_url=server_url,
+        max_connections=max_connections,
+    )
+    db.add(new_sub)
+    await db.commit()
+    await db.refresh(new_sub)
+
+    try:
+      from app.core.email import send_welcome_email
+      await send_welcome_email(
+          recipient_email=user.email,
+          user_name=user.name or "Customer",
+          plan_name=plan.name,
+          plan_price=plan.price,
+          plan_devices=max_connections,
+          plan_desc=plan.description
+      )
+    except Exception as email_err:
+      logger.warning(f"Failed to send trial welcome email: {email_err}")
+
+    logger.info(f"Free trial subscription #{new_sub.id} activated for user #{user.id} ({user.email}).")
+
+    return {
+        "success": True,
+        "subscription_id": new_sub.id,
+        "message": f"{trial_days}-Day Free Trial activated successfully!",
+        "xtream_username": xtream_username,
+        "server_url": server_url
+    }
+  except HTTPException:
+    raise
+  except Exception as e:
+    logger.error(f"Error activating free trial: {e}")
+    raise HTTPException(status_code=500, detail=str(e))
