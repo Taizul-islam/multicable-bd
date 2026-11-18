@@ -148,7 +148,128 @@ export default function ContactPage() {
       <section className="py-20 lg:py-28 bg-[#f8fafc] text-slate-800 flex-1">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
-            {/* Left Column: Contact Information */}
+            {/* Left Column: Contact Form Card (lg:col-span-7) */}
+            <div className="lg:col-span-7">
+              <div className="rounded-3xl bg-white shadow-xl border border-slate-200/80 p-8 sm:p-10">
+                <span className="text-[#f58220] text-xs font-bold tracking-[0.2em] uppercase mb-2 block">
+                  QUICK CONTACT
+                </span>
+                <h3 className="text-2xl sm:text-3xl font-black text-[#101e2e] tracking-tight mb-3">
+                  Interested in discussing?
+                </h3>
+                <p className="text-slate-500 text-xs sm:text-sm mb-8 leading-relaxed">
+                  Please feel free to get in touch with us using the contact form below. We&apos;d
+                  love to hear from you.
+                </p>
+
+                {submitted ? (
+                  <div className="p-6 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-center font-bold text-sm space-y-1 animate-scale-up">
+                    <div className="text-2xl font-black text-emerald-600 mb-1">✓ Message Sent!</div>
+                    <div>Thank you for contacting Multicable BD. Our support team will respond shortly.</div>
+                  </div>
+                ) : (
+                  <form onSubmit={handleSubmit} className="space-y-5">
+                    {errorMsg && (
+                      <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-bold text-red-600">
+                        {errorMsg}
+                      </div>
+                    )}
+
+                    {/* Row 1 */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                          Full Name <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          name="fullName"
+                          required
+                          placeholder="Name"
+                          value={formData.fullName}
+                          onChange={handleChange}
+                          className="w-full px-4 py-3.5 rounded-xl bg-slate-50 border border-slate-200/80 focus:bg-white focus:ring-2 focus:ring-[#f58220] focus:border-transparent outline-none text-sm text-slate-800 transition-all font-semibold"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                          Email Address <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          type="email"
+                          name="email"
+                          required
+                          placeholder="Email Address"
+                          value={formData.email}
+                          onChange={handleChange}
+                          className="w-full px-4 py-3.5 rounded-xl bg-slate-50 border border-slate-200/80 focus:bg-white focus:ring-2 focus:ring-[#f58220] focus:border-transparent outline-none text-sm text-slate-800 transition-all font-semibold"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Row 2 */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                          Subject <span className="text-red-500">*</span>
+                        </label>
+                        <input
+                          type="text"
+                          name="subject"
+                          required
+                          placeholder="Subject"
+                          value={formData.subject}
+                          onChange={handleChange}
+                          className="w-full px-4 py-3.5 rounded-xl bg-slate-50 border border-slate-200/80 focus:bg-white focus:ring-2 focus:ring-[#f58220] focus:border-transparent outline-none text-sm text-slate-800 transition-all font-semibold"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                          Phone Number
+                        </label>
+                        <input
+                          type="text"
+                          name="phone"
+                          placeholder="Phone (Optional)"
+                          value={formData.phone}
+                          onChange={handleChange}
+                          className="w-full px-4 py-3.5 rounded-xl bg-slate-50 border border-slate-200/80 focus:bg-white focus:ring-2 focus:ring-[#f58220] focus:border-transparent outline-none text-sm text-slate-800 transition-all font-semibold"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Row 3: Message */}
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                        Message <span className="text-red-500">*</span>
+                      </label>
+                      <textarea
+                        name="message"
+                        required
+                        rows={5}
+                        placeholder="Write your message here"
+                        value={formData.message}
+                        onChange={handleChange}
+                        className="w-full px-4 py-3.5 rounded-xl bg-white border border-[#f58220] focus:ring-2 focus:ring-[#f58220] outline-none text-sm text-slate-800 transition-all font-medium"
+                      />
+                    </div>
+
+                    {/* Submit Button */}
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="w-full py-4 rounded-xl bg-gradient-to-r from-[#f58220] to-[#f37321] hover:from-[#f97316] hover:to-[#ea580c] text-white font-extrabold text-sm tracking-wider uppercase shadow-lg shadow-orange-500/25 transition-all transform active:scale-98 cursor-pointer disabled:opacity-70"
+                    >
+                      {isSubmitting ? "SENDING MESSAGE..." : "SEND MESSAGE"}
+                    </button>
+                  </form>
+                )}
+              </div>
+            </div>
+
+            {/* Right Column: Contact Information (lg:col-span-5) */}
             <div className="lg:col-span-5">
               <span className="text-[#f58220] text-xs sm:text-sm font-bold tracking-[0.2em] uppercase inline-block mb-3">
                 CONTACT WITH US
@@ -338,127 +459,6 @@ export default function ContactPage() {
                     </a>
                   )}
                 </div>
-              </div>
-            </div>
-
-            {/* Right Column: Contact Form Card */}
-            <div className="lg:col-span-7">
-              <div className="rounded-3xl bg-white shadow-xl border border-slate-200/80 p-8 sm:p-10">
-                <span className="text-[#f58220] text-xs font-bold tracking-[0.2em] uppercase mb-2 block">
-                  QUICK CONTACT
-                </span>
-                <h3 className="text-2xl sm:text-3xl font-black text-[#101e2e] tracking-tight mb-3">
-                  Interested in discussing?
-                </h3>
-                <p className="text-slate-500 text-xs sm:text-sm mb-8 leading-relaxed">
-                  Please feel free to get in touch with us using the contact form below. We&apos;d
-                  love to hear from you.
-                </p>
-
-                {submitted ? (
-                  <div className="p-6 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-center font-bold text-sm space-y-1 animate-scale-up">
-                    <div className="text-2xl font-black text-emerald-600 mb-1">✓ Message Sent!</div>
-                    <div>Thank you for contacting Multicable BD. Our support team will respond shortly.</div>
-                  </div>
-                ) : (
-                  <form onSubmit={handleSubmit} className="space-y-5">
-                    {errorMsg && (
-                      <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-bold text-red-600">
-                        {errorMsg}
-                      </div>
-                    )}
-
-                    {/* Row 1 */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                      <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                          Full Name <span className="text-red-500">*</span>
-                        </label>
-                        <input
-                          type="text"
-                          name="fullName"
-                          required
-                          placeholder="Name"
-                          value={formData.fullName}
-                          onChange={handleChange}
-                          className="w-full px-4 py-3.5 rounded-xl bg-slate-50 border border-slate-200/80 focus:bg-white focus:ring-2 focus:ring-[#f58220] focus:border-transparent outline-none text-sm text-slate-800 transition-all font-semibold"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                          Email Address <span className="text-red-500">*</span>
-                        </label>
-                        <input
-                          type="email"
-                          name="email"
-                          required
-                          placeholder="Email Address"
-                          value={formData.email}
-                          onChange={handleChange}
-                          className="w-full px-4 py-3.5 rounded-xl bg-slate-50 border border-slate-200/80 focus:bg-white focus:ring-2 focus:ring-[#f58220] focus:border-transparent outline-none text-sm text-slate-800 transition-all font-semibold"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Row 2 */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                      <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                          Subject <span className="text-red-500">*</span>
-                        </label>
-                        <input
-                          type="text"
-                          name="subject"
-                          required
-                          placeholder="Subject"
-                          value={formData.subject}
-                          onChange={handleChange}
-                          className="w-full px-4 py-3.5 rounded-xl bg-slate-50 border border-slate-200/80 focus:bg-white focus:ring-2 focus:ring-[#f58220] focus:border-transparent outline-none text-sm text-slate-800 transition-all font-semibold"
-                        />
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                          Phone Number
-                        </label>
-                        <input
-                          type="text"
-                          name="phone"
-                          placeholder="Phone (Optional)"
-                          value={formData.phone}
-                          onChange={handleChange}
-                          className="w-full px-4 py-3.5 rounded-xl bg-slate-50 border border-slate-200/80 focus:bg-white focus:ring-2 focus:ring-[#f58220] focus:border-transparent outline-none text-sm text-slate-800 transition-all font-semibold"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Row 3: Message */}
-                    <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                        Message <span className="text-red-500">*</span>
-                      </label>
-                      <textarea
-                        name="message"
-                        required
-                        rows={5}
-                        placeholder="Write your message here"
-                        value={formData.message}
-                        onChange={handleChange}
-                        className="w-full px-4 py-3.5 rounded-xl bg-white border border-[#f58220] focus:ring-2 focus:ring-[#f58220] outline-none text-sm text-slate-800 transition-all font-medium"
-                      />
-                    </div>
-
-                    {/* Submit Button */}
-                    <button
-                      type="submit"
-                      disabled={isSubmitting}
-                      className="w-full py-4 rounded-xl bg-gradient-to-r from-[#f58220] to-[#f37321] hover:from-[#f97316] hover:to-[#ea580c] text-white font-extrabold text-sm tracking-wider uppercase shadow-lg shadow-orange-500/25 transition-all transform active:scale-98 cursor-pointer disabled:opacity-70"
-                    >
-                      {isSubmitting ? "SENDING MESSAGE..." : "SEND MESSAGE"}
-                    </button>
-                  </form>
-                )}
               </div>
             </div>
           </div>
