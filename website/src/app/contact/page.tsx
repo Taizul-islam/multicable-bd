@@ -466,6 +466,60 @@ export default function ContactPage() {
                   </a>
                 </div>
               </div>
+
+              {/* What happens next Section */}
+              <div className="mt-8 pt-6 border-t border-slate-200/80 space-y-6">
+                <h3 className="text-xl sm:text-2xl font-black text-[#101e2e] tracking-tight">
+                  What happens next
+                </h3>
+
+                <div className="space-y-5">
+                  {/* Step 1 */}
+                  <div className="flex items-start gap-4">
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#f58220] to-[#ea580c] text-white font-black italic text-base flex items-center justify-center shrink-0 shadow-md">
+                      1
+                    </div>
+                    <div>
+                      <h4 className="font-extrabold text-slate-900 text-sm mb-1">
+                        We review your details
+                      </h4>
+                      <p className="text-xs text-slate-600 leading-relaxed">
+                        Your inquiry is read by our team, not an automated system.
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Step 2 */}
+                  <div className="flex items-start gap-4">
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#f58220] to-[#ea580c] text-white font-black italic text-base flex items-center justify-center shrink-0 shadow-md">
+                      2
+                    </div>
+                    <div>
+                      <h4 className="font-extrabold text-slate-900 text-sm mb-1">
+                        We contact you
+                      </h4>
+                      <p className="text-xs text-slate-600 leading-relaxed">
+                        We discuss your streaming requirements, devices and the support you need.
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Step 3 */}
+                  <div className="flex items-start gap-4">
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#f58220] to-[#ea580c] text-white font-black italic text-base flex items-center justify-center shrink-0 shadow-md">
+                      3
+                    </div>
+                    <div>
+                      <h4 className="font-extrabold text-slate-900 text-sm mb-1">
+                        You receive a proposal
+                      </h4>
+                      <p className="text-xs text-slate-600 leading-relaxed">
+                        A detailed service plan sets out subscription packages, features and pricing.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
