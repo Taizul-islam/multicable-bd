@@ -1333,9 +1333,10 @@ async def create_contact_message(payload: CreateContactRequest, db: AsyncSession
     await db.commit()
     await db.refresh(new_msg)
 
-    # Send email notification to support@multicablebd.com
+    # Send email notification to support@multicablebd.com & info@multicablebd.com
     try:
         await send_contact_inquiry_email(
+            db_session=db,
             sender_name=new_msg.name,
             sender_email=new_msg.email,
             sender_phone=new_msg.phone,

@@ -4,7 +4,10 @@ import logging
 import smtplib
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import settings
+from app.models import ContactInfo
 
 logger = logging.getLogger("uvicorn")
 
@@ -324,14 +327,28 @@ async def send_welcome_email(
 
 
 async def send_contact_inquiry_email(
-    sender_name: str,
-    sender_email: str,
-    sender_phone: Optional[str],
-    subject: str,
-    message: str
+    db_session: Optional[AsyncSession] = None,
+    sender_name: str = "",
+    sender_email: str = "",
+    sender_phone: Optional[str] = None,
+    subject: str = "",
+    message: str = ""
 ):
-    """Asynchronously dispatches a customer contact inquiry notification email to support@multicablebd.com."""
-    recipient_email = "support@multicablebd.com"
+    """Asynchronously dispatches a customer contact inquiry notification email to support and info company emails."""
+    recipients = ["support@multicablebd.com", "info@multicablebd.com"]
+
+    if db_session:
+        try:
+            result = await db_session.execute(select(ContactInfo).order_by(ContactInfo.id.desc()))
+            info = result.scalars().first()
+            if info:
+                if info.email_1 and info.email_1 not in recipients:
+                    recipients.append(info.email_1)
+                if info.email_2 and info.email_2 not in recipients:
+                    recipients.append(info.email_2)
+        except Exception:
+            pass
+
     email_subject = f"New Support Inquiry: {subject}"
 
     html_content = f"""
@@ -443,11 +460,12 @@ async def send_contact_inquiry_email(
     </html>
     """
 
-    await asyncio.to_thread(
-        _send_email_sync,
-        recipient_email,
-        email_subject,
-        html_content,
-        sender_email=settings.SMTP_SUPPORT_USER or settings.SMTP_USER,
-        sender_password=settings.SMTP_SUPPORT_PASSWORD or settings.SMTP_PASSWORD
-    )
+    for recipient_email in recipients:
+        await asyncio.to_thread(
+            _send_email_sync,
+            recipient_email,
+            email_subject,
+            html_content,
+            sender_email=settings.SMTP_SUPPORT_USER or settings.SMTP_USER,
+            sender_password=settings.SMTP_SUPPORT_PASSWORD or settings.SMTP_PASSWORD
+        )
