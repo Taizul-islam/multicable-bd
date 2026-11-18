@@ -2972,6 +2972,88 @@ export default function AdminPage() {
                 </div>
               )}
 
+              {/* TAB: PENDING SUBSCRIPTIONS */}
+              {activeTab === "pending-subscriptions" && (
+                <div className="space-y-8">
+                  <div className="rounded-3xl bg-white shadow-xl border border-slate-200/80 p-6 sm:p-8 space-y-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+                      <div>
+                        <span className="text-[10px] font-extrabold text-[#f58220] uppercase tracking-widest block mb-0.5">
+                          TRANSACTIONS & REQUESTS
+                        </span>
+                        <h2 className="text-xl font-black text-[#101e2e]">Pending Subscription Requests</h2>
+                        <p className="text-xs text-slate-500 mt-1">
+                          Review pending checkout payments, bank deposits, or manual subscriber activation requests.
+                        </p>
+                      </div>
+
+                      <span className="px-4 py-2 rounded-2xl bg-orange-100 text-orange-700 font-black text-xs uppercase tracking-wider">
+                        {pendingSubscriptions.length} PENDING
+                      </span>
+                    </div>
+
+                    {pendingSubscriptions.length === 0 ? (
+                      <div className="py-16 text-center text-slate-400 text-xs font-bold uppercase tracking-wider bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+                        No pending subscription requests waiting for approval.
+                      </div>
+                    ) : (
+                      <div className="overflow-x-auto">
+                        <table className="w-full text-left border-collapse">
+                          <thead>
+                            <tr className="border-b border-slate-200 text-[10px] font-black uppercase text-slate-400 tracking-wider">
+                              <th className="py-3 px-4">CUSTOMER</th>
+                              <th className="py-3 px-4">PACKAGE PLAN</th>
+                              <th className="py-3 px-4">REQUESTED DATE</th>
+                              <th className="py-3 px-4 text-right">ACTIONS</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-100 text-xs font-medium">
+                            {pendingSubscriptions.map((sub) => (
+                              <tr key={sub.id} className="hover:bg-slate-50/80 transition-colors">
+                                <td className="py-3.5 px-4">
+                                  <div className="font-extrabold text-slate-900">{sub.user_name}</div>
+                                  <div className="text-[11px] text-slate-400">{sub.user_email}</div>
+                                </td>
+
+                                <td className="py-3.5 px-4">
+                                  <div className="font-extrabold text-[#f58220]">{sub.plan_name}</div>
+                                  <div className="text-[10px] text-slate-500 font-semibold">
+                                    {sub.devices_count} Device(s) • ${sub.price}
+                                  </div>
+                                </td>
+
+                                <td className="py-3.5 px-4">
+                                  <div className="text-slate-800 font-bold">
+                                    {new Date(sub.started_at).toLocaleDateString()}
+                                  </div>
+                                </td>
+
+                                <td className="py-3.5 px-4 text-right">
+                                  <div className="flex items-center justify-end gap-2">
+                                    <button
+                                      onClick={() => handleApproveSubscription(sub.id)}
+                                      className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-[10px] uppercase tracking-wider shadow-sm transition-all cursor-pointer"
+                                    >
+                                      ✓ Approve & Generate
+                                    </button>
+                                    <button
+                                      onClick={() => handleRejectSubscription(sub.id)}
+                                      className="px-4 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-extrabold text-[10px] uppercase tracking-wider transition-all cursor-pointer"
+                                    >
+                                      ✕ Reject
+                                    </button>
+                                  </div>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
               {/* TAB 4: PROMO COUPONS */}
               {activeTab === "coupons" && (
                 <div className="rounded-3xl bg-white shadow-xl border border-slate-200/80 p-6 sm:p-8 space-y-6">
