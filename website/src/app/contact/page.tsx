@@ -170,9 +170,13 @@ export default function ContactPage() {
                 </p>
 
                 {submitted ? (
-                  <div className="p-6 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-center font-bold text-sm space-y-1 animate-scale-up">
-                    <div className="text-2xl font-black text-emerald-600 mb-1">✓ Message Sent!</div>
-                    <div>Thank you for contacting Multicable BD. Our support team will respond shortly.</div>
+                  <div className="p-6 sm:p-8 rounded-2xl bg-emerald-50/90 border border-emerald-200 text-left space-y-2 animate-scale-up shadow-sm">
+                    <h4 className="text-base sm:text-lg font-extrabold text-emerald-900">
+                      Inquiry received
+                    </h4>
+                    <p className="text-xs sm:text-sm text-emerald-800/90 leading-relaxed font-medium">
+                      Thank you for contacting Multicable BD. Your inquiry has been received. We will review your details and contact you to discuss the next steps.
+                    </p>
                   </div>
                 ) : (
                   <form onSubmit={handleSubmit} className="space-y-5">
