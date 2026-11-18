@@ -915,6 +915,7 @@ async def get_admin_plans(db: AsyncSession = Depends(get_db)):
                 description=p.description,
                 is_popular=p.is_popular,
                 active_subscribers=p.active_subscribers,
+                trial_days=p.trial_days,
                 features=p.features if isinstance(p.features, list) else [],
             )
             for p in plans
