@@ -1,6 +1,7 @@
 import random
 import uuid
 import logging
+from typing import Optional
 from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
@@ -299,30 +300,55 @@ async def get_current_user_profile(
     summary="Get User Active Subscription Status & Device Limit (for Web & Mobile Apps)",
 )
 async def get_user_active_subscription(
-    email: str, db: AsyncSession = Depends(get_db)
+    email: Optional[str] = None,
+    username: Optional[str] = None,
+    db: AsyncSession = Depends(get_db)
 ):
     """
     Public Endpoint for Web & Android Native/TV Applications.
-    Returns the user's active subscription status, exact simultaneous device limit (devices_limit / max_connections),
-    plan details, expiration dates, and remaining days.
+    Supports looking up subscription by email OR xtream username.
     """
-    normalized_email = email.lower().strip()
-    user_res = await db.execute(select(User).where(User.email == normalized_email))
-    user = user_res.scalars().first()
+    sub = None
+    user = None
+
+    if username:
+        q_username = username.strip()
+        sub_res = await db.execute(
+            select(UserSubscription)
+            .where(UserSubscription.xtream_username == q_username, UserSubscription.is_active == True)
+            .order_by(UserSubscription.id.desc())
+        )
+        sub = sub_res.scalars().first()
+        if sub:
+            user_res = await db.execute(select(User).where(User.id == sub.user_id))
+            user = user_res.scalars().first()
+        else:
+            user_res = await db.execute(select(User).where(User.email == q_username.lower()))
+            user = user_res.scalars().first()
+            if user:
+                sub_res = await db.execute(
+                    select(UserSubscription)
+                    .where(UserSubscription.user_id == user.id, UserSubscription.is_active == True)
+                    .order_by(UserSubscription.id.desc())
+                )
+                sub = sub_res.scalars().first()
+    elif email:
+        normalized_email = email.lower().strip()
+        user_res = await db.execute(select(User).where(User.email == normalized_email))
+        user = user_res.scalars().first()
+        if user:
+            sub_res = await db.execute(
+                select(UserSubscription)
+                .where(UserSubscription.user_id == user.id, UserSubscription.is_active == True)
+                .order_by(UserSubscription.id.desc())
+            )
+            sub = sub_res.scalars().first()
 
     if not user:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="User account not found.",
         )
-
-    # Query active subscription for this user
-    sub_res = await db.execute(
-        select(UserSubscription)
-        .where(UserSubscription.user_id == user.id, UserSubscription.is_active == True)
-        .order_by(UserSubscription.id.desc())
-    )
-    sub = sub_res.scalars().first()
 
     if not sub:
         return UserSubscriptionStatusResponse(
