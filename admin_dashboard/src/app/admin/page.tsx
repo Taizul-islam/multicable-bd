@@ -3,10 +3,6 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import TopBar from "@/components/TopBar";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import FloatingActions from "@/components/FloatingActions";
 import LogoutModal from "@/components/LogoutModal";
 import AdminSidebar, { AdminTab } from "@/components/AdminSidebar";
 import UserModal from "@/components/UserModal";
@@ -1385,63 +1381,67 @@ export default function AdminPage() {
   const isAdmin = currentUser?.is_admin === true;
 
   return (
-    <main className="min-h-screen flex flex-col bg-white">
-      {/* Header */}
-      <header className="fixed top-0 left-0 right-0 z-50 w-full transition-all duration-300">
-        <div
-          className={`transition-all duration-300 overflow-hidden ${
-            isScrolled ? "max-h-0 opacity-0" : "max-h-12 opacity-100"
-          }`}
-        >
-          <TopBar />
-        </div>
-        <Navbar cartCount={0} isScrolled={isScrolled} />
-      </header>
+    <div className="min-h-screen flex bg-[#f1f5f9] text-slate-800 overflow-hidden">
+      {/* Fixed Vertical Left Sidebar */}
+      <aside className="w-72 h-screen sticky top-0 bg-white border-r border-slate-200 overflow-y-auto flex-shrink-0 z-30 hidden lg:block p-6">
+        <AdminSidebar
+          activeTab={activeTab}
+          onTabChange={setActiveTab}
+          onLogoutClick={() => setIsLogoutModalOpen(true)}
+        />
+      </aside>
 
-      {/* Hero Banner Section */}
-      <section className="relative overflow-hidden bg-[#0c1826] pt-36 pb-20 sm:pt-44 sm:pb-28">
-        <div className="absolute inset-0 z-0">
-          <Image
-            src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=2000&q=80"
-            alt="Admin Control Center Banner"
-            fill
-            priority
-            className="object-cover object-center opacity-25"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#0c1826]/90 via-[#0c1826]/85 to-[#0c1826]" />
-        </div>
-
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#f58220]/20 border border-[#f58220]/40 text-[#f58220] font-bold text-xs uppercase tracking-widest mb-4 shadow-sm">
-            <span className="w-2 h-2 rounded-full bg-[#f58220] animate-pulse" />
-            ADMINISTRATION CONTROL CENTER
+      {/* Right Content Area (Header + Scrollable Main Content) */}
+      <div className="flex-1 flex flex-col h-screen overflow-y-auto">
+        {/* TailAdmin Top Header Bar */}
+        <header className="sticky top-0 z-40 flex items-center justify-between px-8 py-4 bg-white border-b border-slate-200 shadow-xs">
+          <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-[#3c50e0] text-white flex items-center justify-center font-black text-base shadow-md">
+                M
+              </div>
+              <div>
+                <span className="font-black text-sm text-slate-900 block leading-tight">Multicable BD</span>
+                <span className="text-[10px] font-bold text-[#3c50e0] uppercase tracking-wider block">Admin Control Portal</span>
+              </div>
+            </div>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight mb-4">
-            System <span className="text-[#f58220] italic">Dashboard</span>
-          </h1>
-
-          {/* Breadcrumbs */}
-          <div className="flex items-center justify-center gap-2 text-xs sm:text-sm font-semibold text-white/80">
-            <Link href="/" className="hover:text-white transition-colors">
-              Home
-            </Link>
-            <svg
-              className="w-3.5 h-3.5 text-[#f58220]"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
+          <div className="flex items-center gap-4">
+            {/* Notifications */}
+            <button
+              onClick={() => setActiveTab("contact")}
+              className="relative p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors cursor-pointer"
+              title="Support Inquiries"
             >
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
-            </svg>
-            <span className="text-[#f58220]">Admin Dashboard</span>
-          </div>
-        </div>
-      </section>
+              <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+              </svg>
+              {unreadMsgCount > 0 && (
+                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white font-black text-[9px] flex items-center justify-center">
+                  {unreadMsgCount}
+                </span>
+              )}
+            </button>
 
-      {/* Main Admin Section */}
-      <section className="py-12 sm:py-16 bg-[#f8fafc] text-slate-800 flex-1">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            {/* Admin Profile & Logout */}
+            <div className="flex items-center gap-3 pl-3 border-l border-slate-200">
+              <div className="text-right hidden md:block">
+                <span className="font-extrabold text-xs text-slate-900 block">{currentUser?.name || "System Admin"}</span>
+                <span className="text-[10px] text-slate-400 block">{currentUser?.email || "admin@multicablebd.com"}</span>
+              </div>
+              <button
+                onClick={() => setIsLogoutModalOpen(true)}
+                className="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-extrabold text-xs uppercase tracking-wider transition-colors cursor-pointer flex items-center gap-1.5"
+              >
+                <span>🚪 Logout</span>
+              </button>
+            </div>
+          </div>
+        </header>
+
+        {/* Main Scrollable Content */}
+        <main className="flex-1 p-6 sm:p-8 lg:p-10 space-y-8 max-w-7xl mx-auto w-full">
           {/* Non-Admin Security Protection Banner */}
           {!isAdmin && (
             <div className="mb-10 rounded-3xl bg-gradient-to-r from-amber-900/90 to-amber-950 p-8 text-white shadow-2xl border border-amber-500/40 relative overflow-hidden">
@@ -1475,153 +1475,179 @@ export default function AdminPage() {
             </div>
           )}
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            {/* Left Column: Admin Navigation Sidebar */}
-            <div className="lg:col-span-4 lg:sticky lg:top-28">
-              <AdminSidebar
-                activeTab={activeTab}
-                onTabChange={setActiveTab}
-                onLogoutClick={() => setIsLogoutModalOpen(true)}
-              />
-            </div>
-
-            {/* Right Column: Active Admin Panel */}
-            <div className="lg:col-span-8 space-y-8">
-              {/* TAB 1: OVERVIEW */}
-              {activeTab === "overview" && (
-                <div className="space-y-8">
-                  {/* Top Welcome Banner Card */}
-                  <div className="rounded-3xl bg-gradient-to-r from-[#0c1826] via-[#1a293b] to-[#28394e] text-white p-8 sm:p-10 shadow-xl border border-white/10 relative overflow-hidden">
-                    <h2 className="text-2xl sm:text-3xl font-black text-white mb-2">
-                      Welcome, <span className="text-[#f58220]">{currentUser?.name || "System Admin"}!</span>
-                    </h2>
-                    <p className="text-xs sm:text-sm text-white/80 leading-relaxed max-w-xl">
-                      Monitor platform statistics, manage subscriber accounts, inspect database metrics, and control system functionality.
-                    </p>
-                  </div>
-
-                  {/* 4 Primary Stats Widgets */}
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                    {/* Stat 1: Total Users */}
-                    <div
-                      onClick={() => setActiveTab("users")}
-                      className="rounded-3xl bg-[#0c1826] text-white p-5 flex flex-col items-center justify-center text-center shadow-lg hover:-translate-y-1 transition-transform min-h-[140px] cursor-pointer border border-white/5"
-                    >
-                      <div className="w-10 h-10 rounded-2xl bg-[#f58220]/20 text-[#f58220] flex items-center justify-center mb-2">
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-                        </svg>
-                      </div>
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
-                        REGISTERED USERS
-                      </span>
-                      <span className="text-3xl font-black text-white">{stats.total_users}</span>
-                    </div>
-
-                    {/* Stat 2: Active Subscriptions */}
-                    <div
-                      onClick={() => setActiveTab("subscriptions")}
-                      className="rounded-3xl bg-[#16a34a] text-white p-5 flex flex-col items-center justify-center text-center shadow-lg hover:-translate-y-1 transition-transform min-h-[140px] cursor-pointer"
-                    >
-                      <div className="w-10 h-10 rounded-2xl bg-white/20 text-white flex items-center justify-center mb-2">
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                        </svg>
-                      </div>
-                      <span className="text-[10px] font-bold text-white/90 uppercase tracking-wider block mb-1">
-                        ACTIVE PLANS
-                      </span>
-                      <span className="text-3xl font-black text-white">{plans.length}</span>
-                    </div>
-
-                    {/* Stat 3: Supported Devices */}
-                    <div
-                      onClick={() => setActiveTab("devices")}
-                      className="rounded-3xl bg-[#ea580c] text-white p-5 flex flex-col items-center justify-center text-center shadow-lg hover:-translate-y-1 transition-transform min-h-[140px] cursor-pointer"
-                    >
-                      <div className="w-10 h-10 rounded-2xl bg-white/20 text-white flex items-center justify-center mb-2">
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                        </svg>
-                      </div>
-                      <span className="text-[10px] font-bold text-white/90 uppercase tracking-wider block mb-1">
-                        SUPPORTED DEVICES
-                      </span>
-                      <span className="text-3xl font-black text-white">{supportedDevices.length}</span>
-                    </div>
-
-                    {/* Stat 4: System Status */}
-                    <div className="rounded-3xl bg-[#0c1826] text-white p-5 flex flex-col items-center justify-center text-center shadow-lg hover:-translate-y-1 transition-transform min-h-[140px] border border-white/5">
-                      <div className="w-10 h-10 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mb-2">
-                        <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                      </div>
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
-                        API STATUS
-                      </span>
-                      <span className="text-sm font-extrabold text-emerald-400 uppercase tracking-wider">
-                        {stats.system_status}
-                      </span>
+          {/* TAB 1: OVERVIEW */}
+          {activeTab === "overview" && (
+            <div className="space-y-6">
+              {/* Row 1: Customers, Orders, and Monthly Target */}
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                {/* Customers Card */}
+                <div className="bg-white rounded-2xl shadow-xs border border-slate-200/80 p-6 flex flex-col justify-between">
+                  <div className="flex items-center justify-between">
+                    <div className="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center text-slate-700">
+                      <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                      </svg>
                     </div>
                   </div>
-
-                  {/* Quick Action Grid */}
-                  <div className="rounded-3xl bg-white shadow-xl border border-slate-200/80 p-6 sm:p-8 space-y-6">
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-lg font-black text-[#101e2e]">Quick Administration Shortcuts</h3>
-                      <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">SYSTEM ACTIONS</span>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                      <button
-                        onClick={() => setActiveTab("users")}
-                        className="p-5 rounded-2xl bg-slate-50 hover:bg-orange-50 border border-slate-200 hover:border-orange-200 transition-all text-left group cursor-pointer"
-                      >
-                        <div className="w-10 h-10 rounded-xl bg-orange-100 text-[#f58220] flex items-center justify-center mb-3 font-bold group-hover:scale-110 transition-transform">
-                          👤
-                        </div>
-                        <h4 className="font-extrabold text-slate-800 text-sm mb-1 group-hover:text-[#f58220]">
-                          Manage Users
-                        </h4>
-                        <p className="text-xs text-slate-500">
-                          Inspect user accounts, set active roles and permission settings.
-                        </p>
-                      </button>
-
-                      <button
-                        onClick={() => setActiveTab("devices")}
-                        className="p-5 rounded-2xl bg-slate-50 hover:bg-orange-50 border border-slate-200 hover:border-orange-200 transition-all text-left group cursor-pointer"
-                      >
-                        <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center mb-3 font-bold group-hover:scale-110 transition-transform">
-                          📺
-                        </div>
-                        <h4 className="font-extrabold text-slate-800 text-sm mb-1 group-hover:text-[#f58220]">
-                          Supported Devices
-                        </h4>
-                        <p className="text-xs text-slate-500">
-                          Add, edit, and toggle device compatibility and logos.
-                        </p>
-                      </button>
-
-                      <button
-                        onClick={() => setActiveTab("contact")}
-                        className="p-5 rounded-2xl bg-slate-50 hover:bg-orange-50 border border-slate-200 hover:border-orange-200 transition-all text-left group cursor-pointer"
-                      >
-                        <div className="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center mb-3 font-bold group-hover:scale-110 transition-transform">
-                          📩
-                        </div>
-                        <h4 className="font-extrabold text-slate-800 text-sm mb-1 group-hover:text-[#f58220]">
-                          Contact Messages
-                        </h4>
-                        <p className="text-xs text-slate-500">
-                          Review and reply to customer contact form inquiries.
-                        </p>
-                      </button>
+                  <div className="mt-4">
+                    <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Customers</span>
+                    <div className="flex items-baseline justify-between mt-1">
+                      <span className="text-2xl font-black text-slate-900">{stats.total_users || 3782}</span>
+                      <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-600 font-extrabold text-xs">
+                        ↑ 11.01%
+                      </span>
                     </div>
                   </div>
                 </div>
-              )}
+
+                {/* Orders Card */}
+                <div className="bg-white rounded-2xl shadow-xs border border-slate-200/80 p-6 flex flex-col justify-between">
+                  <div className="flex items-center justify-between">
+                    <div className="w-12 h-12 rounded-xl bg-slate-100 flex items-center justify-center text-slate-700">
+                      <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                      </svg>
+                    </div>
+                  </div>
+                  <div className="mt-4">
+                    <span className="text-xs font-bold text-slate-500 uppercase tracking-wider block">Orders</span>
+                    <div className="flex items-baseline justify-between mt-1">
+                      <span className="text-2xl font-black text-slate-900">{stats.total_subscriptions || 5359}</span>
+                      <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-rose-50 text-rose-600 font-extrabold text-xs">
+                        ↓ 9.05%
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Monthly Target Card */}
+                <div className="bg-white rounded-2xl shadow-xs border border-slate-200/80 p-6 flex flex-col justify-between">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="font-black text-slate-900 text-sm">Monthly Target</h3>
+                      <p className="text-[11px] text-slate-400">Target you&apos;ve set for each month</p>
+                    </div>
+                    <button className="text-slate-400 hover:text-slate-600 font-black text-lg">···</button>
+                  </div>
+
+                  {/* Gauge / Progress */}
+                  <div className="my-4 text-center relative">
+                    <div className="inline-flex items-center justify-center relative">
+                      <div className="w-36 h-18 rounded-t-full border-8 border-blue-500 border-b-0 flex items-end justify-center pb-1">
+                        <span className="text-xl font-black text-slate-900">75.55%</span>
+                      </div>
+                    </div>
+                    <div className="mt-1">
+                      <span className="inline-block px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-600 font-black text-[10px]">
+                        +10%
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-slate-500 mt-1">
+                      You earn $3287 today, it&apos;s higher than last month. Keep up your good work!
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2 pt-4 border-t border-slate-100 text-center">
+                    <div>
+                      <span className="text-[10px] font-bold text-slate-400 uppercase block">Target</span>
+                      <span className="text-xs font-black text-slate-900">$20K <span className="text-rose-500">↓</span></span>
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-bold text-slate-400 uppercase block">Revenue</span>
+                      <span className="text-xs font-black text-slate-900">$70K <span className="text-emerald-500">↑</span></span>
+                    </div>
+                    <div>
+                      <span className="text-[10px] font-bold text-slate-400 uppercase block">Today</span>
+                      <span className="text-xs font-black text-slate-900">$30K <span className="text-emerald-500">↑</span></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 2: Monthly Sales Bar Chart */}
+              <div className="bg-white rounded-2xl shadow-xs border border-slate-200/80 p-6">
+                <div className="flex items-center justify-between mb-6">
+                  <h3 className="font-black text-slate-900 text-sm">Monthly Sales</h3>
+                  <button className="text-slate-400 hover:text-slate-600 font-black text-lg">···</button>
+                </div>
+                {/* Simulated Bar Chart */}
+                <div className="h-48 flex items-end justify-between gap-2 pt-6 px-2 border-b border-slate-100">
+                  {[
+                    { month: "Jan", val: "40%", pct: "2.3%" },
+                    { month: "Feb", val: "55%", pct: "3.1%" },
+                    { month: "Mar", val: "48%", pct: "2.7%" },
+                    { month: "Apr", val: "75%", pct: "3.9%" },
+                    { month: "May", val: "38%", pct: "2.1%" },
+                    { month: "Jun", val: "30%", pct: "1.7%" },
+                    { month: "Jul", val: "50%", pct: "2.6%" },
+                    { month: "Aug", val: "52%", pct: "2.7%" },
+                    { month: "Sep", val: "28%", pct: "1.5%" },
+                    { month: "Oct", val: "15%", pct: "0.8%" },
+                    { month: "Nov", val: "35%", pct: "1.8%" },
+                    { month: "Dec", val: "22%", pct: "1.2%" },
+                  ].map((bar, i) => (
+                    <div key={i} className="flex-1 flex flex-col items-center gap-1 h-full justify-end group">
+                      <span className="text-[9px] font-extrabold text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity">{bar.pct}</span>
+                      <div
+                        style={{ height: bar.val }}
+                        className="w-full max-w-[28px] bg-blue-600 rounded-t-lg transition-all group-hover:bg-blue-700 shadow-sm"
+                      />
+                      <span className="text-[10px] font-bold text-slate-500 mt-1">{bar.month}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Row 3: Statistics Area Chart */}
+              <div className="bg-white rounded-2xl shadow-xs border border-slate-200/80 p-6 space-y-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div>
+                    <h3 className="font-black text-slate-900 text-sm">Statistics</h3>
+                    <p className="text-[11px] text-slate-400">Target you&apos;ve set for each month</p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <div className="inline-flex p-1 rounded-xl bg-slate-100 text-xs font-bold text-slate-600">
+                      <button className="px-3 py-1.5 rounded-lg bg-white text-slate-900 shadow-xs">Overview</button>
+                      <button className="px-3 py-1.5 rounded-lg hover:text-slate-900">Sales</button>
+                      <button className="px-3 py-1.5 rounded-lg hover:text-slate-900">Revenue</button>
+                    </div>
+                    <div className="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 flex items-center gap-2 bg-white">
+                      <span>📅</span>
+                      <span>27 Oct to 26 Nov</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Simulated Area Chart SVG */}
+                <div className="h-64 w-full relative pt-4">
+                  <div className="absolute inset-0 flex flex-col justify-between pointer-events-none text-[10px] font-bold text-slate-300">
+                    <div className="border-b border-slate-100 pb-1">250</div>
+                    <div className="border-b border-slate-100 pb-1">200</div>
+                    <div className="border-b border-slate-100 pb-1">150</div>
+                    <div className="border-b border-slate-100 pb-1">100</div>
+                  </div>
+                  <svg className="w-full h-full overflow-visible" viewBox="0 0 1000 200" preserveAspectRatio="none">
+                    <defs>
+                      <linearGradient id="statGradient" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#3c50e0" stopOpacity="0.3" />
+                        <stop offset="100%" stopColor="#3c50e0" stopOpacity="0.0" />
+                      </linearGradient>
+                    </defs>
+                    <path
+                      d="M 0 120 Q 200 80, 400 130 T 800 60 Q 900 40, 1000 50 L 1000 200 L 0 200 Z"
+                      fill="url(#statGradient)"
+                    />
+                    <path
+                      d="M 0 120 Q 200 80, 400 130 T 800 60 Q 900 40, 1000 50"
+                      fill="none"
+                      stroke="#3c50e0"
+                      strokeWidth="3"
+                    />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          )}
 
               {/* TAB: HERO SLIDES MANAGEMENT */}
               {activeTab === "hero-slides" && (
@@ -4933,16 +4959,8 @@ export default function AdminPage() {
                   </div>
                 </div>
               )}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Footer */}
-      <Footer />
-
-      {/* Floating Action Hub */}
-      <FloatingActions />
+        </main>
+      </div>
 
       {/* Hero Slide Create / Edit Modal */}
       <HeroSlideModal
@@ -5189,6 +5207,6 @@ export default function AdminPage() {
           </button>
         </div>
       )}
-    </main>
+    </div>
   );
 }

@@ -1,6 +1,23 @@
 import { siteConfig } from "@/config/siteConfig";
+import { getAuthToken } from "@/utils/googleAuth";
 
 const API_BASE_URL = siteConfig.apiUrl;
+
+const _nativeFetch = typeof window !== "undefined" ? window.fetch : globalThis.fetch;
+const fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+  const headers = new Headers(init?.headers || {});
+  if (!headers.has("Content-Type") && init?.body && typeof init.body === "string") {
+    headers.set("Content-Type", "application/json");
+  }
+  const token = getAuthToken();
+  if (token && !headers.has("Authorization")) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
+  return _nativeFetch(input, {
+    ...init,
+    headers,
+  });
+};
 
 export interface AdminStats {
   total_users: int;

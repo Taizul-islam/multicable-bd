@@ -55,10 +55,10 @@ export default function AdminSidebar({
     };
   }, []);
 
-  const navItems: { id: AdminTab; label: string; icon: React.ReactNode; badge?: string }[] = [
+  const menuItems: { id: AdminTab; label: string; icon: React.ReactNode; badge?: string }[] = [
     {
       id: "overview",
-      label: "Overview",
+      label: "Dashboard",
       icon: (
         <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
@@ -67,7 +67,7 @@ export default function AdminSidebar({
     },
     {
       id: "hero-slides",
-      label: "Hero Banner Slider",
+      label: "Hero Slider",
       badge: "SLIDER",
       icon: (
         <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
@@ -77,7 +77,7 @@ export default function AdminSidebar({
     },
     {
       id: "about-page",
-      label: "About Page CMS",
+      label: "About CMS",
       badge: "PAGE",
       icon: (
         <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
@@ -87,7 +87,7 @@ export default function AdminSidebar({
     },
     {
       id: "movies-page",
-      label: "Movies & Series CMS",
+      label: "Movies & VOD",
       badge: "VOD",
       icon: (
         <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
@@ -97,7 +97,7 @@ export default function AdminSidebar({
     },
     {
       id: "users",
-      label: "User Management",
+      label: "User Profile",
       icon: (
         <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
@@ -115,7 +115,7 @@ export default function AdminSidebar({
     },
     {
       id: "pending-subscriptions",
-      label: "Pending Subscriptions",
+      label: "Pending Subs",
       badge: "PENDING",
       icon: (
         <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
@@ -133,6 +133,9 @@ export default function AdminSidebar({
         </svg>
       ),
     },
+  ];
+
+  const supportItems: { id: AdminTab; label: string; icon: React.ReactNode; badge?: string }[] = [
     {
       id: "contact",
       label: "Contact Messages",
@@ -144,40 +147,11 @@ export default function AdminSidebar({
     },
     {
       id: "contact-info",
-      label: "Contact Info & Socials",
+      label: "Contact & Socials",
       badge: "INFO",
       icon: (
         <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
-        </svg>
-      ),
-    },
-    {
-      id: "terms",
-      label: "Terms & Conditions",
-      badge: "LEGAL",
-      icon: (
-        <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-        </svg>
-      ),
-    },
-    {
-      id: "privacy",
-      label: "Privacy Policy",
-      badge: "LEGAL",
-      icon: (
-        <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-        </svg>
-      ),
-    },
-    {
-      id: "blog",
-      label: "Blog Posts",
-      icon: (
-        <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
         </svg>
       ),
     },
@@ -210,11 +184,43 @@ export default function AdminSidebar({
     },
     {
       id: "tv-app",
-      label: "TV App Carousel Slider",
+      label: "TV App Sliders",
       badge: "TV APP",
       icon: (
         <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" />
+        </svg>
+      ),
+    },
+  ];
+
+  const othersItems: { id: AdminTab; label: string; icon: React.ReactNode; badge?: string }[] = [
+    {
+      id: "terms",
+      label: "Terms & Conditions",
+      badge: "LEGAL",
+      icon: (
+        <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+      ),
+    },
+    {
+      id: "privacy",
+      label: "Privacy Policy",
+      badge: "LEGAL",
+      icon: (
+        <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+        </svg>
+      ),
+    },
+    {
+      id: "blog",
+      label: "Blog Posts",
+      icon: (
+        <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
         </svg>
       ),
     },
@@ -240,80 +246,64 @@ export default function AdminSidebar({
     },
   ];
 
+  const renderNavList = (items: typeof menuItems) => (
+    <div className="space-y-1">
+      {items.map((item) => {
+        const isActive = activeTab === item.id;
+        return (
+          <button
+            key={item.id}
+            onClick={() => onTabChange(item.id)}
+            className={`w-full px-4 py-2.5 rounded-xl flex items-center justify-between font-bold text-xs uppercase tracking-wider transition-all cursor-pointer ${
+              isActive
+                ? "bg-blue-50 text-blue-600 shadow-2xs font-black"
+                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+            }`}
+          >
+            <div className="flex items-center gap-3">
+              <span className={isActive ? "text-blue-600" : "text-slate-400"}>{item.icon}</span>
+              <span>{item.label}</span>
+            </div>
+            {item.badge && (
+              <span className={`text-[9px] font-extrabold px-2 py-0.5 rounded-full ${isActive ? "bg-blue-100 text-blue-700" : "bg-slate-100 text-slate-600"}`}>
+                {item.badge}
+              </span>
+            )}
+          </button>
+        );
+      })}
+    </div>
+  );
+
   return (
-    <div className="rounded-3xl bg-[#0c1826] text-white shadow-2xl border border-white/10 p-6 space-y-6">
-      {/* Admin Profile & Badge */}
-      <div className="text-center pt-2">
-        <div className="relative inline-block">
-          {user?.picture ? (
-            <div className="w-20 h-20 rounded-full overflow-hidden mx-auto border-2 border-[#f58220] shadow-md relative">
-              <Image
-                src={user.picture}
-                alt={user.name || "Admin"}
-                fill
-                unoptimized
-                sizes="80px"
-                className="object-cover"
-              />
-            </div>
-          ) : (
-            <div className="w-20 h-20 rounded-full bg-gradient-to-br from-[#f58220] to-[#ea580c] text-white flex items-center justify-center font-black text-2xl mx-auto shadow-inner border-2 border-white/20">
-              {user?.name ? user.name.charAt(0).toUpperCase() : "A"}
-            </div>
-          )}
-          {/* Admin Crown Badge */}
-          <span className="absolute -bottom-1 -right-1 bg-[#f58220] text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full border border-white shadow-sm uppercase tracking-wider">
-            ADMIN
-          </span>
+    <div className="bg-white rounded-3xl shadow-xl border border-slate-200/80 p-6 space-y-6">
+      {/* Brand Logo Header */}
+      <div className="flex items-center gap-3 pb-4 border-b border-slate-100">
+        <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex items-center justify-center font-black text-lg shadow-md">
+          T
         </div>
-
-        <h2 className="font-extrabold text-white text-lg mt-3">
-          {user?.name || "Admin Portal"}
-        </h2>
-        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest block mt-0.5">
-          {user?.email || "admin@multicablebd.com"}
-        </span>
+        <div>
+          <span className="font-black text-base text-slate-900 block leading-none">TailAdmin</span>
+          <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest mt-1 block">Multicable BD</span>
+        </div>
       </div>
 
-      {/* Admin Navigation Items */}
-      <div className="space-y-1.5 pt-2">
-        {navItems.map((item) => {
-          const isActive = activeTab === item.id;
-          return (
-            <button
-              key={item.id}
-              onClick={() => onTabChange(item.id)}
-              className={`w-full px-5 py-3.5 rounded-2xl flex items-center justify-between font-bold text-xs uppercase tracking-wider transition-all cursor-pointer ${
-                isActive
-                  ? "bg-gradient-to-r from-[#f58220] to-[#ea580c] text-white shadow-lg shadow-orange-500/20"
-                  : "text-slate-300 hover:bg-white/10 hover:text-white"
-              }`}
-            >
-              <div className="flex items-center gap-3">
-                {item.icon}
-                <span>{item.label}</span>
-              </div>
-              {item.badge && (
-                <span className="bg-white/20 text-white text-[10px] px-2 py-0.5 rounded-full">
-                  {item.badge}
-                </span>
-              )}
-            </button>
-          );
-        })}
+      {/* MENU Section */}
+      <div className="space-y-2">
+        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-1 block">MENU</span>
+        {renderNavList(menuItems)}
       </div>
 
-      {/* Logout Button */}
-      <div>
-        <button
-          onClick={onLogoutClick}
-          className="w-full py-3 px-4 rounded-2xl bg-red-500/10 hover:bg-red-500/20 text-red-400 font-extrabold text-xs uppercase tracking-wider flex items-center justify-center gap-2 transition-colors cursor-pointer border border-red-500/20"
-        >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-          </svg>
-          <span>LOGOUT ADMIN</span>
-        </button>
+      {/* SUPPORT Section */}
+      <div className="space-y-2 pt-2 border-t border-slate-100">
+        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-1 block">SUPPORT</span>
+        {renderNavList(supportItems)}
+      </div>
+
+      {/* OTHERS Section */}
+      <div className="space-y-2 pt-2 border-t border-slate-100">
+        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest px-1 block">OTHERS</span>
+        {renderNavList(othersItems)}
       </div>
     </div>
   );

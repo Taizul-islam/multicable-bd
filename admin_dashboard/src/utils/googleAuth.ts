@@ -51,7 +51,29 @@ export function setCurrentUser(user: UserProfile) {
 export function clearCurrentUser() {
   if (typeof window === "undefined") return;
   localStorage.removeItem("tbox_user");
+  localStorage.removeItem("tbox_token");
   window.dispatchEvent(new Event("tbox_auth_change"));
+}
+
+const TOKEN_KEY = "tbox_token";
+
+export function getAuthToken(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return localStorage.getItem(TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setAuthToken(token: string) {
+  if (typeof window === "undefined") return;
+  localStorage.setItem(TOKEN_KEY, token);
+}
+
+export function clearAuthToken() {
+  if (typeof window === "undefined") return;
+  localStorage.removeItem(TOKEN_KEY);
 }
 
 export function triggerGoogleSignIn(onSuccess: (user: UserProfile) => void) {

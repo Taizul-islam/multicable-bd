@@ -19,7 +19,7 @@ export const siteConfig = {
   tagline: "Digital Streaming & IPTV Service",
   environment: CURRENT_ENVIRONMENT,
   domain: SITE_DOMAINS[CURRENT_ENVIRONMENT].replace(/\/$/, ""),
-  apiUrl: API_ENDPOINTS[CURRENT_ENVIRONMENT].replace(/\/$/, ""),
+  apiUrl: (process.env.NEXT_PUBLIC_API_URL || API_ENDPOINTS[CURRENT_ENVIRONMENT]).replace(/\/$/, ""),
 
   payment: {
     paypalClientId:

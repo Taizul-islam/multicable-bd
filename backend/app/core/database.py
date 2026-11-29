@@ -45,6 +45,19 @@ async def init_db():
         async with engine.begin() as conn:
             await conn.run_sync(Base.metadata.create_all)
             # Ensure columns and data types match required limits
+            await conn.execute(text("""
+                CREATE TABLE IF NOT EXISTS iptv_channels (
+                    id SERIAL PRIMARY KEY,
+                    name VARCHAR(255) NOT NULL,
+                    slug VARCHAR(255) UNIQUE NOT NULL,
+                    category VARCHAR(255) DEFAULT 'Sports' NOT NULL,
+                    source_url TEXT NOT NULL,
+                    bitrate VARCHAR(100) DEFAULT '5.0 Mbps (H.264)',
+                    logo_url TEXT,
+                    is_active BOOLEAN DEFAULT TRUE NOT NULL,
+                    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL
+                );
+            """))
             await conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS is_admin BOOLEAN DEFAULT FALSE NOT NULL;"))
             await conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_code VARCHAR(10);"))
             await conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_code_expires_at TIMESTAMP WITH TIME ZONE;"))

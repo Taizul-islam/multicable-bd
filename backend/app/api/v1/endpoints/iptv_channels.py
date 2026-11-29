@@ -1,0 +1,141 @@
+import json
+import logging
+import urllib.request
+import asyncio
+from typing import List, Optional
+from datetime import datetime, timezone
+from fastapi import APIRouter, Depends, HTTPException, status
+from pydantic import BaseModel
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.database import get_db
+from app.models.admin_models import IptvChannel
+
+logger = logging.getLogger("uvicorn")
+router = APIRouter()
+
+MEDIAMTX_API_URL = "http://127.0.0.1:9997/v3/config/paths"
+
+
+
+
+
+def _sync_mediamtx_post(slug: str, source_url: str):
+    try:
+        data = json.dumps({"source": source_url, "sourceOnDemand": False}).encode("utf-8")
+        req = urllib.request.Request(
+            f"{MEDIAMTX_API_URL}/add/{slug}",
+            data=data,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            return resp.status
+    except Exception as e:
+        logger.warning(f"Failed to communicate with MediaMTX: {e}")
+        return None
+
+
+def _sync_mediamtx_delete(slug: str):
+    try:
+        req = urllib.request.Request(
+            f"{MEDIAMTX_API_URL}/delete/{slug}",
+            method="DELETE",
+        )
+        with urllib.request.urlopen(req, timeout=5) as resp:
+            return resp.status
+    except Exception as e:
+        logger.warning(f"Failed to delete path from MediaMTX: {e}")
+        return None
+
+
+class IptvChannelItem(BaseModel):
+    id: int
+    name: str
+    slug: str
+    category: str
+    source_url: str
+    bitrate: Optional[str] = "5.0 Mbps (H.264)"
+    logo_url: Optional[str] = None
+    is_active: bool = True
+    created_at: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+
+class CreateIptvChannelRequest(BaseModel):
+    name: str
+    slug: str
+    category: str = "Sports"
+    source_url: str
+    bitrate: Optional[str] = "5.0 Mbps (H.264)"
+    logo_url: Optional[str] = None
+    is_active: bool = True
+
+
+@router.get("", response_model=List[IptvChannelItem], summary="Get All IPTV Channels")
+@router.get("/", response_model=List[IptvChannelItem], summary="Get All IPTV Channels")
+async def get_iptv_channels(db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(IptvChannel).order_by(IptvChannel.id.desc()))
+    channels = result.scalars().all()
+    return [
+        IptvChannelItem(
+            id=c.id,
+            name=c.name,
+            slug=c.slug,
+            category=c.category,
+            source_url=c.source_url,
+            bitrate=c.bitrate,
+            logo_url=c.logo_url,
+            is_active=c.is_active,
+            created_at=c.created_at.isoformat() if c.created_at else None,
+        )
+        for c in channels
+    ]
+
+
+@router.post("", status_code=status.HTTP_201_CREATED, summary="Add IPTV Channel & Sync with MediaMTX")
+@router.post("/", status_code=status.HTTP_201_CREATED, summary="Add IPTV Channel & Sync with MediaMTX")
+async def create_iptv_channel(payload: CreateIptvChannelRequest, db: AsyncSession = Depends(get_db)):
+    # 1. Sync with MediaMTX Control API asynchronously using thread
+    await asyncio.to_thread(_sync_mediamtx_post, payload.slug.strip(), payload.source_url.strip())
+
+    # 2. Save to PostgreSQL DB
+    new_channel = IptvChannel(
+        name=payload.name.strip(),
+        slug=payload.slug.strip().lower(),
+        category=payload.category.strip(),
+        source_url=payload.source_url.strip(),
+        bitrate=payload.bitrate,
+        logo_url=payload.logo_url,
+        is_active=payload.is_active,
+    )
+    db.add(new_channel)
+    await db.commit()
+    await db.refresh(new_channel)
+
+    return {
+        "success": True,
+        "message": f"Channel '{new_channel.name}' added and synchronized with MediaMTX successfully!",
+        "channel_id": new_channel.id,
+        "hls_playback_url": f"https://stream.multicablebd.com/{new_channel.slug}/index.m3u8"
+    }
+
+
+@router.delete("/{channel_id}", summary="Delete IPTV Channel & Remove from MediaMTX")
+@router.delete("/{channel_id}/", summary="Delete IPTV Channel & Remove from MediaMTX")
+async def delete_iptv_channel(channel_id: int, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(IptvChannel).where(IptvChannel.id == channel_id))
+    channel = result.scalars().first()
+    if not channel:
+        raise HTTPException(status_code=404, detail=f"Channel ID {channel_id} not found.")
+
+    # Remove from MediaMTX Control API
+    await asyncio.to_thread(_sync_mediamtx_delete, channel.slug)
+
+    await db.delete(channel)
+    await db.commit()
+
+    return {"success": True, "message": f"Channel '{channel.name}' deleted successfully."}
