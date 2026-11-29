@@ -1679,6 +1679,10 @@ img, video {
   background-color: #0f172ae6;
 }
 
+.bg-slate-950\/80 {
+  background-color: #020617cc;
+}
+
 .bg-white {
   --tw-bg-opacity: 1;
   background-color: rgb(255 255 255 / var(--tw-bg-opacity, 1));
@@ -1686,10 +1690,6 @@ img, video {
 
 .bg-white\/10 {
   background-color: #ffffff1a;
-}
-
-.bg-slate-950\/80 {
-  background-color: #020617cc;
 }
 
 .bg-gradient-to-br {
@@ -1938,6 +1938,11 @@ img, video {
   padding-bottom: .625rem;
 }
 
+.py-20 {
+  padding-top: 5rem;
+  padding-bottom: 5rem;
+}
+
 .py-3 {
   padding-top: .75rem;
   padding-bottom: .75rem;
@@ -1961,11 +1966,6 @@ img, video {
 .py-8 {
   padding-top: 2rem;
   padding-bottom: 2rem;
-}
-
-.py-20 {
-  padding-top: 5rem;
-  padding-bottom: 5rem;
 }
 
 .pb-1 {

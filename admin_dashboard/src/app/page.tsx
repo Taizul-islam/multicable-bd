@@ -55,7 +55,7 @@ export default function Home() {
       const res = await fetch(`${API_BASE_URL}/admin/iptv-channels`);
       if (res.ok) {
         const data = await res.json();
-        if (Array.isArray(data) && data.length > 0) {
+        if (Array.isArray(data)) {
           setChannels(data);
           setLoadingChannels(false);
           return;
@@ -90,6 +90,17 @@ export default function Home() {
       });
       const data = await res.json();
       if (res.ok) {
+        const newChan = {
+          id: data.channel_id || Date.now(),
+          name: newChannelName,
+          slug: newChannelSlug || newChannelName.toLowerCase().replace(/[^a-z0-9]/g, "_"),
+          category: newChannelCategory,
+          source_url: newChannelSourceUrl,
+          bitrate: newChannelBitrate,
+          is_active: true,
+          created_at: new Date().toISOString(),
+        };
+        setChannels((prev) => [newChan, ...prev]);
         setIsAddChannelModalOpen(false);
         setNewChannelName("");
         setNewChannelSlug("");

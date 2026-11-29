@@ -75,8 +75,8 @@ class CreateIptvChannelRequest(BaseModel):
     is_active: bool = True
 
 
-@router.get("", response_model=List[IptvChannelItem], summary="Get All IPTV Channels")
-@router.get("/", response_model=List[IptvChannelItem], summary="Get All IPTV Channels")
+@router.get("/iptv-channels", response_model=List[IptvChannelItem], summary="Get All IPTV Channels")
+@router.get("/iptv-channels/", response_model=List[IptvChannelItem], summary="Get All IPTV Channels")
 async def get_iptv_channels(db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(IptvChannel).order_by(IptvChannel.id.desc()))
     channels = result.scalars().all()
@@ -96,8 +96,8 @@ async def get_iptv_channels(db: AsyncSession = Depends(get_db)):
     ]
 
 
-@router.post("", status_code=status.HTTP_201_CREATED, summary="Add IPTV Channel & Sync with MediaMTX")
-@router.post("/", status_code=status.HTTP_201_CREATED, summary="Add IPTV Channel & Sync with MediaMTX")
+@router.post("/iptv-channels", status_code=status.HTTP_201_CREATED, summary="Add IPTV Channel & Sync with MediaMTX")
+@router.post("/iptv-channels/", status_code=status.HTTP_201_CREATED, summary="Add IPTV Channel & Sync with MediaMTX")
 async def create_iptv_channel(payload: CreateIptvChannelRequest, db: AsyncSession = Depends(get_db)):
     # 1. Sync with MediaMTX Control API asynchronously using thread
     await asyncio.to_thread(_sync_mediamtx_post, payload.slug.strip(), payload.source_url.strip())
@@ -124,8 +124,8 @@ async def create_iptv_channel(payload: CreateIptvChannelRequest, db: AsyncSessio
     }
 
 
-@router.delete("/{channel_id}", summary="Delete IPTV Channel & Remove from MediaMTX")
-@router.delete("/{channel_id}/", summary="Delete IPTV Channel & Remove from MediaMTX")
+@router.delete("/iptv-channels/{channel_id}", summary="Delete IPTV Channel & Remove from MediaMTX")
+@router.delete("/iptv-channels/{channel_id}/", summary="Delete IPTV Channel & Remove from MediaMTX")
 async def delete_iptv_channel(channel_id: int, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(IptvChannel).where(IptvChannel.id == channel_id))
     channel = result.scalars().first()
