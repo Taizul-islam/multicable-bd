@@ -14,12 +14,25 @@ const SITE_DOMAINS = {
   live: "https://multicablebd.com",
 };
 
+const getApiUrl = () => {
+  if (process.env.NEXT_PUBLIC_API_URL) {
+    return process.env.NEXT_PUBLIC_API_URL;
+  }
+  if (typeof window !== "undefined") {
+    const hostname = window.location.hostname;
+    if (hostname !== "localhost" && hostname !== "127.0.0.1") {
+      return `http://${hostname}:8000/api/v1`;
+    }
+  }
+  return API_ENDPOINTS[CURRENT_ENVIRONMENT];
+};
+
 export const siteConfig = {
   name: "Proyazan Media",
   tagline: "Digital Streaming & IPTV Service",
   environment: CURRENT_ENVIRONMENT,
   domain: SITE_DOMAINS[CURRENT_ENVIRONMENT].replace(/\/$/, ""),
-  apiUrl: (process.env.NEXT_PUBLIC_API_URL || API_ENDPOINTS[CURRENT_ENVIRONMENT]).replace(/\/$/, ""),
+  apiUrl: getApiUrl().replace(/\/$/, ""),
 
   payment: {
     paypalClientId:
