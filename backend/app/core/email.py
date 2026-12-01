@@ -350,6 +350,7 @@ async def send_contact_inquiry_email(
             pass
 
     email_subject = f"New Support Inquiry: {subject}"
+    formatted_message = message.replace("\n", "<br>") if message else ""
 
     html_content = f"""
     <!DOCTYPE html>
@@ -449,7 +450,7 @@ async def send_contact_inquiry_email(
 
                 <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; color: #64748b; letter-spacing: 0.5px;">Message Content:</div>
                 <div class="message-box">
-                    {message.replace("\n", "<br>")}
+                    {formatted_message}
                 </div>
             </div>
             <div class="footer">
