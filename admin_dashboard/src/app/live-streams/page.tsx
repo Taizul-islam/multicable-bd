@@ -385,11 +385,18 @@ export default function LiveStreamsPage() {
               </div>
 
               {/* Pagination Controls */}
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2 px-2">
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-3 px-2">
                 <span className="text-xs text-slate-400 font-medium">
                   Showing {filteredChannels.length > 0 ? startIndex + 1 : 0} to {Math.min(startIndex + itemsPerPage, filteredChannels.length)} of {filteredChannels.length} channels
                 </span>
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => setCurrentPage(1)}
+                    disabled={currentPage === 1}
+                    className="px-3 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-700 transition-all cursor-pointer border border-slate-700"
+                  >
+                    First
+                  </button>
                   <button
                     onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
                     disabled={currentPage === 1}
@@ -397,25 +404,24 @@ export default function LiveStreamsPage() {
                   >
                     Previous
                   </button>
-                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-                    <button
-                      key={page}
-                      onClick={() => setCurrentPage(page)}
-                      className={`w-9 h-9 rounded-xl font-bold text-xs transition-all cursor-pointer ${
-                        currentPage === page
-                          ? "bg-[#00a3da] text-white shadow-md"
-                          : "bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700"
-                      }`}
-                    >
-                      {page}
-                    </button>
-                  ))}
+
+                  <div className="px-4 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs font-black text-white">
+                    Page <span className="text-[#00a3da]">{currentPage}</span> of {totalPages}
+                  </div>
+
                   <button
                     onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
                     disabled={currentPage === totalPages}
                     className="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-700 transition-all cursor-pointer border border-slate-700"
                   >
                     Next
+                  </button>
+                  <button
+                    onClick={() => setCurrentPage(totalPages)}
+                    disabled={currentPage === totalPages}
+                    className="px-3 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-700 transition-all cursor-pointer border border-slate-700"
+                  >
+                    Last
                   </button>
                 </div>
               </div>
