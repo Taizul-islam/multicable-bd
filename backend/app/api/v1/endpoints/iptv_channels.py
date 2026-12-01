@@ -233,6 +233,7 @@ async def import_m3u_channels(payload: ImportM3uRequest, db: AsyncSession = Depe
     current_name = "Stream Channel"
     current_logo = None
     current_group = "General"
+    channels_to_sync = []
 
     for line in lines:
         line = line.strip()
@@ -264,10 +265,6 @@ async def import_m3u_channels(payload: ImportM3uRequest, db: AsyncSession = Depe
                 slug = f"{slug_base}_{counter}"
                 counter += 1
 
-            # Sync with MediaMTX
-            await asyncio.to_thread(_sync_mediamtx_post, slug, source_url)
-
-            # Save to DB
             new_ch = IptvChannel(
                 name=current_name,
                 slug=slug,
@@ -278,12 +275,23 @@ async def import_m3u_channels(payload: ImportM3uRequest, db: AsyncSession = Depe
                 is_active=True,
             )
             db.add(new_ch)
+            channels_to_sync.append((slug, source_url))
             imported_count += 1
             current_name = "Stream Channel"
             current_logo = None
             current_group = "General"
 
     await db.commit()
+
+    async def background_sync():
+        for slug, src in channels_to_sync:
+            try:
+                await asyncio.to_thread(_sync_mediamtx_post, slug, src)
+            except Exception:
+                pass
+
+    asyncio.create_task(background_sync())
+
     return {
         "success": True,
         "imported_count": imported_count,
