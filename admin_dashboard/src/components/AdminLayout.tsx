@@ -23,6 +23,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [channelCount, setChannelCount] = useState<number | null>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -31,6 +32,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     if ((user && user.is_admin) || devAdmin) {
       setIsLoggedIn(true);
     }
+
+    fetch(`${API_BASE_URL}/admin/iptv-channels`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (Array.isArray(data)) {
+          setChannelCount(data.length);
+        }
+      })
+      .catch(() => {});
   }, []);
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -162,7 +172,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   const iptvNav = [
     { href: "/", label: "Dashboard", badge: "LIVE" },
-    { href: "/live-streams", label: "Live Streams", badge: "248" },
+    { href: "/live-streams", label: "Live Streams", badge: channelCount !== null ? channelCount.toString() : "1" },
     { href: "/vod", label: "VOD / Movies", badge: "12K" },
     { href: "/resellers", label: "Resellers & Clients", badge: "" },
     { href: "/subscriptions", label: "Subscriptions", badge: "" },

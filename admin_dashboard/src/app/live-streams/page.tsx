@@ -14,6 +14,11 @@ export default function LiveStreamsPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
 
+  const [searchQuery, setSearchQuery] = useState("");
+  const [currentPage, setCurrentPage] = useState(1);
+  const itemsPerPage = 6;
+
+  const [editingChannelId, setEditingChannelId] = useState<number | null>(null);
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [category, setCategory] = useState("Sports");
@@ -30,6 +35,10 @@ export default function LiveStreamsPage() {
     fetchChannels();
     fetchCategories();
   }, []);
+
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [searchQuery]);
 
   const fetchChannels = async () => {
     setLoading(true);
@@ -112,12 +121,40 @@ export default function LiveStreamsPage() {
     setCategories((prev) => prev.filter((c) => c.id !== catId));
   };
 
-  const handleCreate = async (e: React.FormEvent) => {
+  const handleOpenAdd = () => {
+    setEditingChannelId(null);
+    setName("");
+    setSlug("");
+    setSourceUrl("");
+    setLogoUrl("");
+    setBitrate("6.2 Mbps (H.264)");
+    setErrorMsg(null);
+    setIsModalOpen(true);
+  };
+
+  const handleOpenEdit = (ch: any) => {
+    setEditingChannelId(ch.id);
+    setName(ch.name);
+    setSlug(ch.slug);
+    setCategory(ch.category || "Sports");
+    setSourceUrl(ch.source_url);
+    setBitrate(ch.bitrate || "6.2 Mbps (H.264)");
+    setLogoUrl(ch.logo_url || "");
+    setErrorMsg(null);
+    setIsModalOpen(true);
+  };
+
+  const handleCreateOrUpdate = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
+    const url = editingChannelId
+      ? `${API_BASE_URL}/admin/iptv-channels/${editingChannelId}`
+      : `${API_BASE_URL}/admin/iptv-channels`;
+    const method = editingChannelId ? "PUT" : "POST";
+
     try {
-      const res = await fetch(`${API_BASE_URL}/admin/iptv-channels`, {
-        method: "POST",
+      const res = await fetch(url, {
+        method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name,
@@ -132,6 +169,7 @@ export default function LiveStreamsPage() {
       const data = await res.json();
       if (res.ok) {
         setIsModalOpen(false);
+        setEditingChannelId(null);
         setName("");
         setSlug("");
         setSourceUrl("");
@@ -139,21 +177,28 @@ export default function LiveStreamsPage() {
         fetchChannels();
         return;
       } else {
-        setErrorMsg(data.detail || "Failed to add channel.");
+        setErrorMsg(data.detail || "Failed to save channel.");
       }
     } catch {
-      const newChan = {
-        id: Date.now(),
-        name,
-        slug: slug || name.toLowerCase().replace(/[^a-z0-9]/g, "_"),
-        category,
-        source_url: sourceUrl,
-        bitrate,
-        logo_url: logoUrl,
-        is_active: true,
-      };
-      setChannels((prev) => [newChan, ...prev]);
+      if (editingChannelId) {
+        setChannels((prev) =>
+          prev.map((c) => (c.id === editingChannelId ? { ...c, name, slug, category, source_url: sourceUrl, bitrate, logo_url: logoUrl } : c))
+        );
+      } else {
+        const newChan = {
+          id: Date.now(),
+          name,
+          slug: slug || name.toLowerCase().replace(/[^a-z0-9]/g, "_"),
+          category,
+          source_url: sourceUrl,
+          bitrate,
+          logo_url: logoUrl,
+          is_active: true,
+        };
+        setChannels((prev) => [newChan, ...prev]);
+      }
       setIsModalOpen(false);
+      setEditingChannelId(null);
       setName("");
       setSlug("");
       setSourceUrl("");
@@ -169,24 +214,37 @@ export default function LiveStreamsPage() {
     setChannels((prev) => prev.filter((c) => c.id !== id));
   };
 
+  const filteredChannels = channels.filter((ch) =>
+    ch.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    ch.slug.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    ch.category.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
+  const totalPages = Math.ceil(filteredChannels.length / itemsPerPage) || 1;
+  const startIndex = (currentPage - 1) * itemsPerPage;
+  const paginatedChannels = filteredChannels.slice(startIndex, startIndex + itemsPerPage);
+
   return (
     <AdminLayout>
       <div className="space-y-6 animate-fade-in">
-        <div className="rounded-2xl bg-[#111c2e] border border-slate-800 p-6 sm:p-8 space-y-6 shadow-lg">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="rounded-3xl bg-[#111c2e] border border-slate-800/80 p-6 sm:p-8 space-y-6 shadow-xl">
+          {/* Header */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800/80">
             <div>
-              <h3 className="text-xl font-black text-white tracking-tight">Live Streams Management</h3>
-              <p className="text-xs text-slate-400">Add, configure, and synchronize broadcast channels live with MediaMTX on your FiberState server.</p>
+              <h3 className="text-xl font-black text-white tracking-tight flex items-center gap-2">
+                <span>📡</span> Live Streams Management
+              </h3>
+              <p className="text-xs text-slate-400 mt-1">Add, configure, and synchronize broadcast channels live with MediaMTX on your FiberState server.</p>
             </div>
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setIsCategoryModalOpen(true)}
-                className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs uppercase tracking-wider transition-all cursor-pointer border border-slate-700"
+                className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs uppercase tracking-wider transition-all cursor-pointer border border-slate-700 shadow-sm"
               >
                 📁 Manage Categories
               </button>
               <button
-                onClick={() => setIsModalOpen(true)}
+                onClick={handleOpenAdd}
                 className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#00a3da] to-[#f58220] hover:opacity-90 text-white font-black text-xs uppercase tracking-wider shadow-lg transition-all cursor-pointer"
               >
                 + Add New Stream
@@ -194,72 +252,138 @@ export default function LiveStreamsPage() {
             </div>
           </div>
 
+          {/* Search Bar & Stats */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="relative w-full sm:w-80">
+              <input
+                type="text"
+                placeholder="Search channels by name, slug..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-xs font-medium text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#00a3da]"
+              />
+              <svg className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+            </div>
+            <div className="text-xs font-bold text-slate-400">
+              Showing <span className="text-[#00a3da]">{filteredChannels.length}</span> of {channels.length} channels
+            </div>
+          </div>
+
           {loading ? (
             <div className="py-20 text-center text-slate-400 font-bold text-xs uppercase tracking-widest">
               Loading IPTV channels from server...
             </div>
-          ) : channels.length === 0 ? (
+          ) : filteredChannels.length === 0 ? (
             <div className="py-20 text-center text-slate-400 font-bold text-xs uppercase tracking-widest space-y-3">
-              <div>No IPTV channels configured yet.</div>
-              <button
-                onClick={() => setIsModalOpen(true)}
-                className="px-4 py-2 rounded-xl bg-[#00a3da]/20 text-[#00a3da] font-bold text-xs uppercase cursor-pointer"
-              >
-                + Add Your First Stream
-              </button>
+              <div>No IPTV channels found matching &quot;{searchQuery}&quot;.</div>
+              {searchQuery && (
+                <button
+                  onClick={() => setSearchQuery("")}
+                  className="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs uppercase cursor-pointer"
+                >
+                  Clear Search
+                </button>
+              )}
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="border-b border-slate-800 text-slate-400 font-extrabold uppercase tracking-wider">
-                    <th className="pb-3 px-4">Channel Name</th>
-                    <th className="pb-3 px-4">Slug / Path</th>
-                    <th className="pb-3 px-4">Category</th>
-                    <th className="pb-3 px-4">Bitrate / Codec</th>
-                    <th className="pb-3 px-4">Source Feed URL</th>
-                    <th className="pb-3 px-4 text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800/60 font-medium text-slate-200">
-                  {channels.map((ch) => (
-                    <tr key={ch.id} className="hover:bg-slate-800/40 transition-colors">
-                      <td className="py-3.5 px-4 font-black text-white flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 overflow-hidden relative shrink-0 flex items-center justify-center">
-                          {ch.logo_url ? (
-                            <Image src={ch.logo_url} alt={ch.name} fill unoptimized className="object-cover" />
-                          ) : (
-                            <span className="text-xs">📺</span>
-                          )}
-                        </div>
-                        <span>{ch.name}</span>
-                      </td>
-                      <td className="py-3.5 px-4 font-mono text-[#00a3da]">/{ch.slug}/index.m3u8</td>
-                      <td className="py-3.5 px-4">
-                        <span className="px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 font-bold text-[10px] uppercase">
-                          {ch.category}
-                        </span>
-                      </td>
-                      <td className="py-3.5 px-4 font-mono text-slate-300">{ch.bitrate}</td>
-                      <td className="py-3.5 px-4 font-mono text-slate-400 truncate max-w-xs">{ch.source_url}</td>
-                      <td className="py-3.5 px-4 text-right">
-                        <button
-                          onClick={() => handleDelete(ch.id)}
-                          className="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 font-bold text-[10px] uppercase tracking-wider transition-colors cursor-pointer border border-rose-500/30"
-                        >
-                          Delete
-                        </button>
-                      </td>
+            <div className="space-y-4">
+              <div className="overflow-x-auto rounded-2xl border border-slate-800/80 bg-slate-900/40">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-800 text-slate-400 font-extrabold uppercase tracking-wider bg-slate-900/60">
+                      <th className="py-3.5 px-5">Channel Name</th>
+                      <th className="py-3.5 px-5">Slug / Path</th>
+                      <th className="py-3.5 px-5">Category</th>
+                      <th className="py-3.5 px-5">Bitrate / Codec</th>
+                      <th className="py-3.5 px-5">Source Feed URL</th>
+                      <th className="py-3.5 px-5 text-right">Actions</th>
                     </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-800/60 font-medium text-slate-200">
+                    {paginatedChannels.map((ch) => (
+                      <tr key={ch.id} className="hover:bg-slate-800/60 transition-all">
+                        <td className="py-4 px-5 font-black text-white flex items-center gap-3.5">
+                          <div className="w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 overflow-hidden relative shrink-0 flex items-center justify-center shadow-xs">
+                            {ch.logo_url ? (
+                              <Image src={ch.logo_url} alt={ch.name} fill unoptimized className="object-cover" />
+                            ) : (
+                              <span className="text-sm">📺</span>
+                            )}
+                          </div>
+                          <div>
+                            <span className="block text-white font-black text-sm">{ch.name}</span>
+                            <span className="block text-[10px] text-slate-400 font-mono">ID: #{ch.id}</span>
+                          </div>
+                        </td>
+                        <td className="py-4 px-5 font-mono text-[#00a3da] font-bold">/{ch.slug}/index.m3u8</td>
+                        <td className="py-4 px-5">
+                          <span className="px-3 py-1 rounded-full bg-[#00a3da]/10 text-[#00a3da] border border-[#00a3da]/20 font-extrabold text-[10px] uppercase">
+                            {ch.category}
+                          </span>
+                        </td>
+                        <td className="py-4 px-5 font-mono text-slate-300">{ch.bitrate}</td>
+                        <td className="py-4 px-5 font-mono text-slate-400 truncate max-w-xs">{ch.source_url}</td>
+                        <td className="py-4 px-5 text-right space-x-2">
+                          <button
+                            onClick={() => handleOpenEdit(ch)}
+                            className="px-3.5 py-1.5 rounded-xl bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 font-extrabold text-[11px] uppercase tracking-wider transition-all cursor-pointer border border-blue-500/30 shadow-xs"
+                          >
+                            Edit
+                          </button>
+                          <button
+                            onClick={() => handleDelete(ch.id)}
+                            className="px-3.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 font-extrabold text-[11px] uppercase tracking-wider transition-all cursor-pointer border border-rose-500/30 shadow-xs"
+                          >
+                            Delete
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Pagination Controls */}
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2 px-2">
+                <span className="text-xs text-slate-400 font-medium">
+                  Showing {filteredChannels.length > 0 ? startIndex + 1 : 0} to {Math.min(startIndex + itemsPerPage, filteredChannels.length)} of {filteredChannels.length} channels
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
+                    disabled={currentPage === 1}
+                    className="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-700 transition-all cursor-pointer border border-slate-700"
+                  >
+                    Previous
+                  </button>
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
+                    <button
+                      key={page}
+                      onClick={() => setCurrentPage(page)}
+                      className={`w-9 h-9 rounded-xl font-bold text-xs transition-all cursor-pointer ${
+                        currentPage === page
+                          ? "bg-[#00a3da] text-white shadow-md"
+                          : "bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700"
+                      }`}
+                    >
+                      {page}
+                    </button>
                   ))}
-                </tbody>
-              </table>
+                  <button
+                    onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
+                    disabled={currentPage === totalPages}
+                    className="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-700 transition-all cursor-pointer border border-slate-700"
+                  >
+                    Next
+                  </button>
+                </div>
+              </div>
             </div>
           )}
         </div>
       </div>
 
-      {/* Add New Stream Modal */}
+      {/* Add/Edit Stream Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-fade-in">
           <div className="bg-[#111c2e] rounded-3xl shadow-2xl border border-slate-800 max-w-lg w-full overflow-hidden text-slate-100 p-6 sm:p-8 space-y-6 animate-scale-up">
@@ -268,7 +392,9 @@ export default function LiveStreamsPage() {
                 <span className="text-[10px] font-extrabold text-[#00a3da] uppercase tracking-widest block">
                   MEDIA MTX STREAM SYNC
                 </span>
-                <h3 className="text-lg font-black text-white">Add New IPTV Channel</h3>
+                <h3 className="text-lg font-black text-white">
+                  {editingChannelId ? "Edit IPTV Channel" : "Add New IPTV Channel"}
+                </h3>
               </div>
               <button
                 onClick={() => setIsModalOpen(false)}
@@ -284,7 +410,7 @@ export default function LiveStreamsPage() {
               </div>
             )}
 
-            <form onSubmit={handleCreate} className="space-y-4">
+            <form onSubmit={handleCreateOrUpdate} className="space-y-4">
               <div>
                 <label className="block text-xs font-extrabold text-slate-400 uppercase tracking-wider mb-1">
                   Channel Name <span className="text-rose-500">*</span>
@@ -296,7 +422,7 @@ export default function LiveStreamsPage() {
                   value={name}
                   onChange={(e) => {
                     setName(e.target.value);
-                    if (!slug) {
+                    if (!slug && !editingChannelId) {
                       setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9]/g, "_"));
                     }
                   }}
@@ -397,7 +523,7 @@ export default function LiveStreamsPage() {
                   type="submit"
                   className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#00a3da] to-[#f58220] hover:opacity-90 text-white font-black text-xs uppercase tracking-wider shadow-lg transition-all cursor-pointer"
                 >
-                  Save &amp; Sync with MediaMTX
+                  {editingChannelId ? "Update & Sync Stream" : "Save & Sync with MediaMTX"}
                 </button>
               </div>
             </form>

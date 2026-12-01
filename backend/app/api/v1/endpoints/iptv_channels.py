@@ -147,6 +147,7 @@ async def create_iptv_channel(payload: CreateIptvChannelRequest, db: AsyncSessio
     }
 
 
+@router.delete("/iptv-channels/{channel_id}", summary="Delete IPTV Channel & Remove from MediaMTX")
 @router.delete("/iptv-channels/{channel_id}/", summary="Delete IPTV Channel & Remove from MediaMTX")
 async def delete_iptv_channel(channel_id: int, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(IptvChannel).where(IptvChannel.id == channel_id))
@@ -161,3 +162,48 @@ async def delete_iptv_channel(channel_id: int, db: AsyncSession = Depends(get_db
     await db.commit()
 
     return {"success": True, "message": f"Channel '{channel.name}' deleted successfully."}
+
+
+class UpdateIptvChannelRequest(BaseModel):
+    name: Optional[str] = None
+    slug: Optional[str] = None
+    category: Optional[str] = None
+    source_url: Optional[str] = None
+    bitrate: Optional[str] = None
+    logo_url: Optional[str] = None
+    is_active: Optional[bool] = None
+
+
+@router.put("/iptv-channels/{channel_id}", summary="Update IPTV Channel & Sync with MediaMTX")
+@router.put("/iptv-channels/{channel_id}/", summary="Update IPTV Channel & Sync with MediaMTX")
+async def update_iptv_channel(channel_id: int, payload: UpdateIptvChannelRequest, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(IptvChannel).where(IptvChannel.id == channel_id))
+    channel = result.scalars().first()
+    if not channel:
+        raise HTTPException(status_code=404, detail=f"Channel ID {channel_id} not found.")
+
+    old_slug = channel.slug
+
+    if payload.name is not None:
+        channel.name = payload.name.strip()
+    if payload.slug is not None:
+        channel.slug = payload.slug.strip().lower()
+    if payload.category is not None:
+        channel.category = payload.category.strip()
+    if payload.source_url is not None:
+        channel.source_url = payload.source_url.strip()
+    if payload.bitrate is not None:
+        channel.bitrate = payload.bitrate
+    if payload.logo_url is not None:
+        channel.logo_url = payload.logo_url
+    if payload.is_active is not None:
+        channel.is_active = payload.is_active
+
+    await db.commit()
+    await db.refresh(channel)
+
+    if old_slug != channel.slug:
+        await asyncio.to_thread(_sync_mediamtx_delete, old_slug)
+    await asyncio.to_thread(_sync_mediamtx_post, channel.slug, channel.source_url)
+
+    return {"success": True, "message": f"Channel '{channel.name}' updated successfully."}
