@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Optional, List
 from pydantic import BaseModel, EmailStr
 
 
@@ -100,4 +100,4 @@ class DeviceHeartbeatResponse(BaseModel):
     message: str
     active_devices_count: int = 0
     devices_limit: int = 0
-    active_devices: list[UserDeviceItem] = []
+    active_devices: List[UserDeviceItem] = []
