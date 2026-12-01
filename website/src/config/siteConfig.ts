@@ -5,8 +5,8 @@
 const CURRENT_ENVIRONMENT: "dev" | "live" = "dev";
 
 const API_ENDPOINTS = {
-  dev: "http://localhost:8000/api/v1",
-  live: "https://backend.multicablebd.com/api/v1",
+  dev: "http://38.58.176.17:8000/api/v1",
+  live: "https://backend.proyazanmedia.com/api/v1",
 };
 
 const SITE_DOMAINS = {
