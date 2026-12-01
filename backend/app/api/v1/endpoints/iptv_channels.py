@@ -219,3 +219,73 @@ async def update_iptv_channel(channel_id: int, payload: UpdateIptvChannelRequest
     await asyncio.to_thread(_sync_mediamtx_post, channel.slug, channel.source_url)
 
     return {"success": True, "message": f"Channel '{channel.name}' updated successfully."}
+
+
+class ImportM3uRequest(BaseModel):
+    m3u_content: str
+
+
+@router.post("/iptv-channels/import-m3u", summary="Bulk Import Channels from M3U Playlist")
+@router.post("/iptv-channels/import-m3u/", summary="Bulk Import Channels from M3U Playlist")
+async def import_m3u_channels(payload: ImportM3uRequest, db: AsyncSession = Depends(get_db)):
+    lines = payload.m3u_content.splitlines()
+    imported_count = 0
+    current_name = "Stream Channel"
+    current_logo = None
+    current_group = "General"
+
+    for line in lines:
+        line = line.strip()
+        if line.startswith("#EXTINF:"):
+            try:
+                parts = line.split(",", 1)
+                if len(parts) > 1:
+                    current_name = parts[1].strip()
+                meta = parts[0]
+                if 'tvg-logo="' in meta:
+                    logo_part = meta.split('tvg-logo="')[1]
+                    current_logo = logo_part.split('"')[0]
+                if 'group-title="' in meta:
+                    group_part = meta.split('group-title="')[1]
+                    current_group = group_part.split('"')[0]
+            except Exception:
+                pass
+        elif line and not line.startswith("#"):
+            source_url = line
+            slug_base = "".join(c if c.isalnum() else "_" for c in current_name.lower()).strip("_")
+            if not slug_base:
+                slug_base = "channel"
+            slug = slug_base
+            counter = 1
+            while True:
+                existing = await db.execute(select(IptvChannel).where(IptvChannel.slug == slug))
+                if not existing.scalars().first():
+                    break
+                slug = f"{slug_base}_{counter}"
+                counter += 1
+
+            # Sync with MediaMTX
+            await asyncio.to_thread(_sync_mediamtx_post, slug, source_url)
+
+            # Save to DB
+            new_ch = IptvChannel(
+                name=current_name,
+                slug=slug,
+                category=current_group or "General",
+                source_url=source_url,
+                bitrate="5.0 Mbps (H.264)",
+                logo_url=current_logo,
+                is_active=True,
+            )
+            db.add(new_ch)
+            imported_count += 1
+            current_name = "Stream Channel"
+            current_logo = None
+            current_group = "General"
+
+    await db.commit()
+    return {
+        "success": True,
+        "imported_count": imported_count,
+        "message": f"Successfully imported {imported_count} channels from M3U playlist!",
+    }

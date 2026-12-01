@@ -1275,6 +1275,7 @@ function AdminLayout({ children }) {
     const [errorMsg, setErrorMsg] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(null);
     const [loading, setLoading] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(false);
     const [isSidebarOpen, setIsSidebarOpen] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(true);
+    const [channelCount, setChannelCount] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(null);
     (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useEffect"])({
         "AdminLayout.useEffect": ()=>{
             setMounted(true);
@@ -1283,6 +1284,17 @@ function AdminLayout({ children }) {
             if (user && user.is_admin || devAdmin) {
                 setIsLoggedIn(true);
             }
+            fetch(`${API_BASE_URL}/admin/iptv-channels`).then({
+                "AdminLayout.useEffect": (res)=>res.json()
+            }["AdminLayout.useEffect"]).then({
+                "AdminLayout.useEffect": (data)=>{
+                    if (Array.isArray(data)) {
+                        setChannelCount(data.length);
+                    }
+                }
+            }["AdminLayout.useEffect"]).catch({
+                "AdminLayout.useEffect": ()=>{}
+            }["AdminLayout.useEffect"]);
         }
     }["AdminLayout.useEffect"], []);
     const handleLogin = async (e)=>{
@@ -1346,7 +1358,7 @@ function AdminLayout({ children }) {
             className: "min-h-screen bg-[#0c1826]"
         }, void 0, false, {
             fileName: "[project]/src/components/AdminLayout.tsx",
-            lineNumber: 100,
+            lineNumber: 110,
             columnNumber: 12
         }, this);
     }
@@ -1364,7 +1376,7 @@ function AdminLayout({ children }) {
                                 children: "📺"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/AdminLayout.tsx",
-                                lineNumber: 108,
+                                lineNumber: 118,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h1", {
@@ -1372,7 +1384,7 @@ function AdminLayout({ children }) {
                                 children: "Proyojon TV Admin"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/AdminLayout.tsx",
-                                lineNumber: 111,
+                                lineNumber: 121,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -1380,13 +1392,13 @@ function AdminLayout({ children }) {
                                 children: "Sign in with your administrator credentials"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/AdminLayout.tsx",
-                                lineNumber: 112,
+                                lineNumber: 122,
                                 columnNumber: 13
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/AdminLayout.tsx",
-                        lineNumber: 107,
+                        lineNumber: 117,
                         columnNumber: 11
                     }, this),
                     errorMsg && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1394,7 +1406,7 @@ function AdminLayout({ children }) {
                         children: errorMsg
                     }, void 0, false, {
                         fileName: "[project]/src/components/AdminLayout.tsx",
-                        lineNumber: 116,
+                        lineNumber: 126,
                         columnNumber: 13
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("form", {
@@ -1408,7 +1420,7 @@ function AdminLayout({ children }) {
                                         children: "Admin Email"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                        lineNumber: 123,
+                                        lineNumber: 133,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -1420,13 +1432,13 @@ function AdminLayout({ children }) {
                                         className: "w-full px-4 py-3 rounded-2xl bg-slate-900 border border-slate-700 text-xs text-white font-bold focus:outline-none focus:ring-2 focus:ring-[#00a3da]"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                        lineNumber: 126,
+                                        lineNumber: 136,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/AdminLayout.tsx",
-                                lineNumber: 122,
+                                lineNumber: 132,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1436,7 +1448,7 @@ function AdminLayout({ children }) {
                                         children: "Password"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                        lineNumber: 137,
+                                        lineNumber: 147,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -1448,13 +1460,13 @@ function AdminLayout({ children }) {
                                         className: "w-full px-4 py-3 rounded-2xl bg-slate-900 border border-slate-700 text-xs text-white font-bold focus:outline-none focus:ring-2 focus:ring-[#00a3da]"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                        lineNumber: 140,
+                                        lineNumber: 150,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/AdminLayout.tsx",
-                                lineNumber: 136,
+                                lineNumber: 146,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1464,24 +1476,24 @@ function AdminLayout({ children }) {
                                 children: loading ? "Authenticating..." : "Sign In to IPTV Admin"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/AdminLayout.tsx",
-                                lineNumber: 150,
+                                lineNumber: 160,
                                 columnNumber: 13
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/AdminLayout.tsx",
-                        lineNumber: 121,
+                        lineNumber: 131,
                         columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/AdminLayout.tsx",
-                lineNumber: 106,
+                lineNumber: 116,
                 columnNumber: 9
             }, this)
         }, void 0, false, {
             fileName: "[project]/src/components/AdminLayout.tsx",
-            lineNumber: 105,
+            lineNumber: 115,
             columnNumber: 7
         }, this);
     }
@@ -1494,7 +1506,7 @@ function AdminLayout({ children }) {
         {
             href: "/live-streams",
             label: "Live Streams",
-            badge: "248"
+            badge: channelCount !== null ? channelCount.toString() : "1"
         },
         {
             href: "/vod",
@@ -1539,7 +1551,7 @@ function AdminLayout({ children }) {
                                         children: "📺"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                        lineNumber: 179,
+                                        lineNumber: 189,
                                         columnNumber: 13
                                     }, this),
                                     isSidebarOpen && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1549,7 +1561,7 @@ function AdminLayout({ children }) {
                                                 children: "Proyazan Media"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/AdminLayout.tsx",
-                                                lineNumber: 184,
+                                                lineNumber: 194,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -1557,19 +1569,19 @@ function AdminLayout({ children }) {
                                                 children: "Admin Panel v3.5"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/AdminLayout.tsx",
-                                                lineNumber: 185,
+                                                lineNumber: 195,
                                                 columnNumber: 17
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                        lineNumber: 183,
+                                        lineNumber: 193,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/AdminLayout.tsx",
-                                lineNumber: 178,
+                                lineNumber: 188,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1580,7 +1592,7 @@ function AdminLayout({ children }) {
                                         children: "IPTV MANAGEMENT"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                        lineNumber: 191,
+                                        lineNumber: 201,
                                         columnNumber: 31
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1610,12 +1622,12 @@ function AdminLayout({ children }) {
                                                                             d: "M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6z"
                                                                         }, void 0, false, {
                                                                             fileName: "[project]/src/components/AdminLayout.tsx",
-                                                                            lineNumber: 208,
+                                                                            lineNumber: 218,
                                                                             columnNumber: 134
                                                                         }, this)
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                                                        lineNumber: 208,
+                                                                        lineNumber: 218,
                                                                         columnNumber: 39
                                                                     }, this),
                                                                     idx === 1 && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("svg", {
@@ -1630,12 +1642,12 @@ function AdminLayout({ children }) {
                                                                             d: "M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"
                                                                         }, void 0, false, {
                                                                             fileName: "[project]/src/components/AdminLayout.tsx",
-                                                                            lineNumber: 209,
+                                                                            lineNumber: 219,
                                                                             columnNumber: 134
                                                                         }, this)
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                                                        lineNumber: 209,
+                                                                        lineNumber: 219,
                                                                         columnNumber: 39
                                                                     }, this),
                                                                     idx === 2 && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("svg", {
@@ -1650,12 +1662,12 @@ function AdminLayout({ children }) {
                                                                             d: "M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 3h16a1 1 0 011 1v16a1 1 0 01-1 1H4a1 1 0 01-1-1V4a1 1 0 011-1z"
                                                                         }, void 0, false, {
                                                                             fileName: "[project]/src/components/AdminLayout.tsx",
-                                                                            lineNumber: 210,
+                                                                            lineNumber: 220,
                                                                             columnNumber: 134
                                                                         }, this)
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                                                        lineNumber: 210,
+                                                                        lineNumber: 220,
                                                                         columnNumber: 39
                                                                     }, this),
                                                                     idx === 3 && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("svg", {
@@ -1670,12 +1682,12 @@ function AdminLayout({ children }) {
                                                                             d: "M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0z"
                                                                         }, void 0, false, {
                                                                             fileName: "[project]/src/components/AdminLayout.tsx",
-                                                                            lineNumber: 211,
+                                                                            lineNumber: 221,
                                                                             columnNumber: 134
                                                                         }, this)
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                                                        lineNumber: 211,
+                                                                        lineNumber: 221,
                                                                         columnNumber: 39
                                                                     }, this),
                                                                     idx === 4 && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("svg", {
@@ -1690,12 +1702,12 @@ function AdminLayout({ children }) {
                                                                             d: "M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
                                                                         }, void 0, false, {
                                                                             fileName: "[project]/src/components/AdminLayout.tsx",
-                                                                            lineNumber: 212,
+                                                                            lineNumber: 222,
                                                                             columnNumber: 134
                                                                         }, this)
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                                                        lineNumber: 212,
+                                                                        lineNumber: 222,
                                                                         columnNumber: 39
                                                                     }, this),
                                                                     idx === 5 && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("svg", {
@@ -1710,12 +1722,12 @@ function AdminLayout({ children }) {
                                                                             d: "M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"
                                                                         }, void 0, false, {
                                                                             fileName: "[project]/src/components/AdminLayout.tsx",
-                                                                            lineNumber: 213,
+                                                                            lineNumber: 223,
                                                                             columnNumber: 134
                                                                         }, this)
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                                                        lineNumber: 213,
+                                                                        lineNumber: 223,
                                                                         columnNumber: 39
                                                                     }, this),
                                                                     idx === 6 && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("svg", {
@@ -1730,31 +1742,31 @@ function AdminLayout({ children }) {
                                                                             d: "M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
                                                                         }, void 0, false, {
                                                                             fileName: "[project]/src/components/AdminLayout.tsx",
-                                                                            lineNumber: 214,
+                                                                            lineNumber: 224,
                                                                             columnNumber: 134
                                                                         }, this)
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                                                        lineNumber: 214,
+                                                                        lineNumber: 224,
                                                                         columnNumber: 39
                                                                     }, this)
                                                                 ]
                                                             }, void 0, true, {
                                                                 fileName: "[project]/src/components/AdminLayout.tsx",
-                                                                lineNumber: 207,
+                                                                lineNumber: 217,
                                                                 columnNumber: 23
                                                             }, this),
                                                             isSidebarOpen && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                                 children: item.label
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/components/AdminLayout.tsx",
-                                                                lineNumber: 216,
+                                                                lineNumber: 226,
                                                                 columnNumber: 41
                                                             }, this)
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                                        lineNumber: 206,
+                                                        lineNumber: 216,
                                                         columnNumber: 21
                                                     }, this),
                                                     isSidebarOpen && item.badge && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -1762,31 +1774,31 @@ function AdminLayout({ children }) {
                                                         children: item.badge
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                                        lineNumber: 219,
+                                                        lineNumber: 229,
                                                         columnNumber: 23
                                                     }, this)
                                                 ]
                                             }, idx, true, {
                                                 fileName: "[project]/src/components/AdminLayout.tsx",
-                                                lineNumber: 196,
+                                                lineNumber: 206,
                                                 columnNumber: 19
                                             }, this);
                                         })
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                        lineNumber: 192,
+                                        lineNumber: 202,
                                         columnNumber: 13
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/AdminLayout.tsx",
-                                lineNumber: 190,
+                                lineNumber: 200,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/AdminLayout.tsx",
-                        lineNumber: 177,
+                        lineNumber: 187,
                         columnNumber: 9
                     }, this),
                     isSidebarOpen && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1800,7 +1812,7 @@ function AdminLayout({ children }) {
                                         children: "Node Load"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                        lineNumber: 233,
+                                        lineNumber: 243,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -1808,13 +1820,13 @@ function AdminLayout({ children }) {
                                         children: "14.2%"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                        lineNumber: 234,
+                                        lineNumber: 244,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/AdminLayout.tsx",
-                                lineNumber: 232,
+                                lineNumber: 242,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1823,12 +1835,12 @@ function AdminLayout({ children }) {
                                     className: "w-[14.2%] h-full bg-emerald-500 rounded-full"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/AdminLayout.tsx",
-                                    lineNumber: 237,
+                                    lineNumber: 247,
                                     columnNumber: 15
                                 }, this)
                             }, void 0, false, {
                                 fileName: "[project]/src/components/AdminLayout.tsx",
-                                lineNumber: 236,
+                                lineNumber: 246,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -1836,19 +1848,19 @@ function AdminLayout({ children }) {
                                 children: "Server #04 (US-East) Active"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/AdminLayout.tsx",
-                                lineNumber: 239,
+                                lineNumber: 249,
                                 columnNumber: 13
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/AdminLayout.tsx",
-                        lineNumber: 231,
+                        lineNumber: 241,
                         columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/AdminLayout.tsx",
-                lineNumber: 176,
+                lineNumber: 186,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1874,22 +1886,22 @@ function AdminLayout({ children }) {
                                             d: "M4 6h16M4 12h16M4 18h16"
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/AdminLayout.tsx",
-                                            lineNumber: 251,
+                                            lineNumber: 261,
                                             columnNumber: 110
                                         }, this)
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                        lineNumber: 251,
+                                        lineNumber: 261,
                                         columnNumber: 15
                                     }, this)
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/AdminLayout.tsx",
-                                    lineNumber: 247,
+                                    lineNumber: 257,
                                     columnNumber: 13
                                 }, this)
                             }, void 0, false, {
                                 fileName: "[project]/src/components/AdminLayout.tsx",
-                                lineNumber: 246,
+                                lineNumber: 256,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1902,14 +1914,14 @@ function AdminLayout({ children }) {
                                                 className: "w-2 h-2 rounded-full bg-emerald-500 animate-pulse"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/AdminLayout.tsx",
-                                                lineNumber: 257,
+                                                lineNumber: 267,
                                                 columnNumber: 15
                                             }, this),
                                             "Xtream API Online"
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                        lineNumber: 256,
+                                        lineNumber: 266,
                                         columnNumber: 13
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1923,19 +1935,19 @@ function AdminLayout({ children }) {
                                         children: "Logout"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                        lineNumber: 260,
+                                        lineNumber: 270,
                                         columnNumber: 13
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/AdminLayout.tsx",
-                                lineNumber: 255,
+                                lineNumber: 265,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/AdminLayout.tsx",
-                        lineNumber: 245,
+                        lineNumber: 255,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("main", {
@@ -1943,23 +1955,23 @@ function AdminLayout({ children }) {
                         children: children
                     }, void 0, false, {
                         fileName: "[project]/src/components/AdminLayout.tsx",
-                        lineNumber: 274,
+                        lineNumber: 284,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/AdminLayout.tsx",
-                lineNumber: 244,
+                lineNumber: 254,
                 columnNumber: 7
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/src/components/AdminLayout.tsx",
-        lineNumber: 174,
+        lineNumber: 184,
         columnNumber: 5
     }, this);
 }
-_s(AdminLayout, "7clRuhktkSUPv1NaA18eYoVdtsQ=", false, function() {
+_s(AdminLayout, "zN6RzcsS4mWCd3jpWHNUOxwKo2U=", false, function() {
     return [
         __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$navigation$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["usePathname"]
     ];

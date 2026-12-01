@@ -26,6 +26,11 @@ function LiveStreamsPage() {
     const [loading, setLoading] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(false);
     const [isModalOpen, setIsModalOpen] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(false);
     const [isCategoryModalOpen, setIsCategoryModalOpen] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(false);
+    const [isM3uModalOpen, setIsM3uModalOpen] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(false);
+    const [searchQuery, setSearchQuery] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])("");
+    const [currentPage, setCurrentPage] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(1);
+    const itemsPerPage = 6;
+    const [editingChannelId, setEditingChannelId] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(null);
     const [name, setName] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])("");
     const [slug, setSlug] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])("");
     const [category, setCategory] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])("Sports");
@@ -36,12 +41,23 @@ function LiveStreamsPage() {
     // New Category form state
     const [newCatName, setNewCatName] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])("");
     const [catError, setCatError] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(null);
+    // M3U Import state
+    const [m3uContent, setM3uContent] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])("");
+    const [m3uLoading, setM3uLoading] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(false);
+    const [m3uSuccessMsg, setM3uSuccessMsg] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(null);
     (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useEffect"])({
         "LiveStreamsPage.useEffect": ()=>{
             fetchChannels();
             fetchCategories();
         }
     }["LiveStreamsPage.useEffect"], []);
+    (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useEffect"])({
+        "LiveStreamsPage.useEffect": ()=>{
+            setCurrentPage(1);
+        }
+    }["LiveStreamsPage.useEffect"], [
+        searchQuery
+    ]);
     const fetchChannels = async ()=>{
         setLoading(true);
         try {
@@ -161,12 +177,67 @@ function LiveStreamsPage() {
         } catch  {}
         setCategories((prev)=>prev.filter((c)=>c.id !== catId));
     };
-    const handleCreate = async (e)=>{
+    const handleImportM3u = async (e)=>{
+        e.preventDefault();
+        if (!m3uContent.trim()) return;
+        setM3uLoading(true);
+        setM3uSuccessMsg(null);
+        try {
+            const res = await fetch(`${API_BASE_URL}/admin/iptv-channels/import-m3u`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    m3u_content: m3uContent
+                })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                setM3uSuccessMsg(data.message || "Successfully imported channels!");
+                setM3uContent("");
+                setTimeout(()=>{
+                    setIsM3uModalOpen(false);
+                    setM3uSuccessMsg(null);
+                    fetchChannels();
+                }, 1500);
+            } else {
+                alert(data.detail || "Failed to import M3U playlist.");
+            }
+        } catch  {
+            alert("Network error while importing M3U playlist.");
+        }
+        setM3uLoading(false);
+    };
+    const handleOpenAdd = ()=>{
+        setEditingChannelId(null);
+        setName("");
+        setSlug("");
+        setSourceUrl("");
+        setLogoUrl("");
+        setBitrate("6.2 Mbps (H.264)");
+        setErrorMsg(null);
+        setIsModalOpen(true);
+    };
+    const handleOpenEdit = (ch)=>{
+        setEditingChannelId(ch.id);
+        setName(ch.name);
+        setSlug(ch.slug);
+        setCategory(ch.category || "Sports");
+        setSourceUrl(ch.source_url);
+        setBitrate(ch.bitrate || "6.2 Mbps (H.264)");
+        setLogoUrl(ch.logo_url || "");
+        setErrorMsg(null);
+        setIsModalOpen(true);
+    };
+    const handleCreateOrUpdate = async (e)=>{
         e.preventDefault();
         setErrorMsg(null);
+        const url = editingChannelId ? `${API_BASE_URL}/admin/iptv-channels/${editingChannelId}` : `${API_BASE_URL}/admin/iptv-channels`;
+        const method = editingChannelId ? "PUT" : "POST";
         try {
-            const res = await fetch(`${API_BASE_URL}/admin/iptv-channels`, {
-                method: "POST",
+            const res = await fetch(url, {
+                method,
                 headers: {
                     "Content-Type": "application/json"
                 },
@@ -183,6 +254,7 @@ function LiveStreamsPage() {
             const data = await res.json();
             if (res.ok) {
                 setIsModalOpen(false);
+                setEditingChannelId(null);
                 setName("");
                 setSlug("");
                 setSourceUrl("");
@@ -190,24 +262,37 @@ function LiveStreamsPage() {
                 fetchChannels();
                 return;
             } else {
-                setErrorMsg(data.detail || "Failed to add channel.");
+                setErrorMsg(data.detail || "Failed to save channel.");
             }
         } catch  {
-            const newChan = {
-                id: Date.now(),
-                name,
-                slug: slug || name.toLowerCase().replace(/[^a-z0-9]/g, "_"),
-                category,
-                source_url: sourceUrl,
-                bitrate,
-                logo_url: logoUrl,
-                is_active: true
-            };
-            setChannels((prev)=>[
-                    newChan,
-                    ...prev
-                ]);
+            if (editingChannelId) {
+                setChannels((prev)=>prev.map((c)=>c.id === editingChannelId ? {
+                            ...c,
+                            name,
+                            slug,
+                            category,
+                            source_url: sourceUrl,
+                            bitrate,
+                            logo_url: logoUrl
+                        } : c));
+            } else {
+                const newChan = {
+                    id: Date.now(),
+                    name,
+                    slug: slug || name.toLowerCase().replace(/[^a-z0-9]/g, "_"),
+                    category,
+                    source_url: sourceUrl,
+                    bitrate,
+                    logo_url: logoUrl,
+                    is_active: true
+                };
+                setChannels((prev)=>[
+                        newChan,
+                        ...prev
+                    ]);
+            }
             setIsModalOpen(false);
+            setEditingChannelId(null);
             setName("");
             setSlug("");
             setSourceUrl("");
@@ -223,71 +308,163 @@ function LiveStreamsPage() {
         } catch  {}
         setChannels((prev)=>prev.filter((c)=>c.id !== id));
     };
+    const filteredChannels = channels.filter((ch)=>ch.name.toLowerCase().includes(searchQuery.toLowerCase()) || ch.slug.toLowerCase().includes(searchQuery.toLowerCase()) || ch.category.toLowerCase().includes(searchQuery.toLowerCase()));
+    const totalPages = Math.ceil(filteredChannels.length / itemsPerPage) || 1;
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const paginatedChannels = filteredChannels.slice(startIndex, startIndex + itemsPerPage);
     return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$src$2f$components$2f$AdminLayout$2e$tsx__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"], {
         children: [
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                 className: "space-y-6 animate-fade-in",
                 children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                    className: "rounded-2xl bg-[#111c2e] border border-slate-800 p-6 sm:p-8 space-y-6 shadow-lg",
+                    className: "rounded-3xl bg-[#111c2e] border border-slate-800/80 p-6 sm:p-8 space-y-6 shadow-xl",
                     children: [
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                            className: "flex flex-col sm:flex-row sm:items-center justify-between gap-4",
+                            className: "flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800/80",
                             children: [
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                     children: [
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h3", {
-                                            className: "text-xl font-black text-white tracking-tight",
-                                            children: "Live Streams Management"
-                                        }, void 0, false, {
+                                            className: "text-xl font-black text-white tracking-tight flex items-center gap-2",
+                                            children: [
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                    children: "📡"
+                                                }, void 0, false, {
+                                                    fileName: "[project]/src/app/live-streams/page.tsx",
+                                                    lineNumber: 270,
+                                                    columnNumber: 17
+                                                }, this),
+                                                " Live Streams Management"
+                                            ]
+                                        }, void 0, true, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 178,
+                                            lineNumber: 269,
                                             columnNumber: 15
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
-                                            className: "text-xs text-slate-400",
+                                            className: "text-xs text-slate-400 mt-1",
                                             children: "Add, configure, and synchronize broadcast channels live with MediaMTX on your FiberState server."
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 179,
+                                            lineNumber: 272,
                                             columnNumber: 15
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                    lineNumber: 177,
+                                    lineNumber: 268,
                                     columnNumber: 13
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                                     className: "flex items-center gap-3",
                                     children: [
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
-                                            onClick: ()=>setIsCategoryModalOpen(true),
-                                            className: "px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs uppercase tracking-wider transition-all cursor-pointer border border-slate-700",
-                                            children: "📁 Manage Categories"
+                                            onClick: ()=>setIsM3uModalOpen(true),
+                                            className: "px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs uppercase tracking-wider transition-all cursor-pointer border border-slate-700 shadow-sm",
+                                            children: "📥 Import M3U"
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 182,
+                                            lineNumber: 275,
                                             columnNumber: 15
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
-                                            onClick: ()=>setIsModalOpen(true),
+                                            onClick: ()=>setIsCategoryModalOpen(true),
+                                            className: "px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs uppercase tracking-wider transition-all cursor-pointer border border-slate-700 shadow-sm",
+                                            children: "📁 Manage Categories"
+                                        }, void 0, false, {
+                                            fileName: "[project]/src/app/live-streams/page.tsx",
+                                            lineNumber: 281,
+                                            columnNumber: 15
+                                        }, this),
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                            onClick: handleOpenAdd,
                                             className: "px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#00a3da] to-[#f58220] hover:opacity-90 text-white font-black text-xs uppercase tracking-wider shadow-lg transition-all cursor-pointer",
                                             children: "+ Add New Stream"
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 188,
+                                            lineNumber: 287,
                                             columnNumber: 15
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                    lineNumber: 181,
+                                    lineNumber: 274,
                                     columnNumber: 13
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/app/live-streams/page.tsx",
-                            lineNumber: 176,
+                            lineNumber: 267,
+                            columnNumber: 11
+                        }, this),
+                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                            className: "flex flex-col sm:flex-row sm:items-center justify-between gap-4",
+                            children: [
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                    className: "relative w-full sm:w-80",
+                                    children: [
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
+                                            type: "text",
+                                            placeholder: "Search channels by name, slug...",
+                                            value: searchQuery,
+                                            onChange: (e)=>setSearchQuery(e.target.value),
+                                            className: "w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-xs font-medium text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#00a3da]"
+                                        }, void 0, false, {
+                                            fileName: "[project]/src/app/live-streams/page.tsx",
+                                            lineNumber: 299,
+                                            columnNumber: 15
+                                        }, this),
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("svg", {
+                                            className: "w-4 h-4 text-slate-400 absolute left-3.5 top-3",
+                                            fill: "none",
+                                            stroke: "currentColor",
+                                            viewBox: "0 0 24 24",
+                                            children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("path", {
+                                                strokeLinecap: "round",
+                                                strokeLinejoin: "round",
+                                                strokeWidth: 2,
+                                                d: "M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                                            }, void 0, false, {
+                                                fileName: "[project]/src/app/live-streams/page.tsx",
+                                                lineNumber: 306,
+                                                columnNumber: 133
+                                            }, this)
+                                        }, void 0, false, {
+                                            fileName: "[project]/src/app/live-streams/page.tsx",
+                                            lineNumber: 306,
+                                            columnNumber: 15
+                                        }, this)
+                                    ]
+                                }, void 0, true, {
+                                    fileName: "[project]/src/app/live-streams/page.tsx",
+                                    lineNumber: 298,
+                                    columnNumber: 13
+                                }, this),
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                    className: "text-xs font-bold text-slate-400",
+                                    children: [
+                                        "Showing ",
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                            className: "text-[#00a3da]",
+                                            children: filteredChannels.length
+                                        }, void 0, false, {
+                                            fileName: "[project]/src/app/live-streams/page.tsx",
+                                            lineNumber: 309,
+                                            columnNumber: 23
+                                        }, this),
+                                        " of ",
+                                        channels.length,
+                                        " channels"
+                                    ]
+                                }, void 0, true, {
+                                    fileName: "[project]/src/app/live-streams/page.tsx",
+                                    lineNumber: 308,
+                                    columnNumber: 13
+                                }, this)
+                            ]
+                        }, void 0, true, {
+                            fileName: "[project]/src/app/live-streams/page.tsx",
+                            lineNumber: 297,
                             columnNumber: 11
                         }, this),
                         loading ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -295,236 +472,345 @@ function LiveStreamsPage() {
                             children: "Loading IPTV channels from server..."
                         }, void 0, false, {
                             fileName: "[project]/src/app/live-streams/page.tsx",
-                            lineNumber: 198,
+                            lineNumber: 314,
                             columnNumber: 13
-                        }, this) : channels.length === 0 ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                        }, this) : filteredChannels.length === 0 ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
                             className: "py-20 text-center text-slate-400 font-bold text-xs uppercase tracking-widest space-y-3",
                             children: [
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                    children: "No IPTV channels configured yet."
-                                }, void 0, false, {
+                                    children: [
+                                        'No IPTV channels found matching "',
+                                        searchQuery,
+                                        '".'
+                                    ]
+                                }, void 0, true, {
                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                    lineNumber: 203,
+                                    lineNumber: 319,
                                     columnNumber: 15
                                 }, this),
-                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
-                                    onClick: ()=>setIsModalOpen(true),
-                                    className: "px-4 py-2 rounded-xl bg-[#00a3da]/20 text-[#00a3da] font-bold text-xs uppercase cursor-pointer",
-                                    children: "+ Add Your First Stream"
+                                searchQuery && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                    onClick: ()=>setSearchQuery(""),
+                                    className: "px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs uppercase cursor-pointer",
+                                    children: "Clear Search"
                                 }, void 0, false, {
                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                    lineNumber: 204,
+                                    lineNumber: 321,
+                                    columnNumber: 17
+                                }, this)
+                            ]
+                        }, void 0, true, {
+                            fileName: "[project]/src/app/live-streams/page.tsx",
+                            lineNumber: 318,
+                            columnNumber: 13
+                        }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                            className: "space-y-4",
+                            children: [
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                    className: "overflow-x-auto rounded-2xl border border-slate-800/80 bg-slate-900/40",
+                                    children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("table", {
+                                        className: "w-full text-left text-xs",
+                                        children: [
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("thead", {
+                                                children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("tr", {
+                                                    className: "border-b border-slate-800 text-slate-400 font-extrabold uppercase tracking-wider bg-slate-900/60",
+                                                    children: [
+                                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
+                                                            className: "py-3.5 px-5",
+                                                            children: "Channel Name"
+                                                        }, void 0, false, {
+                                                            fileName: "[project]/src/app/live-streams/page.tsx",
+                                                            lineNumber: 335,
+                                                            columnNumber: 23
+                                                        }, this),
+                                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
+                                                            className: "py-3.5 px-5",
+                                                            children: "Slug / Path"
+                                                        }, void 0, false, {
+                                                            fileName: "[project]/src/app/live-streams/page.tsx",
+                                                            lineNumber: 336,
+                                                            columnNumber: 23
+                                                        }, this),
+                                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
+                                                            className: "py-3.5 px-5",
+                                                            children: "Category"
+                                                        }, void 0, false, {
+                                                            fileName: "[project]/src/app/live-streams/page.tsx",
+                                                            lineNumber: 337,
+                                                            columnNumber: 23
+                                                        }, this),
+                                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
+                                                            className: "py-3.5 px-5",
+                                                            children: "Bitrate / Codec"
+                                                        }, void 0, false, {
+                                                            fileName: "[project]/src/app/live-streams/page.tsx",
+                                                            lineNumber: 338,
+                                                            columnNumber: 23
+                                                        }, this),
+                                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
+                                                            className: "py-3.5 px-5",
+                                                            children: "Source Feed URL"
+                                                        }, void 0, false, {
+                                                            fileName: "[project]/src/app/live-streams/page.tsx",
+                                                            lineNumber: 339,
+                                                            columnNumber: 23
+                                                        }, this),
+                                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
+                                                            className: "py-3.5 px-5 text-right",
+                                                            children: "Actions"
+                                                        }, void 0, false, {
+                                                            fileName: "[project]/src/app/live-streams/page.tsx",
+                                                            lineNumber: 340,
+                                                            columnNumber: 23
+                                                        }, this)
+                                                    ]
+                                                }, void 0, true, {
+                                                    fileName: "[project]/src/app/live-streams/page.tsx",
+                                                    lineNumber: 334,
+                                                    columnNumber: 21
+                                                }, this)
+                                            }, void 0, false, {
+                                                fileName: "[project]/src/app/live-streams/page.tsx",
+                                                lineNumber: 333,
+                                                columnNumber: 19
+                                            }, this),
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("tbody", {
+                                                className: "divide-y divide-slate-800/60 font-medium text-slate-200",
+                                                children: paginatedChannels.map((ch)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("tr", {
+                                                        className: "hover:bg-slate-800/60 transition-all",
+                                                        children: [
+                                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
+                                                                className: "py-4 px-5 font-black text-white flex items-center gap-3.5",
+                                                                children: [
+                                                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                                        className: "w-10 h-10 rounded-xl bg-slate-800 border border-slate-700 overflow-hidden relative shrink-0 flex items-center justify-center shadow-xs",
+                                                                        children: ch.logo_url ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$image$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"], {
+                                                                            src: ch.logo_url,
+                                                                            alt: ch.name,
+                                                                            fill: true,
+                                                                            unoptimized: true,
+                                                                            className: "object-cover"
+                                                                        }, void 0, false, {
+                                                                            fileName: "[project]/src/app/live-streams/page.tsx",
+                                                                            lineNumber: 349,
+                                                                            columnNumber: 31
+                                                                        }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                                            className: "text-sm",
+                                                                            children: "📺"
+                                                                        }, void 0, false, {
+                                                                            fileName: "[project]/src/app/live-streams/page.tsx",
+                                                                            lineNumber: 351,
+                                                                            columnNumber: 31
+                                                                        }, this)
+                                                                    }, void 0, false, {
+                                                                        fileName: "[project]/src/app/live-streams/page.tsx",
+                                                                        lineNumber: 347,
+                                                                        columnNumber: 27
+                                                                    }, this),
+                                                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                                        children: [
+                                                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                                                className: "block text-white font-black text-sm",
+                                                                                children: ch.name
+                                                                            }, void 0, false, {
+                                                                                fileName: "[project]/src/app/live-streams/page.tsx",
+                                                                                lineNumber: 355,
+                                                                                columnNumber: 29
+                                                                            }, this),
+                                                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                                                className: "block text-[10px] text-slate-400 font-mono",
+                                                                                children: [
+                                                                                    "ID: #",
+                                                                                    ch.id
+                                                                                ]
+                                                                            }, void 0, true, {
+                                                                                fileName: "[project]/src/app/live-streams/page.tsx",
+                                                                                lineNumber: 356,
+                                                                                columnNumber: 29
+                                                                            }, this)
+                                                                        ]
+                                                                    }, void 0, true, {
+                                                                        fileName: "[project]/src/app/live-streams/page.tsx",
+                                                                        lineNumber: 354,
+                                                                        columnNumber: 27
+                                                                    }, this)
+                                                                ]
+                                                            }, void 0, true, {
+                                                                fileName: "[project]/src/app/live-streams/page.tsx",
+                                                                lineNumber: 346,
+                                                                columnNumber: 25
+                                                            }, this),
+                                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
+                                                                className: "py-4 px-5 font-mono text-[#00a3da] font-bold",
+                                                                children: [
+                                                                    "/",
+                                                                    ch.slug,
+                                                                    "/index.m3u8"
+                                                                ]
+                                                            }, void 0, true, {
+                                                                fileName: "[project]/src/app/live-streams/page.tsx",
+                                                                lineNumber: 359,
+                                                                columnNumber: 25
+                                                            }, this),
+                                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
+                                                                className: "py-4 px-5",
+                                                                children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                                    className: "px-3 py-1 rounded-full bg-[#00a3da]/10 text-[#00a3da] border border-[#00a3da]/20 font-extrabold text-[10px] uppercase",
+                                                                    children: ch.category
+                                                                }, void 0, false, {
+                                                                    fileName: "[project]/src/app/live-streams/page.tsx",
+                                                                    lineNumber: 361,
+                                                                    columnNumber: 27
+                                                                }, this)
+                                                            }, void 0, false, {
+                                                                fileName: "[project]/src/app/live-streams/page.tsx",
+                                                                lineNumber: 360,
+                                                                columnNumber: 25
+                                                            }, this),
+                                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
+                                                                className: "py-4 px-5 font-mono text-slate-300",
+                                                                children: ch.bitrate
+                                                            }, void 0, false, {
+                                                                fileName: "[project]/src/app/live-streams/page.tsx",
+                                                                lineNumber: 365,
+                                                                columnNumber: 25
+                                                            }, this),
+                                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
+                                                                className: "py-4 px-5 font-mono text-slate-400 truncate max-w-xs",
+                                                                children: ch.source_url
+                                                            }, void 0, false, {
+                                                                fileName: "[project]/src/app/live-streams/page.tsx",
+                                                                lineNumber: 366,
+                                                                columnNumber: 25
+                                                            }, this),
+                                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
+                                                                className: "py-4 px-5 text-right space-x-2",
+                                                                children: [
+                                                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                                                        onClick: ()=>handleOpenEdit(ch),
+                                                                        className: "px-3.5 py-1.5 rounded-xl bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 font-extrabold text-[11px] uppercase tracking-wider transition-all cursor-pointer border border-blue-500/30 shadow-xs",
+                                                                        children: "Edit"
+                                                                    }, void 0, false, {
+                                                                        fileName: "[project]/src/app/live-streams/page.tsx",
+                                                                        lineNumber: 368,
+                                                                        columnNumber: 27
+                                                                    }, this),
+                                                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                                                        onClick: ()=>handleDelete(ch.id),
+                                                                        className: "px-3.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 font-extrabold text-[11px] uppercase tracking-wider transition-all cursor-pointer border border-rose-500/30 shadow-xs",
+                                                                        children: "Delete"
+                                                                    }, void 0, false, {
+                                                                        fileName: "[project]/src/app/live-streams/page.tsx",
+                                                                        lineNumber: 374,
+                                                                        columnNumber: 27
+                                                                    }, this)
+                                                                ]
+                                                            }, void 0, true, {
+                                                                fileName: "[project]/src/app/live-streams/page.tsx",
+                                                                lineNumber: 367,
+                                                                columnNumber: 25
+                                                            }, this)
+                                                        ]
+                                                    }, ch.id, true, {
+                                                        fileName: "[project]/src/app/live-streams/page.tsx",
+                                                        lineNumber: 345,
+                                                        columnNumber: 23
+                                                    }, this))
+                                            }, void 0, false, {
+                                                fileName: "[project]/src/app/live-streams/page.tsx",
+                                                lineNumber: 343,
+                                                columnNumber: 19
+                                            }, this)
+                                        ]
+                                    }, void 0, true, {
+                                        fileName: "[project]/src/app/live-streams/page.tsx",
+                                        lineNumber: 332,
+                                        columnNumber: 17
+                                    }, this)
+                                }, void 0, false, {
+                                    fileName: "[project]/src/app/live-streams/page.tsx",
+                                    lineNumber: 331,
+                                    columnNumber: 15
+                                }, this),
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                    className: "flex flex-col sm:flex-row items-center justify-between gap-4 pt-2 px-2",
+                                    children: [
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                            className: "text-xs text-slate-400 font-medium",
+                                            children: [
+                                                "Showing ",
+                                                filteredChannels.length > 0 ? startIndex + 1 : 0,
+                                                " to ",
+                                                Math.min(startIndex + itemsPerPage, filteredChannels.length),
+                                                " of ",
+                                                filteredChannels.length,
+                                                " channels"
+                                            ]
+                                        }, void 0, true, {
+                                            fileName: "[project]/src/app/live-streams/page.tsx",
+                                            lineNumber: 389,
+                                            columnNumber: 17
+                                        }, this),
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                            className: "flex items-center gap-1.5",
+                                            children: [
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                                    onClick: ()=>setCurrentPage((p)=>Math.max(p - 1, 1)),
+                                                    disabled: currentPage === 1,
+                                                    className: "px-3.5 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-700 transition-all cursor-pointer border border-slate-700",
+                                                    children: "Previous"
+                                                }, void 0, false, {
+                                                    fileName: "[project]/src/app/live-streams/page.tsx",
+                                                    lineNumber: 393,
+                                                    columnNumber: 19
+                                                }, this),
+                                                Array.from({
+                                                    length: totalPages
+                                                }, (_, i)=>i + 1).map((page)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                                        onClick: ()=>setCurrentPage(page),
+                                                        className: `w-9 h-9 rounded-xl font-bold text-xs transition-all cursor-pointer ${currentPage === page ? "bg-[#00a3da] text-white shadow-md" : "bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700"}`,
+                                                        children: page
+                                                    }, page, false, {
+                                                        fileName: "[project]/src/app/live-streams/page.tsx",
+                                                        lineNumber: 401,
+                                                        columnNumber: 21
+                                                    }, this)),
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                                    onClick: ()=>setCurrentPage((p)=>Math.min(p + 1, totalPages)),
+                                                    disabled: currentPage === totalPages,
+                                                    className: "px-3.5 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-700 transition-all cursor-pointer border border-slate-700",
+                                                    children: "Next"
+                                                }, void 0, false, {
+                                                    fileName: "[project]/src/app/live-streams/page.tsx",
+                                                    lineNumber: 413,
+                                                    columnNumber: 19
+                                                }, this)
+                                            ]
+                                        }, void 0, true, {
+                                            fileName: "[project]/src/app/live-streams/page.tsx",
+                                            lineNumber: 392,
+                                            columnNumber: 17
+                                        }, this)
+                                    ]
+                                }, void 0, true, {
+                                    fileName: "[project]/src/app/live-streams/page.tsx",
+                                    lineNumber: 388,
                                     columnNumber: 15
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/app/live-streams/page.tsx",
-                            lineNumber: 202,
-                            columnNumber: 13
-                        }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                            className: "overflow-x-auto",
-                            children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("table", {
-                                className: "w-full text-left text-xs",
-                                children: [
-                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("thead", {
-                                        children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("tr", {
-                                            className: "border-b border-slate-800 text-slate-400 font-extrabold uppercase tracking-wider",
-                                            children: [
-                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
-                                                    className: "pb-3 px-4",
-                                                    children: "Channel Name"
-                                                }, void 0, false, {
-                                                    fileName: "[project]/src/app/live-streams/page.tsx",
-                                                    lineNumber: 216,
-                                                    columnNumber: 21
-                                                }, this),
-                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
-                                                    className: "pb-3 px-4",
-                                                    children: "Slug / Path"
-                                                }, void 0, false, {
-                                                    fileName: "[project]/src/app/live-streams/page.tsx",
-                                                    lineNumber: 217,
-                                                    columnNumber: 21
-                                                }, this),
-                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
-                                                    className: "pb-3 px-4",
-                                                    children: "Category"
-                                                }, void 0, false, {
-                                                    fileName: "[project]/src/app/live-streams/page.tsx",
-                                                    lineNumber: 218,
-                                                    columnNumber: 21
-                                                }, this),
-                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
-                                                    className: "pb-3 px-4",
-                                                    children: "Bitrate / Codec"
-                                                }, void 0, false, {
-                                                    fileName: "[project]/src/app/live-streams/page.tsx",
-                                                    lineNumber: 219,
-                                                    columnNumber: 21
-                                                }, this),
-                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
-                                                    className: "pb-3 px-4",
-                                                    children: "Source Feed URL"
-                                                }, void 0, false, {
-                                                    fileName: "[project]/src/app/live-streams/page.tsx",
-                                                    lineNumber: 220,
-                                                    columnNumber: 21
-                                                }, this),
-                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("th", {
-                                                    className: "pb-3 px-4 text-right",
-                                                    children: "Actions"
-                                                }, void 0, false, {
-                                                    fileName: "[project]/src/app/live-streams/page.tsx",
-                                                    lineNumber: 221,
-                                                    columnNumber: 21
-                                                }, this)
-                                            ]
-                                        }, void 0, true, {
-                                            fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 215,
-                                            columnNumber: 19
-                                        }, this)
-                                    }, void 0, false, {
-                                        fileName: "[project]/src/app/live-streams/page.tsx",
-                                        lineNumber: 214,
-                                        columnNumber: 17
-                                    }, this),
-                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("tbody", {
-                                        className: "divide-y divide-slate-800/60 font-medium text-slate-200",
-                                        children: channels.map((ch)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("tr", {
-                                                className: "hover:bg-slate-800/40 transition-colors",
-                                                children: [
-                                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
-                                                        className: "py-3.5 px-4 font-black text-white flex items-center gap-3",
-                                                        children: [
-                                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                                                className: "w-8 h-8 rounded-lg bg-slate-800 border border-slate-700 overflow-hidden relative shrink-0 flex items-center justify-center",
-                                                                children: ch.logo_url ? /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$image$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"], {
-                                                                    src: ch.logo_url,
-                                                                    alt: ch.name,
-                                                                    fill: true,
-                                                                    unoptimized: true,
-                                                                    className: "object-cover"
-                                                                }, void 0, false, {
-                                                                    fileName: "[project]/src/app/live-streams/page.tsx",
-                                                                    lineNumber: 230,
-                                                                    columnNumber: 29
-                                                                }, this) : /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                                                    className: "text-xs",
-                                                                    children: "📺"
-                                                                }, void 0, false, {
-                                                                    fileName: "[project]/src/app/live-streams/page.tsx",
-                                                                    lineNumber: 232,
-                                                                    columnNumber: 29
-                                                                }, this)
-                                                            }, void 0, false, {
-                                                                fileName: "[project]/src/app/live-streams/page.tsx",
-                                                                lineNumber: 228,
-                                                                columnNumber: 25
-                                                            }, this),
-                                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                                                children: ch.name
-                                                            }, void 0, false, {
-                                                                fileName: "[project]/src/app/live-streams/page.tsx",
-                                                                lineNumber: 235,
-                                                                columnNumber: 25
-                                                            }, this)
-                                                        ]
-                                                    }, void 0, true, {
-                                                        fileName: "[project]/src/app/live-streams/page.tsx",
-                                                        lineNumber: 227,
-                                                        columnNumber: 23
-                                                    }, this),
-                                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
-                                                        className: "py-3.5 px-4 font-mono text-[#00a3da]",
-                                                        children: [
-                                                            "/",
-                                                            ch.slug,
-                                                            "/index.m3u8"
-                                                        ]
-                                                    }, void 0, true, {
-                                                        fileName: "[project]/src/app/live-streams/page.tsx",
-                                                        lineNumber: 237,
-                                                        columnNumber: 23
-                                                    }, this),
-                                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
-                                                        className: "py-3.5 px-4",
-                                                        children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
-                                                            className: "px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 font-bold text-[10px] uppercase",
-                                                            children: ch.category
-                                                        }, void 0, false, {
-                                                            fileName: "[project]/src/app/live-streams/page.tsx",
-                                                            lineNumber: 239,
-                                                            columnNumber: 25
-                                                        }, this)
-                                                    }, void 0, false, {
-                                                        fileName: "[project]/src/app/live-streams/page.tsx",
-                                                        lineNumber: 238,
-                                                        columnNumber: 23
-                                                    }, this),
-                                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
-                                                        className: "py-3.5 px-4 font-mono text-slate-300",
-                                                        children: ch.bitrate
-                                                    }, void 0, false, {
-                                                        fileName: "[project]/src/app/live-streams/page.tsx",
-                                                        lineNumber: 243,
-                                                        columnNumber: 23
-                                                    }, this),
-                                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
-                                                        className: "py-3.5 px-4 font-mono text-slate-400 truncate max-w-xs",
-                                                        children: ch.source_url
-                                                    }, void 0, false, {
-                                                        fileName: "[project]/src/app/live-streams/page.tsx",
-                                                        lineNumber: 244,
-                                                        columnNumber: 23
-                                                    }, this),
-                                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("td", {
-                                                        className: "py-3.5 px-4 text-right",
-                                                        children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
-                                                            onClick: ()=>handleDelete(ch.id),
-                                                            className: "px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 font-bold text-[10px] uppercase tracking-wider transition-colors cursor-pointer border border-rose-500/30",
-                                                            children: "Delete"
-                                                        }, void 0, false, {
-                                                            fileName: "[project]/src/app/live-streams/page.tsx",
-                                                            lineNumber: 246,
-                                                            columnNumber: 25
-                                                        }, this)
-                                                    }, void 0, false, {
-                                                        fileName: "[project]/src/app/live-streams/page.tsx",
-                                                        lineNumber: 245,
-                                                        columnNumber: 23
-                                                    }, this)
-                                                ]
-                                            }, ch.id, true, {
-                                                fileName: "[project]/src/app/live-streams/page.tsx",
-                                                lineNumber: 226,
-                                                columnNumber: 21
-                                            }, this))
-                                    }, void 0, false, {
-                                        fileName: "[project]/src/app/live-streams/page.tsx",
-                                        lineNumber: 224,
-                                        columnNumber: 17
-                                    }, this)
-                                ]
-                            }, void 0, true, {
-                                fileName: "[project]/src/app/live-streams/page.tsx",
-                                lineNumber: 213,
-                                columnNumber: 15
-                            }, this)
-                        }, void 0, false, {
-                            fileName: "[project]/src/app/live-streams/page.tsx",
-                            lineNumber: 212,
+                            lineNumber: 330,
                             columnNumber: 13
                         }, this)
                     ]
                 }, void 0, true, {
                     fileName: "[project]/src/app/live-streams/page.tsx",
-                    lineNumber: 175,
+                    lineNumber: 265,
                     columnNumber: 9
                 }, this)
             }, void 0, false, {
                 fileName: "[project]/src/app/live-streams/page.tsx",
-                lineNumber: 174,
+                lineNumber: 264,
                 columnNumber: 7
             }, this),
             isModalOpen && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -542,21 +828,21 @@ function LiveStreamsPage() {
                                             children: "MEDIA MTX STREAM SYNC"
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 268,
+                                            lineNumber: 433,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h3", {
                                             className: "text-lg font-black text-white",
-                                            children: "Add New IPTV Channel"
+                                            children: editingChannelId ? "Edit IPTV Channel" : "Add New IPTV Channel"
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 271,
+                                            lineNumber: 436,
                                             columnNumber: 17
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                    lineNumber: 267,
+                                    lineNumber: 432,
                                     columnNumber: 15
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -565,13 +851,13 @@ function LiveStreamsPage() {
                                     children: "✕"
                                 }, void 0, false, {
                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                    lineNumber: 273,
+                                    lineNumber: 440,
                                     columnNumber: 15
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/app/live-streams/page.tsx",
-                            lineNumber: 266,
+                            lineNumber: 431,
                             columnNumber: 13
                         }, this),
                         errorMsg && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -579,11 +865,11 @@ function LiveStreamsPage() {
                             children: errorMsg
                         }, void 0, false, {
                             fileName: "[project]/src/app/live-streams/page.tsx",
-                            lineNumber: 282,
+                            lineNumber: 449,
                             columnNumber: 15
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("form", {
-                            onSubmit: handleCreate,
+                            onSubmit: handleCreateOrUpdate,
                             className: "space-y-4",
                             children: [
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -597,13 +883,13 @@ function LiveStreamsPage() {
                                                     children: "*"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                                    lineNumber: 290,
+                                                    lineNumber: 457,
                                                     columnNumber: 32
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 289,
+                                            lineNumber: 456,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -613,20 +899,20 @@ function LiveStreamsPage() {
                                             value: name,
                                             onChange: (e)=>{
                                                 setName(e.target.value);
-                                                if (!slug) {
+                                                if (!slug && !editingChannelId) {
                                                     setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9]/g, "_"));
                                                 }
                                             },
                                             className: "w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-bold focus:outline-none focus:ring-2 focus:ring-[#00a3da]"
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 292,
+                                            lineNumber: 459,
                                             columnNumber: 17
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                    lineNumber: 288,
+                                    lineNumber: 455,
                                     columnNumber: 15
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -643,13 +929,13 @@ function LiveStreamsPage() {
                                                             children: "*"
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                                            lineNumber: 310,
+                                                            lineNumber: 477,
                                                             columnNumber: 40
                                                         }, this)
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                                    lineNumber: 309,
+                                                    lineNumber: 476,
                                                     columnNumber: 19
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -661,13 +947,13 @@ function LiveStreamsPage() {
                                                     className: "w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono text-white font-bold focus:outline-none focus:ring-2 focus:ring-[#00a3da]"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                                    lineNumber: 312,
+                                                    lineNumber: 479,
                                                     columnNumber: 19
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 308,
+                                            lineNumber: 475,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -684,13 +970,13 @@ function LiveStreamsPage() {
                                                                     children: "*"
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                                                    lineNumber: 324,
+                                                                    lineNumber: 491,
                                                                     columnNumber: 32
                                                                 }, this)
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                                            lineNumber: 323,
+                                                            lineNumber: 490,
                                                             columnNumber: 21
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -700,13 +986,13 @@ function LiveStreamsPage() {
                                                             children: "+ Add New"
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                                            lineNumber: 326,
+                                                            lineNumber: 493,
                                                             columnNumber: 21
                                                         }, this)
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                                    lineNumber: 322,
+                                                    lineNumber: 489,
                                                     columnNumber: 19
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("select", {
@@ -718,24 +1004,24 @@ function LiveStreamsPage() {
                                                             children: cat.name
                                                         }, cat.id || cat.name, false, {
                                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                                            lineNumber: 340,
+                                                            lineNumber: 507,
                                                             columnNumber: 23
                                                         }, this))
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                                    lineNumber: 334,
+                                                    lineNumber: 501,
                                                     columnNumber: 19
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 321,
+                                            lineNumber: 488,
                                             columnNumber: 17
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                    lineNumber: 307,
+                                    lineNumber: 474,
                                     columnNumber: 15
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -749,13 +1035,13 @@ function LiveStreamsPage() {
                                                     children: "*"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                                    lineNumber: 350,
+                                                    lineNumber: 517,
                                                     columnNumber: 54
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 349,
+                                            lineNumber: 516,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -767,13 +1053,13 @@ function LiveStreamsPage() {
                                             className: "w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono text-white font-bold focus:outline-none focus:ring-2 focus:ring-[#00a3da]"
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 352,
+                                            lineNumber: 519,
                                             columnNumber: 17
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                    lineNumber: 348,
+                                    lineNumber: 515,
                                     columnNumber: 15
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -783,7 +1069,7 @@ function LiveStreamsPage() {
                                             children: "Channel Logo URL (Optional)"
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 363,
+                                            lineNumber: 530,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -794,13 +1080,13 @@ function LiveStreamsPage() {
                                             className: "w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-mono focus:outline-none focus:ring-2 focus:ring-[#00a3da]"
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 366,
+                                            lineNumber: 533,
                                             columnNumber: 17
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                    lineNumber: 362,
+                                    lineNumber: 529,
                                     columnNumber: 15
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -810,7 +1096,7 @@ function LiveStreamsPage() {
                                             children: "Bitrate / Codec"
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 376,
+                                            lineNumber: 543,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -821,13 +1107,13 @@ function LiveStreamsPage() {
                                             className: "w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono text-white font-bold focus:outline-none focus:ring-2 focus:ring-[#00a3da]"
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 379,
+                                            lineNumber: 546,
                                             columnNumber: 17
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                    lineNumber: 375,
+                                    lineNumber: 542,
                                     columnNumber: 15
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -840,39 +1126,190 @@ function LiveStreamsPage() {
                                             children: "Cancel"
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 389,
+                                            lineNumber: 556,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                             type: "submit",
                                             className: "px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#00a3da] to-[#f58220] hover:opacity-90 text-white font-black text-xs uppercase tracking-wider shadow-lg transition-all cursor-pointer",
-                                            children: "Save & Sync with MediaMTX"
+                                            children: editingChannelId ? "Update & Sync Stream" : "Save & Sync with MediaMTX"
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 396,
+                                            lineNumber: 563,
                                             columnNumber: 17
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                    lineNumber: 388,
+                                    lineNumber: 555,
                                     columnNumber: 15
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/app/live-streams/page.tsx",
-                            lineNumber: 287,
+                            lineNumber: 454,
                             columnNumber: 13
                         }, this)
                     ]
                 }, void 0, true, {
                     fileName: "[project]/src/app/live-streams/page.tsx",
-                    lineNumber: 265,
+                    lineNumber: 430,
                     columnNumber: 11
                 }, this)
             }, void 0, false, {
                 fileName: "[project]/src/app/live-streams/page.tsx",
-                lineNumber: 264,
+                lineNumber: 429,
+                columnNumber: 9
+            }, this),
+            isM3uModalOpen && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                className: "fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-fade-in",
+                children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                    className: "bg-[#111c2e] rounded-3xl shadow-2xl border border-slate-800 max-w-xl w-full overflow-hidden text-slate-100 p-6 sm:p-8 space-y-6 animate-scale-up",
+                    children: [
+                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                            className: "flex items-center justify-between pb-3 border-b border-slate-800",
+                            children: [
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                    children: [
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                            className: "text-[10px] font-extrabold text-[#00a3da] uppercase tracking-widest block",
+                                            children: "BULK M3U PLAYLIST INGESTION"
+                                        }, void 0, false, {
+                                            fileName: "[project]/src/app/live-streams/page.tsx",
+                                            lineNumber: 581,
+                                            columnNumber: 17
+                                        }, this),
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h3", {
+                                            className: "text-lg font-black text-white",
+                                            children: "Import Channels from M3U"
+                                        }, void 0, false, {
+                                            fileName: "[project]/src/app/live-streams/page.tsx",
+                                            lineNumber: 584,
+                                            columnNumber: 17
+                                        }, this)
+                                    ]
+                                }, void 0, true, {
+                                    fileName: "[project]/src/app/live-streams/page.tsx",
+                                    lineNumber: 580,
+                                    columnNumber: 15
+                                }, this),
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                    onClick: ()=>setIsM3uModalOpen(false),
+                                    className: "w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm flex items-center justify-center transition-colors cursor-pointer",
+                                    children: "✕"
+                                }, void 0, false, {
+                                    fileName: "[project]/src/app/live-streams/page.tsx",
+                                    lineNumber: 586,
+                                    columnNumber: 15
+                                }, this)
+                            ]
+                        }, void 0, true, {
+                            fileName: "[project]/src/app/live-streams/page.tsx",
+                            lineNumber: 579,
+                            columnNumber: 13
+                        }, this),
+                        m3uSuccessMsg && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                            className: "p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-xs font-bold text-emerald-400 text-center animate-fade-in",
+                            children: m3uSuccessMsg
+                        }, void 0, false, {
+                            fileName: "[project]/src/app/live-streams/page.tsx",
+                            lineNumber: 595,
+                            columnNumber: 15
+                        }, this),
+                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("form", {
+                            onSubmit: handleImportM3u,
+                            className: "space-y-4",
+                            children: [
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                    children: [
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("label", {
+                                            className: "block text-xs font-extrabold text-slate-400 uppercase tracking-wider mb-1",
+                                            children: [
+                                                "Paste .m3u Playlist Content ",
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                    className: "text-rose-500",
+                                                    children: "*"
+                                                }, void 0, false, {
+                                                    fileName: "[project]/src/app/live-streams/page.tsx",
+                                                    lineNumber: 603,
+                                                    columnNumber: 47
+                                                }, this)
+                                            ]
+                                        }, void 0, true, {
+                                            fileName: "[project]/src/app/live-streams/page.tsx",
+                                            lineNumber: 602,
+                                            columnNumber: 17
+                                        }, this),
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("textarea", {
+                                            required: true,
+                                            rows: 8,
+                                            placeholder: `#EXTM3U\n#EXTINF:-1 tvg-id="" tvg-logo="https://..." group-title="News",Channel Name\nhttps://stream.example.com/live/playlist.m3u8`,
+                                            value: m3uContent,
+                                            onChange: (e)=>setM3uContent(e.target.value),
+                                            className: "w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#00a3da]"
+                                        }, void 0, false, {
+                                            fileName: "[project]/src/app/live-streams/page.tsx",
+                                            lineNumber: 605,
+                                            columnNumber: 17
+                                        }, this),
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                            className: "text-[10px] text-slate-400 mt-1 block",
+                                            children: "Automatically parses #EXTINF metadata (names, logos, categories) and stream URLs."
+                                        }, void 0, false, {
+                                            fileName: "[project]/src/app/live-streams/page.tsx",
+                                            lineNumber: 613,
+                                            columnNumber: 17
+                                        }, this)
+                                    ]
+                                }, void 0, true, {
+                                    fileName: "[project]/src/app/live-streams/page.tsx",
+                                    lineNumber: 601,
+                                    columnNumber: 15
+                                }, this),
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                    className: "flex items-center justify-end gap-3 pt-4 border-t border-slate-800",
+                                    children: [
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                            type: "button",
+                                            onClick: ()=>setIsM3uModalOpen(false),
+                                            className: "px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer",
+                                            children: "Cancel"
+                                        }, void 0, false, {
+                                            fileName: "[project]/src/app/live-streams/page.tsx",
+                                            lineNumber: 619,
+                                            columnNumber: 17
+                                        }, this),
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                            type: "submit",
+                                            disabled: m3uLoading,
+                                            className: "px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#00a3da] to-[#f58220] hover:opacity-90 text-white font-black text-xs uppercase tracking-wider shadow-lg transition-all cursor-pointer disabled:opacity-50",
+                                            children: m3uLoading ? "Importing Channels..." : "Import & Sync All Channels"
+                                        }, void 0, false, {
+                                            fileName: "[project]/src/app/live-streams/page.tsx",
+                                            lineNumber: 626,
+                                            columnNumber: 17
+                                        }, this)
+                                    ]
+                                }, void 0, true, {
+                                    fileName: "[project]/src/app/live-streams/page.tsx",
+                                    lineNumber: 618,
+                                    columnNumber: 15
+                                }, this)
+                            ]
+                        }, void 0, true, {
+                            fileName: "[project]/src/app/live-streams/page.tsx",
+                            lineNumber: 600,
+                            columnNumber: 13
+                        }, this)
+                    ]
+                }, void 0, true, {
+                    fileName: "[project]/src/app/live-streams/page.tsx",
+                    lineNumber: 578,
+                    columnNumber: 11
+                }, this)
+            }, void 0, false, {
+                fileName: "[project]/src/app/live-streams/page.tsx",
+                lineNumber: 577,
                 columnNumber: 9
             }, this),
             isCategoryModalOpen && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -890,7 +1327,7 @@ function LiveStreamsPage() {
                                             children: "DATABASE CATEGORIES"
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 414,
+                                            lineNumber: 645,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h3", {
@@ -898,13 +1335,13 @@ function LiveStreamsPage() {
                                             children: "Manage IPTV Categories"
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 417,
+                                            lineNumber: 648,
                                             columnNumber: 17
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                    lineNumber: 413,
+                                    lineNumber: 644,
                                     columnNumber: 15
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -913,13 +1350,13 @@ function LiveStreamsPage() {
                                     children: "✕"
                                 }, void 0, false, {
                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                    lineNumber: 419,
+                                    lineNumber: 650,
                                     columnNumber: 15
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/app/live-streams/page.tsx",
-                            lineNumber: 412,
+                            lineNumber: 643,
                             columnNumber: 13
                         }, this),
                         catError && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -927,7 +1364,7 @@ function LiveStreamsPage() {
                             children: catError
                         }, void 0, false, {
                             fileName: "[project]/src/app/live-streams/page.tsx",
-                            lineNumber: 428,
+                            lineNumber: 659,
                             columnNumber: 15
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("form", {
@@ -944,13 +1381,13 @@ function LiveStreamsPage() {
                                                 children: "*"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/app/live-streams/page.tsx",
-                                                lineNumber: 436,
+                                                lineNumber: 667,
                                                 columnNumber: 37
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/app/live-streams/page.tsx",
-                                        lineNumber: 435,
+                                        lineNumber: 666,
                                         columnNumber: 17
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -965,7 +1402,7 @@ function LiveStreamsPage() {
                                                 className: "flex-1 px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-bold focus:outline-none focus:ring-2 focus:ring-[#00a3da]"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/app/live-streams/page.tsx",
-                                                lineNumber: 439,
+                                                lineNumber: 670,
                                                 columnNumber: 19
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -974,24 +1411,24 @@ function LiveStreamsPage() {
                                                 children: "Add"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/app/live-streams/page.tsx",
-                                                lineNumber: 447,
+                                                lineNumber: 678,
                                                 columnNumber: 19
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/app/live-streams/page.tsx",
-                                        lineNumber: 438,
+                                        lineNumber: 669,
                                         columnNumber: 17
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/app/live-streams/page.tsx",
-                                lineNumber: 434,
+                                lineNumber: 665,
                                 columnNumber: 15
                             }, this)
                         }, void 0, false, {
                             fileName: "[project]/src/app/live-streams/page.tsx",
-                            lineNumber: 433,
+                            lineNumber: 664,
                             columnNumber: 13
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1002,7 +1439,7 @@ function LiveStreamsPage() {
                                     children: "Existing Database Categories"
                                 }, void 0, false, {
                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                    lineNumber: 458,
+                                    lineNumber: 689,
                                     columnNumber: 15
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1015,7 +1452,7 @@ function LiveStreamsPage() {
                                                     children: cat.name
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                                    lineNumber: 462,
+                                                    lineNumber: 693,
                                                     columnNumber: 21
                                                 }, this),
                                                 cat.id && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1024,24 +1461,24 @@ function LiveStreamsPage() {
                                                     children: "Delete"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                                    lineNumber: 464,
+                                                    lineNumber: 695,
                                                     columnNumber: 23
                                                 }, this)
                                             ]
                                         }, cat.id || cat.name, true, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 461,
+                                            lineNumber: 692,
                                             columnNumber: 19
                                         }, this))
                                 }, void 0, false, {
                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                    lineNumber: 459,
+                                    lineNumber: 690,
                                     columnNumber: 15
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/app/live-streams/page.tsx",
-                            lineNumber: 457,
+                            lineNumber: 688,
                             columnNumber: 13
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1053,33 +1490,33 @@ function LiveStreamsPage() {
                                 children: "Done"
                             }, void 0, false, {
                                 fileName: "[project]/src/app/live-streams/page.tsx",
-                                lineNumber: 477,
+                                lineNumber: 708,
                                 columnNumber: 15
                             }, this)
                         }, void 0, false, {
                             fileName: "[project]/src/app/live-streams/page.tsx",
-                            lineNumber: 476,
+                            lineNumber: 707,
                             columnNumber: 13
                         }, this)
                     ]
                 }, void 0, true, {
                     fileName: "[project]/src/app/live-streams/page.tsx",
-                    lineNumber: 411,
+                    lineNumber: 642,
                     columnNumber: 11
                 }, this)
             }, void 0, false, {
                 fileName: "[project]/src/app/live-streams/page.tsx",
-                lineNumber: 410,
+                lineNumber: 641,
                 columnNumber: 9
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/src/app/live-streams/page.tsx",
-        lineNumber: 173,
+        lineNumber: 263,
         columnNumber: 5
     }, this);
 }
-_s(LiveStreamsPage, "FnN6RIb/e6CxysKXf2EPj21H1z0=");
+_s(LiveStreamsPage, "8/sCwvvQzRk6KNdpHZ6uRnyGDUo=");
 _c = LiveStreamsPage;
 var _c;
 __turbopack_context__.k.register(_c, "LiveStreamsPage");
@@ -1123,6 +1560,7 @@ function AdminLayout({ children }) {
     const [errorMsg, setErrorMsg] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(null);
     const [loading, setLoading] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(false);
     const [isSidebarOpen, setIsSidebarOpen] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(true);
+    const [channelCount, setChannelCount] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useState"])(null);
     (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$index$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["useEffect"])({
         "AdminLayout.useEffect": ()=>{
             setMounted(true);
@@ -1131,6 +1569,17 @@ function AdminLayout({ children }) {
             if (user && user.is_admin || devAdmin) {
                 setIsLoggedIn(true);
             }
+            fetch(`${API_BASE_URL}/admin/iptv-channels`).then({
+                "AdminLayout.useEffect": (res)=>res.json()
+            }["AdminLayout.useEffect"]).then({
+                "AdminLayout.useEffect": (data)=>{
+                    if (Array.isArray(data)) {
+                        setChannelCount(data.length);
+                    }
+                }
+            }["AdminLayout.useEffect"]).catch({
+                "AdminLayout.useEffect": ()=>{}
+            }["AdminLayout.useEffect"]);
         }
     }["AdminLayout.useEffect"], []);
     const handleLogin = async (e)=>{
@@ -1194,7 +1643,7 @@ function AdminLayout({ children }) {
             className: "min-h-screen bg-[#0c1826]"
         }, void 0, false, {
             fileName: "[project]/src/components/AdminLayout.tsx",
-            lineNumber: 100,
+            lineNumber: 110,
             columnNumber: 12
         }, this);
     }
@@ -1212,7 +1661,7 @@ function AdminLayout({ children }) {
                                 children: "📺"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/AdminLayout.tsx",
-                                lineNumber: 108,
+                                lineNumber: 118,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h1", {
@@ -1220,7 +1669,7 @@ function AdminLayout({ children }) {
                                 children: "Proyojon TV Admin"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/AdminLayout.tsx",
-                                lineNumber: 111,
+                                lineNumber: 121,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
@@ -1228,13 +1677,13 @@ function AdminLayout({ children }) {
                                 children: "Sign in with your administrator credentials"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/AdminLayout.tsx",
-                                lineNumber: 112,
+                                lineNumber: 122,
                                 columnNumber: 13
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/AdminLayout.tsx",
-                        lineNumber: 107,
+                        lineNumber: 117,
                         columnNumber: 11
                     }, this),
                     errorMsg && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1242,7 +1691,7 @@ function AdminLayout({ children }) {
                         children: errorMsg
                     }, void 0, false, {
                         fileName: "[project]/src/components/AdminLayout.tsx",
-                        lineNumber: 116,
+                        lineNumber: 126,
                         columnNumber: 13
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("form", {
@@ -1256,7 +1705,7 @@ function AdminLayout({ children }) {
                                         children: "Admin Email"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                        lineNumber: 123,
+                                        lineNumber: 133,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -1268,13 +1717,13 @@ function AdminLayout({ children }) {
                                         className: "w-full px-4 py-3 rounded-2xl bg-slate-900 border border-slate-700 text-xs text-white font-bold focus:outline-none focus:ring-2 focus:ring-[#00a3da]"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                        lineNumber: 126,
+                                        lineNumber: 136,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/AdminLayout.tsx",
-                                lineNumber: 122,
+                                lineNumber: 132,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1284,7 +1733,7 @@ function AdminLayout({ children }) {
                                         children: "Password"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                        lineNumber: 137,
+                                        lineNumber: 147,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -1296,13 +1745,13 @@ function AdminLayout({ children }) {
                                         className: "w-full px-4 py-3 rounded-2xl bg-slate-900 border border-slate-700 text-xs text-white font-bold focus:outline-none focus:ring-2 focus:ring-[#00a3da]"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                        lineNumber: 140,
+                                        lineNumber: 150,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/AdminLayout.tsx",
-                                lineNumber: 136,
+                                lineNumber: 146,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1312,24 +1761,24 @@ function AdminLayout({ children }) {
                                 children: loading ? "Authenticating..." : "Sign In to IPTV Admin"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/AdminLayout.tsx",
-                                lineNumber: 150,
+                                lineNumber: 160,
                                 columnNumber: 13
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/AdminLayout.tsx",
-                        lineNumber: 121,
+                        lineNumber: 131,
                         columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/AdminLayout.tsx",
-                lineNumber: 106,
+                lineNumber: 116,
                 columnNumber: 9
             }, this)
         }, void 0, false, {
             fileName: "[project]/src/components/AdminLayout.tsx",
-            lineNumber: 105,
+            lineNumber: 115,
             columnNumber: 7
         }, this);
     }
@@ -1342,7 +1791,7 @@ function AdminLayout({ children }) {
         {
             href: "/live-streams",
             label: "Live Streams",
-            badge: "248"
+            badge: channelCount !== null ? channelCount.toString() : "1"
         },
         {
             href: "/vod",
@@ -1387,7 +1836,7 @@ function AdminLayout({ children }) {
                                         children: "📺"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                        lineNumber: 179,
+                                        lineNumber: 189,
                                         columnNumber: 13
                                     }, this),
                                     isSidebarOpen && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1397,7 +1846,7 @@ function AdminLayout({ children }) {
                                                 children: "Proyazan Media"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/AdminLayout.tsx",
-                                                lineNumber: 184,
+                                                lineNumber: 194,
                                                 columnNumber: 17
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -1405,19 +1854,19 @@ function AdminLayout({ children }) {
                                                 children: "Admin Panel v3.5"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/AdminLayout.tsx",
-                                                lineNumber: 185,
+                                                lineNumber: 195,
                                                 columnNumber: 17
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                        lineNumber: 183,
+                                        lineNumber: 193,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/AdminLayout.tsx",
-                                lineNumber: 178,
+                                lineNumber: 188,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1428,7 +1877,7 @@ function AdminLayout({ children }) {
                                         children: "IPTV MANAGEMENT"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                        lineNumber: 191,
+                                        lineNumber: 201,
                                         columnNumber: 31
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1458,12 +1907,12 @@ function AdminLayout({ children }) {
                                                                             d: "M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6z"
                                                                         }, void 0, false, {
                                                                             fileName: "[project]/src/components/AdminLayout.tsx",
-                                                                            lineNumber: 208,
+                                                                            lineNumber: 218,
                                                                             columnNumber: 134
                                                                         }, this)
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                                                        lineNumber: 208,
+                                                                        lineNumber: 218,
                                                                         columnNumber: 39
                                                                     }, this),
                                                                     idx === 1 && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("svg", {
@@ -1478,12 +1927,12 @@ function AdminLayout({ children }) {
                                                                             d: "M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"
                                                                         }, void 0, false, {
                                                                             fileName: "[project]/src/components/AdminLayout.tsx",
-                                                                            lineNumber: 209,
+                                                                            lineNumber: 219,
                                                                             columnNumber: 134
                                                                         }, this)
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                                                        lineNumber: 209,
+                                                                        lineNumber: 219,
                                                                         columnNumber: 39
                                                                     }, this),
                                                                     idx === 2 && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("svg", {
@@ -1498,12 +1947,12 @@ function AdminLayout({ children }) {
                                                                             d: "M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 3h16a1 1 0 011 1v16a1 1 0 01-1 1H4a1 1 0 01-1-1V4a1 1 0 011-1z"
                                                                         }, void 0, false, {
                                                                             fileName: "[project]/src/components/AdminLayout.tsx",
-                                                                            lineNumber: 210,
+                                                                            lineNumber: 220,
                                                                             columnNumber: 134
                                                                         }, this)
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                                                        lineNumber: 210,
+                                                                        lineNumber: 220,
                                                                         columnNumber: 39
                                                                     }, this),
                                                                     idx === 3 && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("svg", {
@@ -1518,12 +1967,12 @@ function AdminLayout({ children }) {
                                                                             d: "M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0z"
                                                                         }, void 0, false, {
                                                                             fileName: "[project]/src/components/AdminLayout.tsx",
-                                                                            lineNumber: 211,
+                                                                            lineNumber: 221,
                                                                             columnNumber: 134
                                                                         }, this)
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                                                        lineNumber: 211,
+                                                                        lineNumber: 221,
                                                                         columnNumber: 39
                                                                     }, this),
                                                                     idx === 4 && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("svg", {
@@ -1538,12 +1987,12 @@ function AdminLayout({ children }) {
                                                                             d: "M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
                                                                         }, void 0, false, {
                                                                             fileName: "[project]/src/components/AdminLayout.tsx",
-                                                                            lineNumber: 212,
+                                                                            lineNumber: 222,
                                                                             columnNumber: 134
                                                                         }, this)
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                                                        lineNumber: 212,
+                                                                        lineNumber: 222,
                                                                         columnNumber: 39
                                                                     }, this),
                                                                     idx === 5 && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("svg", {
@@ -1558,12 +2007,12 @@ function AdminLayout({ children }) {
                                                                             d: "M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"
                                                                         }, void 0, false, {
                                                                             fileName: "[project]/src/components/AdminLayout.tsx",
-                                                                            lineNumber: 213,
+                                                                            lineNumber: 223,
                                                                             columnNumber: 134
                                                                         }, this)
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                                                        lineNumber: 213,
+                                                                        lineNumber: 223,
                                                                         columnNumber: 39
                                                                     }, this),
                                                                     idx === 6 && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("svg", {
@@ -1578,31 +2027,31 @@ function AdminLayout({ children }) {
                                                                             d: "M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
                                                                         }, void 0, false, {
                                                                             fileName: "[project]/src/components/AdminLayout.tsx",
-                                                                            lineNumber: 214,
+                                                                            lineNumber: 224,
                                                                             columnNumber: 134
                                                                         }, this)
                                                                     }, void 0, false, {
                                                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                                                        lineNumber: 214,
+                                                                        lineNumber: 224,
                                                                         columnNumber: 39
                                                                     }, this)
                                                                 ]
                                                             }, void 0, true, {
                                                                 fileName: "[project]/src/components/AdminLayout.tsx",
-                                                                lineNumber: 207,
+                                                                lineNumber: 217,
                                                                 columnNumber: 23
                                                             }, this),
                                                             isSidebarOpen && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                                                 children: item.label
                                                             }, void 0, false, {
                                                                 fileName: "[project]/src/components/AdminLayout.tsx",
-                                                                lineNumber: 216,
+                                                                lineNumber: 226,
                                                                 columnNumber: 41
                                                             }, this)
                                                         ]
                                                     }, void 0, true, {
                                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                                        lineNumber: 206,
+                                                        lineNumber: 216,
                                                         columnNumber: 21
                                                     }, this),
                                                     isSidebarOpen && item.badge && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -1610,31 +2059,31 @@ function AdminLayout({ children }) {
                                                         children: item.badge
                                                     }, void 0, false, {
                                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                                        lineNumber: 219,
+                                                        lineNumber: 229,
                                                         columnNumber: 23
                                                     }, this)
                                                 ]
                                             }, idx, true, {
                                                 fileName: "[project]/src/components/AdminLayout.tsx",
-                                                lineNumber: 196,
+                                                lineNumber: 206,
                                                 columnNumber: 19
                                             }, this);
                                         })
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                        lineNumber: 192,
+                                        lineNumber: 202,
                                         columnNumber: 13
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/AdminLayout.tsx",
-                                lineNumber: 190,
+                                lineNumber: 200,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/AdminLayout.tsx",
-                        lineNumber: 177,
+                        lineNumber: 187,
                         columnNumber: 9
                     }, this),
                     isSidebarOpen && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1648,7 +2097,7 @@ function AdminLayout({ children }) {
                                         children: "Node Load"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                        lineNumber: 233,
+                                        lineNumber: 243,
                                         columnNumber: 15
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -1656,13 +2105,13 @@ function AdminLayout({ children }) {
                                         children: "14.2%"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                        lineNumber: 234,
+                                        lineNumber: 244,
                                         columnNumber: 15
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/AdminLayout.tsx",
-                                lineNumber: 232,
+                                lineNumber: 242,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1671,12 +2120,12 @@ function AdminLayout({ children }) {
                                     className: "w-[14.2%] h-full bg-emerald-500 rounded-full"
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/AdminLayout.tsx",
-                                    lineNumber: 237,
+                                    lineNumber: 247,
                                     columnNumber: 15
                                 }, this)
                             }, void 0, false, {
                                 fileName: "[project]/src/components/AdminLayout.tsx",
-                                lineNumber: 236,
+                                lineNumber: 246,
                                 columnNumber: 13
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -1684,19 +2133,19 @@ function AdminLayout({ children }) {
                                 children: "Server #04 (US-East) Active"
                             }, void 0, false, {
                                 fileName: "[project]/src/components/AdminLayout.tsx",
-                                lineNumber: 239,
+                                lineNumber: 249,
                                 columnNumber: 13
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/AdminLayout.tsx",
-                        lineNumber: 231,
+                        lineNumber: 241,
                         columnNumber: 11
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/AdminLayout.tsx",
-                lineNumber: 176,
+                lineNumber: 186,
                 columnNumber: 7
             }, this),
             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1722,22 +2171,22 @@ function AdminLayout({ children }) {
                                             d: "M4 6h16M4 12h16M4 18h16"
                                         }, void 0, false, {
                                             fileName: "[project]/src/components/AdminLayout.tsx",
-                                            lineNumber: 251,
+                                            lineNumber: 261,
                                             columnNumber: 110
                                         }, this)
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                        lineNumber: 251,
+                                        lineNumber: 261,
                                         columnNumber: 15
                                     }, this)
                                 }, void 0, false, {
                                     fileName: "[project]/src/components/AdminLayout.tsx",
-                                    lineNumber: 247,
+                                    lineNumber: 257,
                                     columnNumber: 13
                                 }, this)
                             }, void 0, false, {
                                 fileName: "[project]/src/components/AdminLayout.tsx",
-                                lineNumber: 246,
+                                lineNumber: 256,
                                 columnNumber: 11
                             }, this),
                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1750,14 +2199,14 @@ function AdminLayout({ children }) {
                                                 className: "w-2 h-2 rounded-full bg-emerald-500 animate-pulse"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/components/AdminLayout.tsx",
-                                                lineNumber: 257,
+                                                lineNumber: 267,
                                                 columnNumber: 15
                                             }, this),
                                             "Xtream API Online"
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                        lineNumber: 256,
+                                        lineNumber: 266,
                                         columnNumber: 13
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1771,19 +2220,19 @@ function AdminLayout({ children }) {
                                         children: "Logout"
                                     }, void 0, false, {
                                         fileName: "[project]/src/components/AdminLayout.tsx",
-                                        lineNumber: 260,
+                                        lineNumber: 270,
                                         columnNumber: 13
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/components/AdminLayout.tsx",
-                                lineNumber: 255,
+                                lineNumber: 265,
                                 columnNumber: 11
                             }, this)
                         ]
                     }, void 0, true, {
                         fileName: "[project]/src/components/AdminLayout.tsx",
-                        lineNumber: 245,
+                        lineNumber: 255,
                         columnNumber: 9
                     }, this),
                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("main", {
@@ -1791,23 +2240,23 @@ function AdminLayout({ children }) {
                         children: children
                     }, void 0, false, {
                         fileName: "[project]/src/components/AdminLayout.tsx",
-                        lineNumber: 274,
+                        lineNumber: 284,
                         columnNumber: 9
                     }, this)
                 ]
             }, void 0, true, {
                 fileName: "[project]/src/components/AdminLayout.tsx",
-                lineNumber: 244,
+                lineNumber: 254,
                 columnNumber: 7
             }, this)
         ]
     }, void 0, true, {
         fileName: "[project]/src/components/AdminLayout.tsx",
-        lineNumber: 174,
+        lineNumber: 184,
         columnNumber: 5
     }, this);
 }
-_s(AdminLayout, "7clRuhktkSUPv1NaA18eYoVdtsQ=", false, function() {
+_s(AdminLayout, "zN6RzcsS4mWCd3jpWHNUOxwKo2U=", false, function() {
     return [
         __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$navigation$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["usePathname"]
     ];

@@ -13,6 +13,7 @@ export default function LiveStreamsPage() {
   const [loading, setLoading] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false);
+  const [isM3uModalOpen, setIsM3uModalOpen] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
@@ -30,6 +31,11 @@ export default function LiveStreamsPage() {
   // New Category form state
   const [newCatName, setNewCatName] = useState("");
   const [catError, setCatError] = useState<string | null>(null);
+
+  // M3U Import state
+  const [m3uContent, setM3uContent] = useState("");
+  const [m3uLoading, setM3uLoading] = useState(false);
+  const [m3uSuccessMsg, setM3uSuccessMsg] = useState<string | null>(null);
 
   useEffect(() => {
     fetchChannels();
@@ -119,6 +125,35 @@ export default function LiveStreamsPage() {
       await fetch(`${API_BASE_URL}/admin/iptv-categories/${catId}`, { method: "DELETE" });
     } catch {}
     setCategories((prev) => prev.filter((c) => c.id !== catId));
+  };
+
+  const handleImportM3u = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!m3uContent.trim()) return;
+    setM3uLoading(true);
+    setM3uSuccessMsg(null);
+    try {
+      const res = await fetch(`${API_BASE_URL}/admin/iptv-channels/import-m3u`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ m3u_content: m3uContent }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setM3uSuccessMsg(data.message || "Successfully imported channels!");
+        setM3uContent("");
+        setTimeout(() => {
+          setIsM3uModalOpen(false);
+          setM3uSuccessMsg(null);
+          fetchChannels();
+        }, 1500);
+      } else {
+        alert(data.detail || "Failed to import M3U playlist.");
+      }
+    } catch {
+      alert("Network error while importing M3U playlist.");
+    }
+    setM3uLoading(false);
   };
 
   const handleOpenAdd = () => {
@@ -237,6 +272,12 @@ export default function LiveStreamsPage() {
               <p className="text-xs text-slate-400 mt-1">Add, configure, and synchronize broadcast channels live with MediaMTX on your FiberState server.</p>
             </div>
             <div className="flex items-center gap-3">
+              <button
+                onClick={() => setIsM3uModalOpen(true)}
+                className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs uppercase tracking-wider transition-all cursor-pointer border border-slate-700 shadow-sm"
+              >
+                📥 Import M3U
+              </button>
               <button
                 onClick={() => setIsCategoryModalOpen(true)}
                 className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs uppercase tracking-wider transition-all cursor-pointer border border-slate-700 shadow-sm"
@@ -524,6 +565,70 @@ export default function LiveStreamsPage() {
                   className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#00a3da] to-[#f58220] hover:opacity-90 text-white font-black text-xs uppercase tracking-wider shadow-lg transition-all cursor-pointer"
                 >
                   {editingChannelId ? "Update & Sync Stream" : "Save & Sync with MediaMTX"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Import M3U Playlist Modal */}
+      {isM3uModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-fade-in">
+          <div className="bg-[#111c2e] rounded-3xl shadow-2xl border border-slate-800 max-w-xl w-full overflow-hidden text-slate-100 p-6 sm:p-8 space-y-6 animate-scale-up">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+              <div>
+                <span className="text-[10px] font-extrabold text-[#00a3da] uppercase tracking-widest block">
+                  BULK M3U PLAYLIST INGESTION
+                </span>
+                <h3 className="text-lg font-black text-white">Import Channels from M3U</h3>
+              </div>
+              <button
+                onClick={() => setIsM3uModalOpen(false)}
+                className="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-sm flex items-center justify-center transition-colors cursor-pointer"
+              >
+                ✕
+              </button>
+            </div>
+
+            {m3uSuccessMsg && (
+              <div className="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-xs font-bold text-emerald-400 text-center animate-fade-in">
+                {m3uSuccessMsg}
+              </div>
+            )}
+
+            <form onSubmit={handleImportM3u} className="space-y-4">
+              <div>
+                <label className="block text-xs font-extrabold text-slate-400 uppercase tracking-wider mb-1">
+                  Paste .m3u Playlist Content <span className="text-rose-500">*</span>
+                </label>
+                <textarea
+                  required
+                  rows={8}
+                  placeholder={`#EXTM3U\n#EXTINF:-1 tvg-id="" tvg-logo="https://..." group-title="News",Channel Name\nhttps://stream.example.com/live/playlist.m3u8`}
+                  value={m3uContent}
+                  onChange={(e) => setM3uContent(e.target.value)}
+                  className="w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#00a3da]"
+                />
+                <span className="text-[10px] text-slate-400 mt-1 block">
+                  Automatically parses #EXTINF metadata (names, logos, categories) and stream URLs.
+                </span>
+              </div>
+
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-800">
+                <button
+                  type="button"
+                  onClick={() => setIsM3uModalOpen(false)}
+                  className="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={m3uLoading}
+                  className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#00a3da] to-[#f58220] hover:opacity-90 text-white font-black text-xs uppercase tracking-wider shadow-lg transition-all cursor-pointer disabled:opacity-50"
+                >
+                  {m3uLoading ? "Importing Channels..." : "Import & Sync All Channels"}
                 </button>
               </div>
             </form>

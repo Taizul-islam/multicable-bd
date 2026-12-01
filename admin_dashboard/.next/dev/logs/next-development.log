@@ -7,3 +7,13 @@
 {"timestamp":"00:02:20.260","source":"Server","level":"WARN","message":"[browser] \"\\u001b[33mDetected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior=\\\"smooth\\\"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior\\u001b[39m\""}
 {"timestamp":"00:02:29.723","source":"Server","level":"LOG","message":"✓ Compiled in 173ms"}
 {"timestamp":"00:09:26.757","source":"Server","level":"LOG","message":"✓ Compiled in 71ms"}
+{"timestamp":"00:10:57.029","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"00:11:22.678","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"00:13:01.814","source":"Browser","level":"WARN","message":"Detected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior=\"smooth\"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior"}
+{"timestamp":"00:13:01.844","source":"Server","level":"WARN","message":"[browser] \"\\u001b[33mDetected `scroll-behavior: smooth` on the `<html>` element. To disable smooth scrolling during route transitions, add `data-scroll-behavior=\\\"smooth\\\"` to your <html> element. Learn more: https://nextjs.org/docs/messages/missing-data-scroll-behavior\\u001b[39m\""}
+{"timestamp":"00:14:01.717","source":"Server","level":"LOG","message":"✓ Compiled in 47ms"}
+{"timestamp":"00:14:28.030","source":"Browser","level":"INFO","message":"Download the React DevTools for a better development experience: https://react.dev/link/react-devtools"}
+{"timestamp":"00:17:24.736","source":"Server","level":"LOG","message":"✓ Compiled in 37ms"}
+{"timestamp":"00:21:19.632","source":"Server","level":"LOG","message":"✓ Compiled in 44ms"}
+{"timestamp":"00:24:00.395","source":"Server","level":"LOG","message":"✓ Compiled in 47ms"}
+{"timestamp":"00:24:12.194","source":"Server","level":"LOG","message":"✓ Compiled in 30ms"}

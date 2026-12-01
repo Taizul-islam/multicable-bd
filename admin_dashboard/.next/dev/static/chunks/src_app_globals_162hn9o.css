@@ -365,6 +365,10 @@ img, video {
   top: 100%;
 }
 
+.left-3\.5 {
+  left: .875rem;
+}
+
 .z-10 {
   z-index: 10;
 }
@@ -1025,6 +1029,12 @@ img, video {
   margin-bottom: calc(2rem * var(--tw-space-y-reverse));
 }
 
+.space-x-2 > :not([hidden]) ~ :not([hidden]) {
+  --tw-space-x-reverse: 0;
+  margin-right: calc(.5rem * var(--tw-space-x-reverse));
+  margin-left: calc(.5rem * calc(1 - var(--tw-space-x-reverse)));
+}
+
 .divide-y > :not([hidden]) ~ :not([hidden]) {
   --tw-divide-y-reverse: 0;
   border-top-width: calc(1px * calc(1 - var(--tw-divide-y-reverse)));
@@ -1265,6 +1275,18 @@ img, video {
 
 .border-white\/20 {
   border-color: #fff3;
+}
+
+.border-blue-500\/30 {
+  border-color: #3b82f64d;
+}
+
+.border-\[\#00a3da\]\/20 {
+  border-color: #00a3da33;
+}
+
+.border-slate-800\/80 {
+  border-color: #1e293bcc;
 }
 
 .border-t-transparent {
@@ -1631,6 +1653,18 @@ img, video {
   background-color: rgb(0 163 218 / var(--tw-bg-opacity, 1));
 }
 
+.bg-blue-500\/20 {
+  background-color: #3b82f633;
+}
+
+.bg-slate-900\/40 {
+  background-color: #0f172a66;
+}
+
+.bg-slate-900\/90 {
+  background-color: #0f172ae6;
+}
+
 .bg-gradient-to-br {
   background-image: linear-gradient(to bottom right, var(--tw-gradient-stops));
 }
@@ -1995,6 +2029,10 @@ img, video {
   padding-right: .25rem;
 }
 
+.pl-10 {
+  padding-left: 2.5rem;
+}
+
 .text-left {
   text-align: left;
 }
@@ -2354,6 +2392,11 @@ img, video {
 
 .text-white\/90 {
   color: #ffffffe6;
+}
+
+.text-blue-400 {
+  --tw-text-opacity: 1;
+  color: rgb(96 165 250 / var(--tw-text-opacity, 1));
 }
 
 .antialiased {
@@ -2786,6 +2829,10 @@ body {
   background-color: rgb(0 130 176 / var(--tw-bg-opacity, 1));
 }
 
+.hover\:bg-blue-500\/30:hover {
+  background-color: #3b82f64d;
+}
+
 .hover\:from-\[\#ea580c\]:hover {
   --tw-gradient-from: #ea580c var(--tw-gradient-from-position);
   --tw-gradient-to: #ea580c00 var(--tw-gradient-to-position);
@@ -2910,12 +2957,20 @@ body {
   transform: translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y));
 }
 
+.disabled\:cursor-not-allowed:disabled {
+  cursor: not-allowed;
+}
+
 .disabled\:opacity-50:disabled {
   opacity: .5;
 }
 
 .disabled\:opacity-70:disabled {
   opacity: .7;
+}
+
+.disabled\:opacity-40:disabled {
+  opacity: .4;
 }
 
 .group:hover .group-hover\:pointer-events-auto {
@@ -3001,6 +3056,10 @@ body {
 
   .sm\:w-auto {
     width: auto;
+  }
+
+  .sm\:w-80 {
+    width: 20rem;
   }
 
   .sm\:grid-cols-2 {
