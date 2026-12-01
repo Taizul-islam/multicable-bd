@@ -1,7 +1,7 @@
 import random
 import uuid
 import logging
-from typing import Optional
+from typing import Optional, List
 from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
@@ -565,7 +565,7 @@ async def device_heartbeat(
 
 @router.get(
     "/me/active-devices",
-    response_model=list[UserDeviceItem],
+    response_model=List[UserDeviceItem],
     summary="Get List of User Active Streaming Devices",
 )
 async def get_user_active_devices(email: str, db: AsyncSession = Depends(get_db)):
