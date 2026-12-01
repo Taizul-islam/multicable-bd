@@ -3,7 +3,7 @@ from typing import AsyncGenerator
 from sqlalchemy import text, select
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from app.core.config import settings
-from app.models import Base, TvAppSlide, IptvCategory
+from app.models import Base, TvAppSlide, IptvCategory, IptvChannel
 
 logger = logging.getLogger("uvicorn")
 
@@ -111,6 +111,50 @@ async def init_db():
                     session.add(IptvCategory(name=c_name, slug=c_name.lower().replace(" ", "_")))
                 await session.commit()
                 logger.info("Seeded default IPTV categories into DB.")
+
+        # Seed default IPTV channels if empty
+        async with AsyncSessionLocal() as session:
+            result = await session.execute(select(IptvChannel))
+            existing_chans = result.scalars().all()
+            if not existing_chans:
+                default_channels = [
+                    {
+                        "name": "Red Bull TV HD",
+                        "slug": "redbull_tv",
+                        "category": "Sports",
+                        "source_url": "https://rbmn-live.akamaized.net/hls/live/590964/redbull-app-ios/master.m3u8",
+                        "bitrate": "5.5 Mbps (H.264)",
+                        "logo_url": "https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=200&q=80",
+                    },
+                    {
+                        "name": "NASA TV HD",
+                        "slug": "nasa_tv",
+                        "category": "News",
+                        "source_url": "https://nasa-i.akamaihd.net/hls/live/508275/NASA-TV-HD/master.m3u8",
+                        "bitrate": "5.0 Mbps (H.264)",
+                        "logo_url": "https://images.unsplash.com/photo-1614728894747-a83421e2b9c9?auto=format&fit=crop&w=200&q=80",
+                    },
+                    {
+                        "name": "Big Buck Bunny 1080p",
+                        "slug": "big_buck_bunny",
+                        "category": "Movies",
+                        "source_url": "https://test-streams.mux.dev/x364dhcp/pl.m3u8",
+                        "bitrate": "3.5 Mbps (H.264)",
+                        "logo_url": "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=200&q=80",
+                    },
+                    {
+                        "name": "Tears of Steel Cinema",
+                        "slug": "tears_of_steel",
+                        "category": "Entertainment",
+                        "source_url": "https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8",
+                        "bitrate": "6.2 Mbps (H.264)",
+                        "logo_url": "https://images.unsplash.com/photo-1536440136628-849c177e76a1?auto=format&fit=crop&w=200&q=80",
+                    },
+                ]
+                for ch in default_channels:
+                    session.add(IptvChannel(**ch))
+                await session.commit()
+                logger.info("Seeded default working IPTV test channels into DB.")
 
         logger.info("Database schema initialized successfully.")
     except Exception as e:
