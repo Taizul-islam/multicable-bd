@@ -1,0 +1,40 @@
+# Dependencies
+/node_modules
+/backend/.venv
+/backend/env
+/backend/venv
+/admin_dashboard/node_modules
+/website/node_modules
+
+# Next.js build outputs & cache
+/admin_dashboard/.next
+/website/.next
+/admin_dashboard/out
+/website/out
+/admin_dashboard/build
+/website/build
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.db
+*.sqlite3
+multicable_fallback.db
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+backend/.env
+
+# IDE & OS
+.DS_Store
+.idea/
+.vscode/
+*.log
+
+# TypeScript
+*.tsbuildinfo
+next-env.d.ts
