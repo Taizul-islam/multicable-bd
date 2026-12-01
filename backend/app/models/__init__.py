@@ -17,6 +17,8 @@ from app.models.admin_models import (
     PrivacyClause,
     MoviesPageContent,
     UserDeviceSession,
+    IptvChannel,
+    IptvCategory,
 )
 
 __all__ = [
@@ -39,4 +41,6 @@ __all__ = [
     "PrivacyClause",
     "MoviesPageContent",
     "UserDeviceSession",
+    "IptvChannel",
+    "IptvCategory",
 ]

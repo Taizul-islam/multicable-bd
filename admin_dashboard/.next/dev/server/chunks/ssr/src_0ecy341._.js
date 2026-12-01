@@ -20,7 +20,7 @@ const SITE_DOMAINS = {
     live: "https://multicablebd.com"
 };
 const siteConfig = {
-    name: "Multicable BD",
+    name: "Proyazan Media",
     tagline: "Digital Streaming & IPTV Service",
     environment: CURRENT_ENVIRONMENT,
     domain: SITE_DOMAINS[CURRENT_ENVIRONMENT].replace(/\/$/, ""),

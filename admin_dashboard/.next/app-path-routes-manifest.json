@@ -2,5 +2,11 @@
   "/_not-found/page": "/_not-found",
   "/_global-error/page": "/_global-error",
   "/admin/page": "/admin",
-  "/page": "/"
+  "/health/page": "/health",
+  "/live-streams/page": "/live-streams",
+  "/page": "/",
+  "/resellers/page": "/resellers",
+  "/subscriptions/page": "/subscriptions",
+  "/vod/page": "/vod",
+  "/servers/page": "/servers"
 }

@@ -17,7 +17,7 @@ var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist
 ;
 ;
 const metadata = {
-    title: "Multicable BD - Independent Admin Dashboard",
+    title: "Proyazan Media - Admin Portal",
     description: "CMS & Platform Administration Portal"
 };
 function RootLayout({ children }) {

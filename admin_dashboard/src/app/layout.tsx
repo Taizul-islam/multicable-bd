@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Multicable BD - Independent Admin Dashboard",
+  title: "Proyazan Media - Admin Portal",
   description: "CMS & Platform Administration Portal",
 };
 

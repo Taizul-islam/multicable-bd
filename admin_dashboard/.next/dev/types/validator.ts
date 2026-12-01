@@ -45,10 +45,64 @@ type LayoutConfig<Route extends LayoutRoutes = LayoutRoutes> = {
   type __Unused = __Check
 }
 
+// Validate ../../../src/app/health/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/health">> = Specific
+  const handler = {} as typeof import("../../../src/app/health/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../../src/app/live-streams/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/live-streams">> = Specific
+  const handler = {} as typeof import("../../../src/app/live-streams/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
 // Validate ../../../src/app/page.tsx
 {
   type __IsExpected<Specific extends AppPageConfig<"/">> = Specific
   const handler = {} as typeof import("../../../src/app/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../../src/app/resellers/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/resellers">> = Specific
+  const handler = {} as typeof import("../../../src/app/resellers/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../../src/app/servers/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/servers">> = Specific
+  const handler = {} as typeof import("../../../src/app/servers/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../../src/app/subscriptions/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/subscriptions">> = Specific
+  const handler = {} as typeof import("../../../src/app/subscriptions/page.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../../src/app/vod/page.tsx
+{
+  type __IsExpected<Specific extends AppPageConfig<"/vod">> = Specific
+  const handler = {} as typeof import("../../../src/app/vod/page.js")
   type __Check = __IsExpected<typeof handler>
   // @ts-ignore
   type __Unused = __Check

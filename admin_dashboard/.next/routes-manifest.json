@@ -46,6 +46,42 @@
       "regex": "^/admin(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/admin(?:/)?$"
+    },
+    {
+      "page": "/health",
+      "regex": "^/health(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/health(?:/)?$"
+    },
+    {
+      "page": "/live-streams",
+      "regex": "^/live\\-streams(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/live\\-streams(?:/)?$"
+    },
+    {
+      "page": "/resellers",
+      "regex": "^/resellers(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/resellers(?:/)?$"
+    },
+    {
+      "page": "/servers",
+      "regex": "^/servers(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/servers(?:/)?$"
+    },
+    {
+      "page": "/subscriptions",
+      "regex": "^/subscriptions(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/subscriptions(?:/)?$"
+    },
+    {
+      "page": "/vod",
+      "regex": "^/vod(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/vod(?:/)?$"
     }
   ],
   "dataRoutes": [],

@@ -3,7 +3,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    PROJECT_NAME: str = "Multicable BD Backend API"
+    PROJECT_NAME: str = "Proyazan Media Backend API"
     VERSION: str = "1.0.0"
     API_V1_STR: str = "/api/v1"
 
@@ -18,7 +18,7 @@ class Settings(BaseSettings):
     SMTP_USER: Optional[str] = "info@multicablebd.com"
     SMTP_PASSWORD: Optional[str] = "u1t!@2027"
     EMAILS_FROM_EMAIL: str = "info@multicablebd.com"
-    EMAILS_FROM_NAME: str = "Multicable BD"
+    EMAILS_FROM_NAME: str = "Proyazan Media"
 
     # Support Account
     SMTP_SUPPORT_USER: Optional[str] = "support@multicablebd.com"

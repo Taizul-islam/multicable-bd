@@ -4,7 +4,7 @@ import urllib.request
 import asyncio
 from typing import List, Optional
 from datetime import datetime, timezone
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Response
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -58,6 +58,9 @@ class IptvChannelItem(BaseModel):
     source_url: str
     bitrate: Optional[str] = "5.0 Mbps (H.264)"
     logo_url: Optional[str] = None
+    hls_url: str
+    ts_url: str
+    m3u_url: str
     is_active: bool = True
     created_at: Optional[str] = None
 
@@ -75,7 +78,6 @@ class CreateIptvChannelRequest(BaseModel):
     is_active: bool = True
 
 
-@router.get("/iptv-channels", response_model=List[IptvChannelItem], summary="Get All IPTV Channels")
 @router.get("/iptv-channels/", response_model=List[IptvChannelItem], summary="Get All IPTV Channels")
 async def get_iptv_channels(db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(IptvChannel).order_by(IptvChannel.id.desc()))
@@ -89,6 +91,9 @@ async def get_iptv_channels(db: AsyncSession = Depends(get_db)):
             source_url=c.source_url,
             bitrate=c.bitrate,
             logo_url=c.logo_url,
+            hls_url=f"https://stream.multicablebd.com/{c.slug}/index.m3u8",
+            ts_url=f"https://stream.multicablebd.com/{c.slug}/index.ts",
+            m3u_url=f"https://backend.multicablebd.com/api/v1/admin/iptv-channels/{c.slug}/playlist.m3u",
             is_active=c.is_active,
             created_at=c.created_at.isoformat() if c.created_at else None,
         )
@@ -96,7 +101,25 @@ async def get_iptv_channels(db: AsyncSession = Depends(get_db)):
     ]
 
 
-@router.post("/iptv-channels", status_code=status.HTTP_201_CREATED, summary="Add IPTV Channel & Sync with MediaMTX")
+@router.get("/iptv-channels/{slug}/playlist.m3u/", summary="Download Channel .m3u Playlist")
+async def get_channel_m3u_playlist(slug: str, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(IptvChannel).where(IptvChannel.slug == slug))
+    channel = result.scalars().first()
+    if not channel:
+        raise HTTPException(status_code=404, detail=f"Channel slug '{slug}' not found.")
+    
+    hls_url = f"https://stream.multicablebd.com/{channel.slug}/index.m3u8"
+    m3u_content = f"""#EXTM3U
+#EXTINF:-1 tvg-id="{channel.slug}" tvg-name="{channel.name}" group-title="{channel.category}",{channel.name}
+{hls_url}
+"""
+    return Response(
+        content=m3u_content,
+        media_type="audio/x-mpegurl",
+        headers={"Content-Disposition": f'attachment; filename="{channel.slug}.m3u"'}
+    )
+
+
 @router.post("/iptv-channels/", status_code=status.HTTP_201_CREATED, summary="Add IPTV Channel & Sync with MediaMTX")
 async def create_iptv_channel(payload: CreateIptvChannelRequest, db: AsyncSession = Depends(get_db)):
     # 1. Sync with MediaMTX Control API asynchronously using thread
@@ -124,7 +147,6 @@ async def create_iptv_channel(payload: CreateIptvChannelRequest, db: AsyncSessio
     }
 
 
-@router.delete("/iptv-channels/{channel_id}", summary="Delete IPTV Channel & Remove from MediaMTX")
 @router.delete("/iptv-channels/{channel_id}/", summary="Delete IPTV Channel & Remove from MediaMTX")
 async def delete_iptv_channel(channel_id: int, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(IptvChannel).where(IptvChannel.id == channel_id))

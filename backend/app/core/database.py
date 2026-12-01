@@ -3,7 +3,7 @@ from typing import AsyncGenerator
 from sqlalchemy import text, select
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from app.core.config import settings
-from app.models import Base, TvAppSlide
+from app.models import Base, TvAppSlide, IptvCategory
 
 logger = logging.getLogger("uvicorn")
 
@@ -58,7 +58,14 @@ async def init_db():
                     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL
                 );
             """))
-            await conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS is_admin BOOLEAN DEFAULT FALSE NOT NULL;"))
+            await conn.execute(text("""
+                CREATE TABLE IF NOT EXISTS iptv_categories (
+                    id SERIAL PRIMARY KEY,
+                    name VARCHAR(255) UNIQUE NOT NULL,
+                    slug VARCHAR(255) UNIQUE NOT NULL,
+                    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL
+                );
+            """))
             await conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_code VARCHAR(10);"))
             await conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_code_expires_at TIMESTAMP WITH TIME ZONE;"))
             await conn.execute(text("ALTER TABLE contact_messages ADD COLUMN IF NOT EXISTS sms_service_updates BOOLEAN DEFAULT FALSE NOT NULL;"))
@@ -93,6 +100,17 @@ async def init_db():
                     session.add(db_slide)
                 await session.commit()
                 logger.info("Reset and seeded 5 default TV app carousel slides into PostgreSQL DB.")
+
+        # Seed default IPTV categories if empty
+        async with AsyncSessionLocal() as session:
+            result = await session.execute(select(IptvCategory))
+            existing_cats = result.scalars().all()
+            if not existing_cats:
+                default_cats = ["Sports", "News", "Entertainment", "Movies", "Kids"]
+                for c_name in default_cats:
+                    session.add(IptvCategory(name=c_name, slug=c_name.lower().replace(" ", "_")))
+                await session.commit()
+                logger.info("Seeded default IPTV categories into DB.")
 
         logger.info("Database schema initialized successfully.")
     except Exception as e:

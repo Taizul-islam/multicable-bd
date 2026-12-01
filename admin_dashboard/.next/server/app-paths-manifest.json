@@ -2,5 +2,11 @@
   "/_not-found/page": "app/_not-found/page.js",
   "/_global-error/page": "app/_global-error/page.js",
   "/admin/page": "app/admin/page.js",
-  "/page": "app/page.js"
+  "/health/page": "app/health/page.js",
+  "/live-streams/page": "app/live-streams/page.js",
+  "/page": "app/page.js",
+  "/resellers/page": "app/resellers/page.js",
+  "/subscriptions/page": "app/subscriptions/page.js",
+  "/vod/page": "app/vod/page.js",
+  "/servers/page": "app/servers/page.js"
 }
