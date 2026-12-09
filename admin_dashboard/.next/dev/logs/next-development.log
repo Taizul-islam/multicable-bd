@@ -17,3 +17,4 @@
 {"timestamp":"00:21:19.632","source":"Server","level":"LOG","message":"✓ Compiled in 44ms"}
 {"timestamp":"00:24:00.395","source":"Server","level":"LOG","message":"✓ Compiled in 47ms"}
 {"timestamp":"00:24:12.194","source":"Server","level":"LOG","message":"✓ Compiled in 30ms"}
+{"timestamp":"03:47:03.672","source":"Server","level":"LOG","message":"  Reload env: .env.local"}

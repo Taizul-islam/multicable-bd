@@ -732,7 +732,7 @@ function LiveStreamsPage() {
                                     columnNumber: 15
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                    className: "flex flex-col sm:flex-row items-center justify-between gap-4 pt-2 px-2",
+                                    className: "flex flex-col sm:flex-row items-center justify-between gap-4 pt-3 px-2",
                                     children: [
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
                                             className: "text-xs text-slate-400 font-medium",
@@ -751,8 +751,18 @@ function LiveStreamsPage() {
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
-                                            className: "flex items-center gap-1.5",
+                                            className: "flex items-center gap-2",
                                             children: [
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                                    onClick: ()=>setCurrentPage(1),
+                                                    disabled: currentPage === 1,
+                                                    className: "px-3 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-700 transition-all cursor-pointer border border-slate-700",
+                                                    children: "First"
+                                                }, void 0, false, {
+                                                    fileName: "[project]/src/app/live-streams/page.tsx",
+                                                    lineNumber: 393,
+                                                    columnNumber: 19
+                                                }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                                     onClick: ()=>setCurrentPage((p)=>Math.max(p - 1, 1)),
                                                     disabled: currentPage === 1,
@@ -760,20 +770,29 @@ function LiveStreamsPage() {
                                                     children: "Previous"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                                    lineNumber: 393,
+                                                    lineNumber: 400,
                                                     columnNumber: 19
                                                 }, this),
-                                                Array.from({
-                                                    length: totalPages
-                                                }, (_, i)=>i + 1).map((page)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
-                                                        onClick: ()=>setCurrentPage(page),
-                                                        className: `w-9 h-9 rounded-xl font-bold text-xs transition-all cursor-pointer ${currentPage === page ? "bg-[#00a3da] text-white shadow-md" : "bg-slate-800 text-slate-300 hover:bg-slate-700 border border-slate-700"}`,
-                                                        children: page
-                                                    }, page, false, {
-                                                        fileName: "[project]/src/app/live-streams/page.tsx",
-                                                        lineNumber: 401,
-                                                        columnNumber: 21
-                                                    }, this)),
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                    className: "px-4 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs font-black text-white",
+                                                    children: [
+                                                        "Page ",
+                                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                            className: "text-[#00a3da]",
+                                                            children: currentPage
+                                                        }, void 0, false, {
+                                                            fileName: "[project]/src/app/live-streams/page.tsx",
+                                                            lineNumber: 409,
+                                                            columnNumber: 26
+                                                        }, this),
+                                                        " of ",
+                                                        totalPages
+                                                    ]
+                                                }, void 0, true, {
+                                                    fileName: "[project]/src/app/live-streams/page.tsx",
+                                                    lineNumber: 408,
+                                                    columnNumber: 19
+                                                }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
                                                     onClick: ()=>setCurrentPage((p)=>Math.min(p + 1, totalPages)),
                                                     disabled: currentPage === totalPages,
@@ -781,7 +800,17 @@ function LiveStreamsPage() {
                                                     children: "Next"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                                    lineNumber: 413,
+                                                    lineNumber: 412,
+                                                    columnNumber: 19
+                                                }, this),
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                                    onClick: ()=>setCurrentPage(totalPages),
+                                                    disabled: currentPage === totalPages,
+                                                    className: "px-3 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-700 transition-all cursor-pointer border border-slate-700",
+                                                    children: "Last"
+                                                }, void 0, false, {
+                                                    fileName: "[project]/src/app/live-streams/page.tsx",
+                                                    lineNumber: 419,
                                                     columnNumber: 19
                                                 }, this)
                                             ]
@@ -828,7 +857,7 @@ function LiveStreamsPage() {
                                             children: "MEDIA MTX STREAM SYNC"
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 433,
+                                            lineNumber: 439,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h3", {
@@ -836,13 +865,13 @@ function LiveStreamsPage() {
                                             children: editingChannelId ? "Edit IPTV Channel" : "Add New IPTV Channel"
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 436,
+                                            lineNumber: 442,
                                             columnNumber: 17
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                    lineNumber: 432,
+                                    lineNumber: 438,
                                     columnNumber: 15
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -851,13 +880,13 @@ function LiveStreamsPage() {
                                     children: "✕"
                                 }, void 0, false, {
                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                    lineNumber: 440,
+                                    lineNumber: 446,
                                     columnNumber: 15
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/app/live-streams/page.tsx",
-                            lineNumber: 431,
+                            lineNumber: 437,
                             columnNumber: 13
                         }, this),
                         errorMsg && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -865,7 +894,7 @@ function LiveStreamsPage() {
                             children: errorMsg
                         }, void 0, false, {
                             fileName: "[project]/src/app/live-streams/page.tsx",
-                            lineNumber: 449,
+                            lineNumber: 455,
                             columnNumber: 15
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("form", {
@@ -883,13 +912,13 @@ function LiveStreamsPage() {
                                                     children: "*"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                                    lineNumber: 457,
+                                                    lineNumber: 463,
                                                     columnNumber: 32
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 456,
+                                            lineNumber: 462,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -906,13 +935,13 @@ function LiveStreamsPage() {
                                             className: "w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-bold focus:outline-none focus:ring-2 focus:ring-[#00a3da]"
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 459,
+                                            lineNumber: 465,
                                             columnNumber: 17
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                    lineNumber: 455,
+                                    lineNumber: 461,
                                     columnNumber: 15
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -929,13 +958,13 @@ function LiveStreamsPage() {
                                                             children: "*"
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                                            lineNumber: 477,
+                                                            lineNumber: 483,
                                                             columnNumber: 40
                                                         }, this)
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                                    lineNumber: 476,
+                                                    lineNumber: 482,
                                                     columnNumber: 19
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -947,13 +976,13 @@ function LiveStreamsPage() {
                                                     className: "w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono text-white font-bold focus:outline-none focus:ring-2 focus:ring-[#00a3da]"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                                    lineNumber: 479,
+                                                    lineNumber: 485,
                                                     columnNumber: 19
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 475,
+                                            lineNumber: 481,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -970,13 +999,13 @@ function LiveStreamsPage() {
                                                                     children: "*"
                                                                 }, void 0, false, {
                                                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                                                    lineNumber: 491,
+                                                                    lineNumber: 497,
                                                                     columnNumber: 32
                                                                 }, this)
                                                             ]
                                                         }, void 0, true, {
                                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                                            lineNumber: 490,
+                                                            lineNumber: 496,
                                                             columnNumber: 21
                                                         }, this),
                                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -986,13 +1015,13 @@ function LiveStreamsPage() {
                                                             children: "+ Add New"
                                                         }, void 0, false, {
                                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                                            lineNumber: 493,
+                                                            lineNumber: 499,
                                                             columnNumber: 21
                                                         }, this)
                                                     ]
                                                 }, void 0, true, {
                                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                                    lineNumber: 489,
+                                                    lineNumber: 495,
                                                     columnNumber: 19
                                                 }, this),
                                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("select", {
@@ -1004,24 +1033,24 @@ function LiveStreamsPage() {
                                                             children: cat.name
                                                         }, cat.id || cat.name, false, {
                                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                                            lineNumber: 507,
+                                                            lineNumber: 513,
                                                             columnNumber: 23
                                                         }, this))
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                                    lineNumber: 501,
+                                                    lineNumber: 507,
                                                     columnNumber: 19
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 488,
+                                            lineNumber: 494,
                                             columnNumber: 17
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                    lineNumber: 474,
+                                    lineNumber: 480,
                                     columnNumber: 15
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1035,13 +1064,13 @@ function LiveStreamsPage() {
                                                     children: "*"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                                    lineNumber: 517,
+                                                    lineNumber: 523,
                                                     columnNumber: 54
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 516,
+                                            lineNumber: 522,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -1053,13 +1082,13 @@ function LiveStreamsPage() {
                                             className: "w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono text-white font-bold focus:outline-none focus:ring-2 focus:ring-[#00a3da]"
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 519,
+                                            lineNumber: 525,
                                             columnNumber: 17
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                    lineNumber: 515,
+                                    lineNumber: 521,
                                     columnNumber: 15
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1069,7 +1098,7 @@ function LiveStreamsPage() {
                                             children: "Channel Logo URL (Optional)"
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 530,
+                                            lineNumber: 536,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -1080,13 +1109,13 @@ function LiveStreamsPage() {
                                             className: "w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-mono focus:outline-none focus:ring-2 focus:ring-[#00a3da]"
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 533,
+                                            lineNumber: 539,
                                             columnNumber: 17
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                    lineNumber: 529,
+                                    lineNumber: 535,
                                     columnNumber: 15
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1096,7 +1125,7 @@ function LiveStreamsPage() {
                                             children: "Bitrate / Codec"
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 543,
+                                            lineNumber: 549,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
@@ -1107,13 +1136,13 @@ function LiveStreamsPage() {
                                             className: "w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono text-white font-bold focus:outline-none focus:ring-2 focus:ring-[#00a3da]"
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 546,
+                                            lineNumber: 552,
                                             columnNumber: 17
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                    lineNumber: 542,
+                                    lineNumber: 548,
                                     columnNumber: 15
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1126,7 +1155,7 @@ function LiveStreamsPage() {
                                             children: "Cancel"
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 556,
+                                            lineNumber: 562,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1135,30 +1164,30 @@ function LiveStreamsPage() {
                                             children: editingChannelId ? "Update & Sync Stream" : "Save & Sync with MediaMTX"
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 563,
+                                            lineNumber: 569,
                                             columnNumber: 17
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                    lineNumber: 555,
+                                    lineNumber: 561,
                                     columnNumber: 15
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/app/live-streams/page.tsx",
-                            lineNumber: 454,
+                            lineNumber: 460,
                             columnNumber: 13
                         }, this)
                     ]
                 }, void 0, true, {
                     fileName: "[project]/src/app/live-streams/page.tsx",
-                    lineNumber: 430,
+                    lineNumber: 436,
                     columnNumber: 11
                 }, this)
             }, void 0, false, {
                 fileName: "[project]/src/app/live-streams/page.tsx",
-                lineNumber: 429,
+                lineNumber: 435,
                 columnNumber: 9
             }, this),
             isM3uModalOpen && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1176,7 +1205,7 @@ function LiveStreamsPage() {
                                             children: "BULK M3U PLAYLIST INGESTION"
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 581,
+                                            lineNumber: 587,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h3", {
@@ -1184,13 +1213,13 @@ function LiveStreamsPage() {
                                             children: "Import Channels from M3U"
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 584,
+                                            lineNumber: 590,
                                             columnNumber: 17
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                    lineNumber: 580,
+                                    lineNumber: 586,
                                     columnNumber: 15
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1199,13 +1228,13 @@ function LiveStreamsPage() {
                                     children: "✕"
                                 }, void 0, false, {
                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                    lineNumber: 586,
+                                    lineNumber: 592,
                                     columnNumber: 15
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/app/live-streams/page.tsx",
-                            lineNumber: 579,
+                            lineNumber: 585,
                             columnNumber: 13
                         }, this),
                         m3uSuccessMsg && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1213,7 +1242,7 @@ function LiveStreamsPage() {
                             children: m3uSuccessMsg
                         }, void 0, false, {
                             fileName: "[project]/src/app/live-streams/page.tsx",
-                            lineNumber: 595,
+                            lineNumber: 601,
                             columnNumber: 15
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("form", {
@@ -1231,13 +1260,13 @@ function LiveStreamsPage() {
                                                     children: "*"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                                    lineNumber: 603,
+                                                    lineNumber: 609,
                                                     columnNumber: 47
                                                 }, this)
                                             ]
                                         }, void 0, true, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 602,
+                                            lineNumber: 608,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("textarea", {
@@ -1249,7 +1278,7 @@ function LiveStreamsPage() {
                                             className: "w-full px-4 py-3 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#00a3da]"
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 605,
+                                            lineNumber: 611,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
@@ -1257,13 +1286,13 @@ function LiveStreamsPage() {
                                             children: "Automatically parses #EXTINF metadata (names, logos, categories) and stream URLs."
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 613,
+                                            lineNumber: 619,
                                             columnNumber: 17
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                    lineNumber: 601,
+                                    lineNumber: 607,
                                     columnNumber: 15
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1276,7 +1305,7 @@ function LiveStreamsPage() {
                                             children: "Cancel"
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 619,
+                                            lineNumber: 625,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1286,30 +1315,30 @@ function LiveStreamsPage() {
                                             children: m3uLoading ? "Importing Channels..." : "Import & Sync All Channels"
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 626,
+                                            lineNumber: 632,
                                             columnNumber: 17
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                    lineNumber: 618,
+                                    lineNumber: 624,
                                     columnNumber: 15
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/app/live-streams/page.tsx",
-                            lineNumber: 600,
+                            lineNumber: 606,
                             columnNumber: 13
                         }, this)
                     ]
                 }, void 0, true, {
                     fileName: "[project]/src/app/live-streams/page.tsx",
-                    lineNumber: 578,
+                    lineNumber: 584,
                     columnNumber: 11
                 }, this)
             }, void 0, false, {
                 fileName: "[project]/src/app/live-streams/page.tsx",
-                lineNumber: 577,
+                lineNumber: 583,
                 columnNumber: 9
             }, this),
             isCategoryModalOpen && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1327,7 +1356,7 @@ function LiveStreamsPage() {
                                             children: "DATABASE CATEGORIES"
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 645,
+                                            lineNumber: 651,
                                             columnNumber: 17
                                         }, this),
                                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("h3", {
@@ -1335,13 +1364,13 @@ function LiveStreamsPage() {
                                             children: "Manage IPTV Categories"
                                         }, void 0, false, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 648,
+                                            lineNumber: 654,
                                             columnNumber: 17
                                         }, this)
                                     ]
                                 }, void 0, true, {
                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                    lineNumber: 644,
+                                    lineNumber: 650,
                                     columnNumber: 15
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1350,13 +1379,13 @@ function LiveStreamsPage() {
                                     children: "✕"
                                 }, void 0, false, {
                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                    lineNumber: 650,
+                                    lineNumber: 656,
                                     columnNumber: 15
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/app/live-streams/page.tsx",
-                            lineNumber: 643,
+                            lineNumber: 649,
                             columnNumber: 13
                         }, this),
                         catError && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1364,7 +1393,7 @@ function LiveStreamsPage() {
                             children: catError
                         }, void 0, false, {
                             fileName: "[project]/src/app/live-streams/page.tsx",
-                            lineNumber: 659,
+                            lineNumber: 665,
                             columnNumber: 15
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("form", {
@@ -1381,13 +1410,13 @@ function LiveStreamsPage() {
                                                 children: "*"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/app/live-streams/page.tsx",
-                                                lineNumber: 667,
+                                                lineNumber: 673,
                                                 columnNumber: 37
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/app/live-streams/page.tsx",
-                                        lineNumber: 666,
+                                        lineNumber: 672,
                                         columnNumber: 17
                                     }, this),
                                     /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1402,7 +1431,7 @@ function LiveStreamsPage() {
                                                 className: "flex-1 px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-bold focus:outline-none focus:ring-2 focus:ring-[#00a3da]"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/app/live-streams/page.tsx",
-                                                lineNumber: 670,
+                                                lineNumber: 676,
                                                 columnNumber: 19
                                             }, this),
                                             /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1411,24 +1440,24 @@ function LiveStreamsPage() {
                                                 children: "Add"
                                             }, void 0, false, {
                                                 fileName: "[project]/src/app/live-streams/page.tsx",
-                                                lineNumber: 678,
+                                                lineNumber: 684,
                                                 columnNumber: 19
                                             }, this)
                                         ]
                                     }, void 0, true, {
                                         fileName: "[project]/src/app/live-streams/page.tsx",
-                                        lineNumber: 669,
+                                        lineNumber: 675,
                                         columnNumber: 17
                                     }, this)
                                 ]
                             }, void 0, true, {
                                 fileName: "[project]/src/app/live-streams/page.tsx",
-                                lineNumber: 665,
+                                lineNumber: 671,
                                 columnNumber: 15
                             }, this)
                         }, void 0, false, {
                             fileName: "[project]/src/app/live-streams/page.tsx",
-                            lineNumber: 664,
+                            lineNumber: 670,
                             columnNumber: 13
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1439,7 +1468,7 @@ function LiveStreamsPage() {
                                     children: "Existing Database Categories"
                                 }, void 0, false, {
                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                    lineNumber: 689,
+                                    lineNumber: 695,
                                     columnNumber: 15
                                 }, this),
                                 /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1452,7 +1481,7 @@ function LiveStreamsPage() {
                                                     children: cat.name
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                                    lineNumber: 693,
+                                                    lineNumber: 699,
                                                     columnNumber: 21
                                                 }, this),
                                                 cat.id && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
@@ -1461,24 +1490,24 @@ function LiveStreamsPage() {
                                                     children: "Delete"
                                                 }, void 0, false, {
                                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                                    lineNumber: 695,
+                                                    lineNumber: 701,
                                                     columnNumber: 23
                                                 }, this)
                                             ]
                                         }, cat.id || cat.name, true, {
                                             fileName: "[project]/src/app/live-streams/page.tsx",
-                                            lineNumber: 692,
+                                            lineNumber: 698,
                                             columnNumber: 19
                                         }, this))
                                 }, void 0, false, {
                                     fileName: "[project]/src/app/live-streams/page.tsx",
-                                    lineNumber: 690,
+                                    lineNumber: 696,
                                     columnNumber: 15
                                 }, this)
                             ]
                         }, void 0, true, {
                             fileName: "[project]/src/app/live-streams/page.tsx",
-                            lineNumber: 688,
+                            lineNumber: 694,
                             columnNumber: 13
                         }, this),
                         /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$compiled$2f$react$2f$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
@@ -1490,23 +1519,23 @@ function LiveStreamsPage() {
                                 children: "Done"
                             }, void 0, false, {
                                 fileName: "[project]/src/app/live-streams/page.tsx",
-                                lineNumber: 708,
+                                lineNumber: 714,
                                 columnNumber: 15
                             }, this)
                         }, void 0, false, {
                             fileName: "[project]/src/app/live-streams/page.tsx",
-                            lineNumber: 707,
+                            lineNumber: 713,
                             columnNumber: 13
                         }, this)
                     ]
                 }, void 0, true, {
                     fileName: "[project]/src/app/live-streams/page.tsx",
-                    lineNumber: 642,
+                    lineNumber: 648,
                     columnNumber: 11
                 }, this)
             }, void 0, false, {
                 fileName: "[project]/src/app/live-streams/page.tsx",
-                lineNumber: 641,
+                lineNumber: 647,
                 columnNumber: 9
             }, this)
         ]
@@ -2282,19 +2311,26 @@ var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist
 // Change this to "live" when deploying to production, or "dev" for local testing.
 const CURRENT_ENVIRONMENT = "dev";
 const API_ENDPOINTS = {
-    dev: "http://localhost:8000/api/v1",
-    live: "https://backend.multicablebd.com/api/v1"
+    dev: "http://38.58.176.17:8000/api/v1",
+    live: "https://backend.proyazanmedia.com/api/v1"
 };
 const SITE_DOMAINS = {
     dev: "http://localhost:3000",
     live: "https://multicablebd.com"
+};
+const getApiUrl = ()=>{
+    if ("TURBOPACK compile-time truthy", 1) {
+        return "TURBOPACK compile-time value", "http://38.58.176.17:8000/api/v1";
+    }
+    //TURBOPACK unreachable
+    ;
 };
 const siteConfig = {
     name: "Proyazan Media",
     tagline: "Digital Streaming & IPTV Service",
     environment: CURRENT_ENVIRONMENT,
     domain: SITE_DOMAINS[CURRENT_ENVIRONMENT].replace(/\/$/, ""),
-    apiUrl: (("TURBOPACK compile-time value", "http://localhost:8000/api/v1") || API_ENDPOINTS[CURRENT_ENVIRONMENT]).replace(/\/$/, ""),
+    apiUrl: getApiUrl().replace(/\/$/, ""),
     payment: {
         paypalClientId: __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$build$2f$polyfills$2f$process$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"].env.NEXT_PUBLIC_PAYPAL_CLIENT_ID || "BAAlX6DOYwM-Po5tIczUvtNzfuKPW_sGvtquCgXmqCrLkd1CWBB4tMxsw-sOvCHF_AnxPTQOnzetX577kg",
         currency: "USD",
@@ -2354,7 +2390,7 @@ __turbopack_context__.s([
 var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$build$2f$polyfills$2f$process$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__ = /*#__PURE__*/ __turbopack_context__.i("[project]/node_modules/next/dist/build/polyfills/process.js [app-client] (ecmascript)");
 var __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$utils$2f$googleAuth$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/src/utils/googleAuth.ts [app-client] (ecmascript)");
 ;
-const API_BASE_URL = ("TURBOPACK compile-time value", "http://localhost:8000/api/v1") || "http://localhost:8000/api/v1";
+const API_BASE_URL = ("TURBOPACK compile-time value", "http://38.58.176.17:8000/api/v1") || "http://localhost:8000/api/v1";
 const ADMIN_EMAILS = [
     "admin@multicablebd.com",
     "mdtaizulislam50@gmail.com"

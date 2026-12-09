@@ -1997,19 +1997,26 @@ var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist
 // Change this to "live" when deploying to production, or "dev" for local testing.
 const CURRENT_ENVIRONMENT = "dev";
 const API_ENDPOINTS = {
-    dev: "http://localhost:8000/api/v1",
-    live: "https://backend.multicablebd.com/api/v1"
+    dev: "http://38.58.176.17:8000/api/v1",
+    live: "https://backend.proyazanmedia.com/api/v1"
 };
 const SITE_DOMAINS = {
     dev: "http://localhost:3000",
     live: "https://multicablebd.com"
+};
+const getApiUrl = ()=>{
+    if ("TURBOPACK compile-time truthy", 1) {
+        return "TURBOPACK compile-time value", "http://38.58.176.17:8000/api/v1";
+    }
+    //TURBOPACK unreachable
+    ;
 };
 const siteConfig = {
     name: "Proyazan Media",
     tagline: "Digital Streaming & IPTV Service",
     environment: CURRENT_ENVIRONMENT,
     domain: SITE_DOMAINS[CURRENT_ENVIRONMENT].replace(/\/$/, ""),
-    apiUrl: (("TURBOPACK compile-time value", "http://localhost:8000/api/v1") || API_ENDPOINTS[CURRENT_ENVIRONMENT]).replace(/\/$/, ""),
+    apiUrl: getApiUrl().replace(/\/$/, ""),
     payment: {
         paypalClientId: __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$build$2f$polyfills$2f$process$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__["default"].env.NEXT_PUBLIC_PAYPAL_CLIENT_ID || "BAAlX6DOYwM-Po5tIczUvtNzfuKPW_sGvtquCgXmqCrLkd1CWBB4tMxsw-sOvCHF_AnxPTQOnzetX577kg",
         currency: "USD",
@@ -2069,7 +2076,7 @@ __turbopack_context__.s([
 var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$build$2f$polyfills$2f$process$2e$js__$5b$app$2d$client$5d$__$28$ecmascript$29$__ = /*#__PURE__*/ __turbopack_context__.i("[project]/node_modules/next/dist/build/polyfills/process.js [app-client] (ecmascript)");
 var __TURBOPACK__imported__module__$5b$project$5d2f$src$2f$utils$2f$googleAuth$2e$ts__$5b$app$2d$client$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/src/utils/googleAuth.ts [app-client] (ecmascript)");
 ;
-const API_BASE_URL = ("TURBOPACK compile-time value", "http://localhost:8000/api/v1") || "http://localhost:8000/api/v1";
+const API_BASE_URL = ("TURBOPACK compile-time value", "http://38.58.176.17:8000/api/v1") || "http://localhost:8000/api/v1";
 const ADMIN_EMAILS = [
     "admin@multicablebd.com",
     "mdtaizulislam50@gmail.com"

@@ -2,16 +2,16 @@
 // ENVIRONMENT FLAVOR SWITCH: "dev" or "live"
 // ==========================================
 // Change this to "live" when deploying to production, or "dev" for local testing.
-const CURRENT_ENVIRONMENT: "dev" | "live" = "dev";
+const CURRENT_ENVIRONMENT: "dev" | "live" = "live";
 
 const API_ENDPOINTS = {
   dev: "http://38.58.176.17:8000/api/v1",
-  live: "https://backend.proyazanmedia.com/api/v1",
+  live: "https://media.proyazan.com/api/v1",
 };
 
 const SITE_DOMAINS = {
   dev: "http://localhost:3000",
-  live: "https://multicablebd.com",
+  live: "https://media.proyazan.com",
 };
 
 const getApiUrl = () => {
