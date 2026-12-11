@@ -46,7 +46,7 @@ export default function LoginPage() {
     const isAdmin = userProfile?.is_admin === true;
 
     if (isAdmin) {
-      router.push("/admin");
+      window.location.href = "https://adminmedia.proyazan.com";
     } else {
       router.push("/dashboard");
     }

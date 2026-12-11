@@ -253,7 +253,7 @@ export default function Navbar({ cartCount = 0, isScrolled = false }: NavbarProp
 
               {/* Dynamic User Profile / Account Button */}
               <Link
-                href={user ? (user.is_admin ? "/admin" : "/dashboard") : "/login"}
+                href={user ? (user.is_admin ? "https://adminmedia.proyazan.com" : "/dashboard") : "/login"}
                 aria-label="User Account"
                 className={`relative w-10 h-10 rounded-full flex items-center justify-center overflow-hidden transition-all border ${
                   user
