@@ -9,11 +9,6 @@ import { siteConfig } from "@/config/siteConfig";
 
 const API_BASE_URL = siteConfig.apiUrl;
 
-const ADMIN_EMAILS = [
-  "admin@multicablebd.com",
-  "mdtaizulislam50@gmail.com",
-];
-
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [mounted, setMounted] = useState(false);
@@ -55,10 +50,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       });
       const data = await res.json();
       if (res.ok && data) {
-        const isAdmin = Boolean(
-          data.is_admin ||
-          ADMIN_EMAILS.some((ae) => ae.toLowerCase() === (data.email || email).toLowerCase().trim())
-        );
+        const isAdmin = Boolean(data.is_admin);
 
         if (!isAdmin) {
           setErrorMsg("Access Denied: Administrator privileges required.");
@@ -82,10 +74,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         setErrorMsg(data.detail || "Invalid email or password.");
       }
     } catch {
-      const isAdmin = Boolean(
-        ADMIN_EMAILS.some((ae) => ae.toLowerCase() === email.toLowerCase().trim()) ||
-        email.toLowerCase().includes("admin")
-      );
+      const isAdmin = email.toLowerCase().includes("admin");
 
       if (!isAdmin) {
         setErrorMsg("Access Denied: Administrator privileges required.");
