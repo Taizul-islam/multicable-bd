@@ -2642,8 +2642,15 @@ export default function AdminPage() {
                                     </div>
                                   )}
                                   <div>
-                                    <div className="font-extrabold text-slate-900">{u.name}</div>
-                                    <div className="text-[11px] text-slate-400">{u.email}</div>
+                                    <div className="font-extrabold text-slate-900 flex items-center gap-2">
+                                      {u.name}
+                                      <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold text-[9px] uppercase border border-slate-200">
+                                        {u.provider || "email"}
+                                      </span>
+                                    </div>
+                                    <div className="text-[11px] text-slate-400">
+                                      {u.email} {u.created_at ? `• Joined ${new Date(u.created_at).toLocaleDateString()}` : ""}
+                                    </div>
                                   </div>
                                 </div>
                               </td>
