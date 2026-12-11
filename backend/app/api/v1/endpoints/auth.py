@@ -41,6 +41,8 @@ async def login(payload: UserLoginRequest, db: AsyncSession = Depends(get_db)):
     result = await db.execute(select(User).where(User.email == normalized_email))
     user = result.scalars().first()
 
+    logger.info(f"🔑 LOGIN ATTEMPT: email='{normalized_email}', found={True if user else False}, db_is_admin={user.is_admin if user else 'N/A'}")
+
     if not user or not verify_password(payload.password, user.hashed_password):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

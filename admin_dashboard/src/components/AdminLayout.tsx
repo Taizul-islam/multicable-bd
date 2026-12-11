@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { getCurrentUser, setCurrentUser, setAuthToken } from "@/utils/googleAuth";
+import { getCurrentUser, setCurrentUser, setAuthToken, clearCurrentUser } from "@/utils/googleAuth";
 import { siteConfig } from "@/config/siteConfig";
 
 const API_BASE_URL = siteConfig.apiUrl;
@@ -23,8 +23,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   useEffect(() => {
     setMounted(true);
     const user = getCurrentUser();
+    console.log("🔒 ADMIN AUTH CHECK: stored user =", user);
     const devAdmin = typeof window !== "undefined" && localStorage.getItem("tbox_dev_admin") === "true";
-    if ((user && user.is_admin) || devAdmin) {
+    if (user && user.is_admin) {
+      console.log("✅ Admin session restored successfully.");
+      setIsLoggedIn(true);
+    } else if (user && !user.is_admin) {
+      console.log("❌ Stored user is NOT an admin. Clearing session.");
+      clearCurrentUser();
+    } else if (devAdmin) {
       setIsLoggedIn(true);
     }
 
@@ -43,14 +50,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     setErrorMsg(null);
     setLoading(true);
     try {
+      console.log("🔑 FRONTEND LOGIN ATTEMPT for email:", email);
       const res = await fetch(`${API_BASE_URL}/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
       });
       const data = await res.json();
+      console.log("🔑 FRONTEND LOGIN RESPONSE:", data);
       if (res.ok && data) {
         const isAdmin = Boolean(data.is_admin);
+        console.log("🛡️ IS_ADMIN CHECK:", isAdmin);
 
         if (!isAdmin) {
           setErrorMsg("Access Denied: Administrator privileges required.");
