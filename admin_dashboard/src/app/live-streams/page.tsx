@@ -267,10 +267,11 @@ export default function LiveStreamsPage() {
 
   return (
     <AdminLayout>
-      <div className="space-y-6 animate-fade-in">
-        <div className="rounded-3xl bg-[#111c2e] border border-slate-800/80 p-6 sm:p-8 space-y-6 shadow-xl">
+      <div className="space-y-6 animate-fade-in pb-12">
+        {/* Sticky Top Section */}
+        <div className="sticky top-0 z-20 bg-[#0c1826]/95 backdrop-blur-md pt-2 pb-5 space-y-4 border-b border-slate-800/80 px-2">
           {/* Header */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800/80">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h3 className="text-xl font-black text-white tracking-tight flex items-center gap-2">
                 <span>📡</span> Live Streams Management
@@ -327,11 +328,14 @@ export default function LiveStreamsPage() {
               </select>
             </div>
 
-            <div className="text-xs font-bold text-slate-400">
+            <div className="text-xs font-bold text-slate-400 px-2">
               Showing <span className="text-[#00a3da]">{filteredChannels.length}</span> of {channels.length} channels
             </div>
           </div>
+        </div>
 
+        {/* Content Area */}
+        <div className="px-2">
           {loading ? (
             <div className="py-24 text-center">
               <div className="w-10 h-10 border-4 border-[#00a3da] border-t-transparent rounded-full animate-spin mx-auto shadow-lg" />
