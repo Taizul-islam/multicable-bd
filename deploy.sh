@@ -20,14 +20,14 @@ pm2 restart proyazan-backend || pm2 start .venv/bin/python --name "proyazan-back
 
 echo "🌐 [3/5] Rebuilding Customer Website..."
 cd ../website
-rm -rf .next
+rm -rf .next node_modules package-lock.json
 npm install
 npm run build
 pm2 restart proyazan-website || pm2 start npm --name "proyazan-website" -- start
 
 echo "🛡️ [4/5] Rebuilding Admin Dashboard..."
 cd ../admin_dashboard
-rm -rf .next
+rm -rf .next node_modules package-lock.json
 npm install
 npm run build
 pm2 restart proyazan-admin || pm2 start npm --name "proyazan-admin" -- start -- -p 3001
