@@ -13,7 +13,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const pathname = usePathname();
   const [mounted, setMounted] = useState(false);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [email, setEmail] = useState("mdtaizulislam50@gmail.com");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -73,23 +73,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       } else {
         setErrorMsg(data.detail || "Invalid email or password.");
       }
-    } catch {
-      const isAdmin = email.toLowerCase().includes("admin");
-
-      if (!isAdmin) {
-        setErrorMsg("Access Denied: Administrator privileges required.");
-        setLoading(false);
-        return;
-      }
-
-      setCurrentUser({
-        name: "Super Admin",
-        email: email,
-        picture: null,
-        provider: "email",
-        is_admin: true,
-      });
-      setIsLoggedIn(true);
+    } catch (err: any) {
+      setErrorMsg(err?.message || "Failed to connect to backend server. Please ensure backend is running.");
+      setLoading(false);
     } finally {
       setLoading(false);
     }
