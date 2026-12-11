@@ -16,6 +16,7 @@ export default function LiveStreamsPage() {
   const [isM3uModalOpen, setIsM3uModalOpen] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("All");
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 6;
 
@@ -44,7 +45,7 @@ export default function LiveStreamsPage() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchQuery]);
+  }, [searchQuery, selectedCategory]);
 
   const fetchChannels = async () => {
     setLoading(true);
@@ -249,11 +250,15 @@ export default function LiveStreamsPage() {
     setChannels((prev) => prev.filter((c) => c.id !== id));
   };
 
-  const filteredChannels = channels.filter((ch) =>
-    ch.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    ch.slug.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    ch.category.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const filteredChannels = channels.filter((ch) => {
+    const matchesSearch =
+      ch.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      ch.slug.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      ch.category.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesCategory =
+      selectedCategory === "All" || ch.category.toLowerCase() === selectedCategory.toLowerCase();
+    return matchesSearch && matchesCategory;
+  });
 
   const totalPages = Math.ceil(filteredChannels.length / itemsPerPage) || 1;
   const startIndex = (currentPage - 1) * itemsPerPage;
@@ -293,18 +298,34 @@ export default function LiveStreamsPage() {
             </div>
           </div>
 
-          {/* Search Bar & Stats */}
+          {/* Search Bar & Category Filter */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="relative w-full sm:w-80">
-              <input
-                type="text"
-                placeholder="Search channels by name, slug..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-xs font-medium text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#00a3da]"
-              />
-              <svg className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+            <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
+              <div className="relative w-full sm:w-80">
+                <input
+                  type="text"
+                  placeholder="Search channels by name, slug..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-xs font-medium text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#00a3da]"
+                />
+                <svg className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+              </div>
+
+              <select
+                value={selectedCategory}
+                onChange={(e) => setSelectedCategory(e.target.value)}
+                className="w-full sm:w-48 px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700 text-xs text-white font-bold focus:outline-none focus:ring-2 focus:ring-[#00a3da]"
+              >
+                <option value="All">All Categories</option>
+                {categories.map((cat) => (
+                  <option key={cat.id || cat.name} value={cat.name}>
+                    {cat.name}
+                  </option>
+                ))}
+              </select>
             </div>
+
             <div className="text-xs font-bold text-slate-400">
               Showing <span className="text-[#00a3da]">{filteredChannels.length}</span> of {channels.length} channels
             </div>
@@ -316,13 +337,13 @@ export default function LiveStreamsPage() {
             </div>
           ) : filteredChannels.length === 0 ? (
             <div className="py-20 text-center text-slate-400 font-bold text-xs uppercase tracking-widest space-y-3">
-              <div>No IPTV channels found matching &quot;{searchQuery}&quot;.</div>
-              {searchQuery && (
+              <div>No IPTV channels found matching &quot;{searchQuery}&quot; {selectedCategory !== "All" ? `in category "${selectedCategory}"` : ""}.</div>
+              {(searchQuery || selectedCategory !== "All") && (
                 <button
-                  onClick={() => setSearchQuery("")}
+                  onClick={() => { setSearchQuery(""); setSelectedCategory("All"); }}
                   className="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 font-bold text-xs uppercase cursor-pointer"
                 >
-                  Clear Search
+                  Clear Filters
                 </button>
               )}
             </div>
@@ -668,27 +689,7 @@ export default function LiveStreamsPage() {
             )}
 
             <form onSubmit={handleCreateCategory} className="space-y-4">
-              <div>
-                <label className="block text-xs font-extrabold text-slate-400 uppercase tracking-wider mb-1">
-                  New Category Name <span className="text-rose-500">*</span>
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Bangla, Islamic, Documentary..."
-                    value={newCatName}
-                    onChange={(e) => setNewCatName(e.target.value)}
-                    className="flex-1 px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-bold focus:outline-none focus:ring-2 focus:ring-[#00a3da]"
-                  />
-                  <button
-                    type="submit"
-                    className="px-4 py-2.5 rounded-xl bg-[#00a3da] hover:bg-[#0082b0] text-white font-black text-xs uppercase tracking-wider transition-all cursor-pointer shrink-0"
-                  >
-                    Add
-                  </button>
-                </div>
-              </div>
+              ↓
             </form>
 
             <div className="space-y-2 pt-2 border-t border-slate-800">
