@@ -78,6 +78,12 @@
       "namedRegex": "^/subscriptions(?:/)?$"
     },
     {
+      "page": "/users",
+      "regex": "^/users(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/users(?:/)?$"
+    },
+    {
       "page": "/vod",
       "regex": "^/vod(?:/)?$",
       "routeKeys": {},

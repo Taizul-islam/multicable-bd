@@ -7,6 +7,7 @@
   "/page": "/",
   "/resellers/page": "/resellers",
   "/subscriptions/page": "/subscriptions",
+  "/users/page": "/users",
   "/vod/page": "/vod",
   "/servers/page": "/servers"
 }
