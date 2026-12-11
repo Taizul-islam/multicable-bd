@@ -1,8 +1,10 @@
 #!/bin/bash
 set -e
+chmod +x deploy-*.sh 2>/dev/null || true
 echo "🚀 [BACKEND] Pulling latest changes from GitHub..."
 git stash
 git pull origin main
+chmod +x deploy-*.sh 2>/dev/null || true
 
 echo "🐍 [BACKEND] Updating Python dependencies & restarting..."
 cd backend
