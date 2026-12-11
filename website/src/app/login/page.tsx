@@ -43,13 +43,7 @@ export default function LoginPage() {
   }, []);
 
   const handleAuthSuccessRedirect = (userProfile?: { is_admin?: boolean; email?: string }) => {
-    const isAdmin = userProfile?.is_admin === true;
-
-    if (isAdmin) {
-      window.location.href = "https://adminmedia.proyazan.com";
-    } else {
-      router.push("/dashboard");
-    }
+    router.push("/dashboard");
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
