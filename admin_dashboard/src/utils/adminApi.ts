@@ -19,6 +19,8 @@ const fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Resp
   });
 };
 
+export { fetch };
+
 export interface AdminStats {
   total_users: int;
   active_users: int;

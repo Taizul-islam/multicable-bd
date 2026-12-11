@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Image from "next/image";
 import AdminLayout from "@/components/AdminLayout";
 import { siteConfig } from "@/config/siteConfig";
+import { fetch } from "@/utils/adminApi";
 
 const API_BASE_URL = siteConfig.apiUrl;
 

@@ -8,7 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_db
 from app.models import User, UserSubscription, Plan, UserDeviceSession
-from app.core.security import hash_password, verify_password
+from app.core.security import hash_password, verify_password, create_access_token
 from app.core.email import send_reset_password_email, send_welcome_email
 
 logger = logging.getLogger("uvicorn")
@@ -29,8 +29,6 @@ from app.schemas.user import (
 
 router = APIRouter()
 
-ADMIN_EMAILS = {"admin@multicablebd.com", "mdtaizulislam50@gmail.com"}
-
 
 @router.post(
     "/login",
@@ -49,12 +47,6 @@ async def login(payload: UserLoginRequest, db: AsyncSession = Depends(get_db)):
             detail="Invalid email address or password.",
         )
 
-    # Auto-grant admin role for designated admin emails
-    if normalized_email in ADMIN_EMAILS and not user.is_admin:
-        user.is_admin = True
-        await db.commit()
-        await db.refresh(user)
-
     return UserProfileResponse(
         name=user.name,
         email=user.email,
@@ -63,7 +55,7 @@ async def login(payload: UserLoginRequest, db: AsyncSession = Depends(get_db)):
         provider=user.provider or "email",
         is_active=user.is_active,
         is_admin=user.is_admin,
-        access_token=f"async_token_{uuid.uuid4().hex[:12]}",
+        access_token=create_access_token({"sub": user.email, "is_admin": user.is_admin}),
     )
 
 
@@ -141,7 +133,7 @@ async def register(payload: UserRegisterRequest, db: AsyncSession = Depends(get_
         provider="email",
         is_active=new_user.is_active,
         is_admin=new_user.is_admin,
-        access_token=f"async_token_{uuid.uuid4().hex[:12]}",
+        access_token=create_access_token({"sub": new_user.email, "is_admin": new_user.is_admin}),
     )
 
 
@@ -157,7 +149,6 @@ async def social_login(payload: SocialLoginRequest, db: AsyncSession = Depends(g
 
     if not user:
         # Save new user from Google/Facebook into PostgreSQL database
-        is_admin = normalized_email in ADMIN_EMAILS
         user = User(
             name=payload.name.strip(),
             email=normalized_email,
@@ -166,7 +157,7 @@ async def social_login(payload: SocialLoginRequest, db: AsyncSession = Depends(g
             picture=payload.picture,
             provider=payload.provider,
             is_active=True,
-            is_admin=is_admin,
+            is_admin=False,
         )
         db.add(user)
         await db.commit()
@@ -175,15 +166,9 @@ async def social_login(payload: SocialLoginRequest, db: AsyncSession = Depends(g
         # Dispatch welcome & congratulations email with popular package
         await dispatch_welcome_email(db, user.email, user.name)
     else:
-        # Existing user -> sync picture & admin status if email matches admin list
-        updated = False
+        # Existing user -> sync picture
         if payload.picture and user.picture != payload.picture:
             user.picture = payload.picture
-            updated = True
-        if normalized_email in ADMIN_EMAILS and not user.is_admin:
-            user.is_admin = True
-            updated = True
-        if updated:
             await db.commit()
             await db.refresh(user)
 
@@ -195,7 +180,7 @@ async def social_login(payload: SocialLoginRequest, db: AsyncSession = Depends(g
         provider=user.provider or payload.provider,
         is_active=user.is_active,
         is_admin=user.is_admin,
-        access_token=f"social_token_{uuid.uuid4().hex[:12]}",
+        access_token=create_access_token({"sub": user.email, "is_admin": user.is_admin}),
     )
 
 

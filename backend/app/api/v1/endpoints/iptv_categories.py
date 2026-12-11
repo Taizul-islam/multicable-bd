@@ -7,7 +7,8 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
-from app.models.admin_models import IptvCategory
+from app.models import IptvCategory, User
+from app.core.security import get_current_admin_user
 
 logger = logging.getLogger("uvicorn")
 router = APIRouter()
@@ -45,7 +46,7 @@ async def get_iptv_categories(db: AsyncSession = Depends(get_db)):
 
 @router.post("", status_code=status.HTTP_201_CREATED, summary="Add IPTV Category")
 @router.post("/", status_code=status.HTTP_201_CREATED, summary="Add IPTV Category")
-async def create_iptv_category(payload: CreateIptvCategoryRequest, db: AsyncSession = Depends(get_db)):
+async def create_iptv_category(payload: CreateIptvCategoryRequest, db: AsyncSession = Depends(get_db), admin_user: User = Depends(get_current_admin_user)):
     name = payload.name.strip()
     if not name:
         raise HTTPException(status_code=400, detail="Category name cannot be empty.")
@@ -70,7 +71,7 @@ async def create_iptv_category(payload: CreateIptvCategoryRequest, db: AsyncSess
 
 @router.delete("/{category_id}", summary="Delete IPTV Category")
 @router.delete("/{category_id}/", summary="Delete IPTV Category")
-async def delete_iptv_category(category_id: int, db: AsyncSession = Depends(get_db)):
+async def delete_iptv_category(category_id: int, db: AsyncSession = Depends(get_db), admin_user: User = Depends(get_current_admin_user)):
     result = await db.execute(select(IptvCategory).where(IptvCategory.id == category_id))
     cat = result.scalars().first()
     if not cat:
