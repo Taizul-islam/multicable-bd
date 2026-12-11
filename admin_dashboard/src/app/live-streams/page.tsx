@@ -311,8 +311,11 @@ export default function LiveStreamsPage() {
           </div>
 
           {loading ? (
-            <div className="py-20 text-center text-slate-400 font-bold text-xs uppercase tracking-widest">
-              Loading IPTV channels from server...
+            <div className="py-24 text-center space-y-4">
+              <div className="w-10 h-10 border-4 border-[#00a3da] border-t-transparent rounded-full animate-spin mx-auto shadow-lg" />
+              <div className="text-xs font-black text-slate-200 uppercase tracking-widest">
+                Loading Broadcast Channels...
+              </div>
             </div>
           ) : filteredChannels.length === 0 ? (
             <div className="py-20 text-center text-slate-400 font-bold text-xs uppercase tracking-widest space-y-3">
