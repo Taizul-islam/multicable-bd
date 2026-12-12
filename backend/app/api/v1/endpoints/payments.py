@@ -351,10 +351,9 @@ async def activate_free_trial(
       raise HTTPException(status_code=404, detail=f"Plan ID {payload.plan_id} not found.")
 
     trial_days = plan.trial_days if plan.trial_days else 7
-    months = plan.duration_months or 1
 
     now = datetime.now(timezone.utc)
-    end_dt = now + timedelta(days=(months * 30) + trial_days)
+    end_dt = now + timedelta(days=trial_days)
 
     xtream_username = f"user{user.id}"
     xtream_password = f"{100000 + user.id}"
