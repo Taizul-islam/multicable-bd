@@ -388,7 +388,7 @@ async def get_user_active_subscription(
         auto_renew=sub.auto_renew if sub.auto_renew is not None else True,
         xtream_username=sub.xtream_username,
         xtream_password=sub.xtream_password,
-        server_url=sub.server_url or "https://orbixaio.com:443",
+        server_url=sub.server_url or "https://apimedia.proyazan.com",
         max_connections=sub.max_connections or devices_count,
         server_max_connections=devices_count,
     )

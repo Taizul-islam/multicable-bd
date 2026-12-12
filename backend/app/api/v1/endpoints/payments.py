@@ -272,10 +272,9 @@ async def capture_paypal_order(
     end_dt = now + timedelta(days=(months * 30) + trial_days)
     is_auto_renew = (payload.billing_type == "auto-renew")
 
-    import secrets
-    xtream_username = f"mc_{user.id}_{secrets.token_hex(3)}"
-    xtream_password = secrets.token_urlsafe(8)
-    server_url = "https://orbixaio.com:443"
+    xtream_username = f"user{user.id}"
+    xtream_password = f"{100000 + user.id}"
+    server_url = "https://apimedia.proyazan.com"
     max_connections = 1
 
     new_sub = UserSubscription(
@@ -357,10 +356,9 @@ async def activate_free_trial(
     now = datetime.now(timezone.utc)
     end_dt = now + timedelta(days=(months * 30) + trial_days)
 
-    import secrets
-    xtream_username = f"mc_{user.id}_{secrets.token_hex(3)}"
-    xtream_password = secrets.token_urlsafe(8)
-    server_url = "https://orbixaio.com:443"
+    xtream_username = f"user{user.id}"
+    xtream_password = f"{100000 + user.id}"
+    server_url = "https://apimedia.proyazan.com"
     max_connections = plan.devices_count or 1
 
     new_sub = UserSubscription(

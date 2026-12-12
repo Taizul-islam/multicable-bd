@@ -1122,11 +1122,11 @@ async def approve_subscription(sub_id: int, db: AsyncSession = Depends(get_db)):
     sub.status = "Active"
     sub.is_active = True
     if not sub.xtream_username:
-        sub.xtream_username = f"mc_{sub.user_id}_{secrets.token_hex(3)}"
+        sub.xtream_username = f"user{sub.user_id}"
     if not sub.xtream_password:
-        sub.xtream_password = secrets.token_urlsafe(8)
+        sub.xtream_password = f"{100000 + sub.user_id}"
     if not sub.server_url:
-        sub.server_url = "https://orbixaio.com:443"
+        sub.server_url = "https://apimedia.proyazan.com"
     if not sub.max_connections:
         sub.max_connections = sub.devices_count or 1
 
@@ -1196,10 +1196,9 @@ async def assign_user_subscription(
     now = datetime.now(timezone.utc)
     expiry = now + timedelta(days=30 * payload.duration_months)
 
-    import secrets
-    xtream_username = payload.xtream_username or f"mc_{payload.user_id}_{secrets.token_hex(3)}"
-    xtream_password = payload.xtream_password or secrets.token_urlsafe(8)
-    server_url = payload.server_url or "https://orbixaio.com:443"
+    xtream_username = payload.xtream_username or f"user{payload.user_id}"
+    xtream_password = payload.xtream_password or f"{100000 + payload.user_id}"
+    server_url = payload.server_url or "https://apimedia.proyazan.com"
     max_connections = payload.max_connections or plan.devices_count
 
     new_sub = UserSubscription(
