@@ -9,18 +9,46 @@ import Footer from "@/components/Footer";
 import FloatingActions from "@/components/FloatingActions";
 import LogoutModal from "@/components/LogoutModal";
 import UserSidebar from "@/components/UserSidebar";
+import { getCurrentUser, UserProfile } from "@/utils/googleAuth";
+import {
+  fetchUserActiveSubscription,
+  UserSubscriptionStatus,
+} from "@/utils/adminApi";
 
 export default function SubscriptionsPage() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
+  const [user, setUser] = useState<UserProfile>({
+    name: "Taizul Islam",
+    email: "mdtaizulislam50@gmail.com",
+    provider: "google",
+  });
+  const [subStatus, setSubStatus] = useState<UserSubscriptionStatus | null>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 30);
     };
     window.addEventListener("scroll", handleScroll);
+
+    const currentUser = getCurrentUser();
+    if (currentUser) {
+      setUser(currentUser);
+      loadSub(currentUser.email);
+    } else {
+      loadSub("mdtaizulislam50@gmail.com");
+    }
+
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  const loadSub = async (email: string) => {
+    setLoading(true);
+    const sub = await fetchUserActiveSubscription(email);
+    if (sub) setSubStatus(sub);
+    setLoading(false);
+  };
 
   return (
     <main className="min-h-screen flex flex-col bg-white">
@@ -121,11 +149,11 @@ export default function SubscriptionsPage() {
                       AUTO-RENEWING
                     </span>
                     <div className="text-3xl font-black text-emerald-400 my-1">
-                      0 <span className="text-slate-400 text-xs font-normal">/ 0 active</span>
+                      {subStatus?.has_active_subscription ? 1 : 0} <span className="text-slate-400 text-xs font-normal">/ {subStatus?.has_active_subscription ? 1 : 0} active</span>
                     </div>
                     <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider flex items-center gap-1 mt-2">
-                      <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
-                      <span>Manual Renewals</span>
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                      <span>{subStatus?.auto_renew ? "Auto-Renew ON" : "Manual Renewals"}</span>
                     </span>
                   </div>
 
@@ -175,9 +203,33 @@ export default function SubscriptionsPage() {
                 </div>
 
                 {/* Subscriptions Table Body */}
-                <div className="p-12 text-center text-slate-400 font-medium text-xs sm:text-sm">
-                  No active subscriptions found.
-                </div>
+                {loading ? (
+                  <div className="p-12 text-center text-slate-400 font-medium text-xs sm:text-sm">
+                    Loading subscription details...
+                  </div>
+                ) : !subStatus || !subStatus.has_active_subscription ? (
+                  <div className="p-12 text-center text-slate-400 font-medium text-xs sm:text-sm">
+                    No active subscriptions found.
+                  </div>
+                ) : (
+                  <div className="px-6 sm:px-8 py-6">
+                    <div className="grid grid-cols-12 gap-4 items-center text-xs sm:text-sm font-medium">
+                      <div className="col-span-1 font-mono text-slate-500">#{subStatus.subscription_id}</div>
+                      <div className="col-span-5 sm:col-span-4 font-black text-slate-900">{subStatus.plan_name}</div>
+                      <div className="col-span-3 font-mono text-slate-600 text-xs">
+                        {subStatus.start_date} → {subStatus.end_date}
+                      </div>
+                      <div className="col-span-2">
+                        <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 font-extrabold text-[10px] uppercase tracking-wider">
+                          {subStatus.status}
+                        </span>
+                      </div>
+                      <div className="col-span-1 sm:col-span-2 text-right">
+                        <span className="text-xs font-bold text-[#f58220]">Active</span>
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </div>
