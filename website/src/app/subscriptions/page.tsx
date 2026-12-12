@@ -50,6 +50,19 @@ export default function SubscriptionsPage() {
     setLoading(false);
   };
 
+  const formatDate = (dateStr?: string) => {
+    if (!dateStr) return "";
+    try {
+      return new Date(dateStr).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      });
+    } catch {
+      return dateStr.split("T")[0];
+    }
+  };
+
   return (
     <main className="min-h-screen flex flex-col bg-white">
       {/* Dynamic Header */}
@@ -216,8 +229,8 @@ export default function SubscriptionsPage() {
                     <div className="grid grid-cols-12 gap-4 items-center text-xs sm:text-sm font-medium">
                       <div className="col-span-1 font-mono text-slate-500">#{subStatus.subscription_id}</div>
                       <div className="col-span-5 sm:col-span-4 font-black text-slate-900">{subStatus.plan_name}</div>
-                      <div className="col-span-3 font-mono text-slate-600 text-xs">
-                        {subStatus.start_date} → {subStatus.end_date}
+                      <div className="col-span-3 font-semibold text-slate-700 text-xs">
+                        {formatDate(subStatus.start_date)} → {formatDate(subStatus.end_date)}
                       </div>
                       <div className="col-span-2">
                         <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700 font-extrabold text-[10px] uppercase tracking-wider">
