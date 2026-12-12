@@ -345,6 +345,15 @@ async def activate_free_trial(
       await db.commit()
       await db.refresh(user)
 
+    existing_sub_res = await db.execute(
+        select(UserSubscription).where(UserSubscription.user_id == user.id)
+    )
+    if existing_sub_res.scalars().first():
+      raise HTTPException(
+          status_code=status.HTTP_400_BAD_REQUEST,
+          detail="You have already claimed your free trial or have an existing subscription history.",
+      )
+
     plan_res = await db.execute(select(Plan).where(Plan.id == (payload.plan_id or 1)))
     plan = plan_res.scalars().first()
     if not plan:
