@@ -151,8 +151,29 @@ export default function DashboardPage() {
                 </p>
               </div>
 
-              {/* Expired / Inactive Subscription Warning Banner */}
-              {subStatus && (!subStatus.has_active_subscription || subStatus.status === "Expired") && (
+              {/* New User Welcome / Choose Plan Banner */}
+              {subStatus && (!subStatus.has_active_subscription && subStatus.status === "None") && (
+                <div className="rounded-3xl bg-gradient-to-r from-[#00a3da]/90 via-[#0082b4] to-[#f58220]/90 border border-cyan-500/30 p-6 text-white shadow-xl flex flex-col sm:flex-row items-center justify-between gap-4 animate-fade-in">
+                  <div className="flex items-center gap-4 text-center sm:text-left">
+                    <div className="w-12 h-12 rounded-2xl bg-white/15 flex items-center justify-center shrink-0 text-2xl">
+                      🚀
+                    </div>
+                    <div>
+                      <h4 className="text-base font-black text-white">Welcome to Proyazan Media!</h4>
+                      <p className="text-xs text-cyan-100 mt-0.5">Explore our streaming packages and start your 7-day free trial or choose a plan to begin watching.</p>
+                    </div>
+                  </div>
+                  <Link
+                    href="/packages"
+                    className="px-6 py-3 rounded-2xl bg-white text-[#0c1826] font-black text-xs uppercase tracking-wider shadow-lg hover:bg-slate-100 transition-all cursor-pointer shrink-0"
+                  >
+                    Explore Packages
+                  </Link>
+                </div>
+              )}
+
+              {/* Expired Subscription Warning Banner */}
+              {subStatus && subStatus.status === "Expired" && (
                 <div className="rounded-3xl bg-gradient-to-r from-rose-900/80 via-rose-800/90 to-rose-900/80 border border-rose-500/40 p-6 text-white shadow-xl flex flex-col sm:flex-row items-center justify-between gap-4 animate-fade-in">
                   <div className="flex items-center gap-4 text-center sm:text-left">
                     <div className="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center shrink-0 text-2xl">
