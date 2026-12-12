@@ -74,6 +74,7 @@ export default function CheckoutPage() {
   const [activatingTrial, setActivatingTrial] = useState(false);
   const [alreadyClaimedTrial, setAlreadyClaimedTrial] = useState(false);
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
+  const [mounted, setMounted] = useState(false);
   const rawHasFreeTrial = cartItems.some((item) => (item.trial_days || 0) > 0);
   const hasFreeTrial = rawHasFreeTrial && !alreadyClaimedTrial;
 
@@ -124,6 +125,7 @@ export default function CheckoutPage() {
   const [placedOrderTotal, setPlacedOrderTotal] = useState(0);
 
   useEffect(() => {
+    setMounted(true);
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 30);
     };
@@ -368,28 +370,7 @@ export default function CheckoutPage() {
 
         {/* Main Checkout Section */}
         <section className="py-16 sm:py-20 bg-[#f8fafc] text-slate-800 flex-1">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-            {/* Guest Login Prompt Banner */}
-            {!currentUser && (
-              <div className="rounded-3xl bg-gradient-to-r from-[#0c1826] via-[#162538] to-[#0c1826] border border-slate-700/80 p-6 sm:p-8 text-white shadow-xl flex flex-col sm:flex-row items-center justify-between gap-6">
-                <div className="flex items-center gap-4 text-center sm:text-left">
-                  <div className="w-12 h-12 rounded-2xl bg-[#00a3da] text-white flex items-center justify-center shrink-0 text-xl font-black shadow-md">
-                    🔐
-                  </div>
-                  <div>
-                    <h4 className="text-base sm:text-lg font-black text-white">Already have an account?</h4>
-                    <p className="text-xs text-slate-300 mt-0.5">Log in for a faster checkout, pre-filled address details, and automatic subscription tracking.</p>
-                  </div>
-                </div>
-                <Link
-                  href="/login?redirect=/checkout"
-                  className="px-6 py-3 rounded-2xl bg-gradient-to-r from-[#00a3da] to-[#f58220] text-white font-black text-xs uppercase tracking-wider shadow-lg hover:opacity-90 transition-all cursor-pointer shrink-0"
-                >
-                  Log In Now
-                </Link>
-              </div>
-            )}
-
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               {/* Left Column: Shipping Address Form */}
               <div className="lg:col-span-7 space-y-6">
@@ -1041,6 +1022,37 @@ export default function CheckoutPage() {
           >
             ✕
           </button>
+        </div>
+      )}
+
+      {/* Mandatory Login Modal for Guests */}
+      {mounted && !currentUser && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-fade-in">
+          <div className="bg-[#111c2e] rounded-3xl shadow-2xl border border-slate-800 max-w-md w-full overflow-hidden text-slate-100 p-8 sm:p-10 space-y-6 text-center animate-scale-up">
+            <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#00a3da] to-[#f58220] text-white flex items-center justify-center text-3xl mx-auto shadow-lg">
+              🔐
+            </div>
+            <div className="space-y-2">
+              <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">Authentication Required</h2>
+              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                You must be logged in to proceed with your checkout and subscription activation. Please sign in or create an account to continue.
+              </p>
+            </div>
+            <div className="space-y-3 pt-2">
+              <Link
+                href="/login?redirect=/checkout"
+                className="w-full block py-3 rounded-2xl bg-gradient-to-r from-[#00a3da] to-[#f58220] text-white font-black text-xs uppercase tracking-wider shadow-lg hover:opacity-90 transition-all text-center cursor-pointer"
+              >
+                Log In to Account
+              </Link>
+              <Link
+                href="/register?redirect=/checkout"
+                className="w-full block py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs uppercase tracking-wider transition-all text-center cursor-pointer border border-slate-700"
+              >
+                Create New Account
+              </Link>
+            </div>
+          </div>
         </div>
       )}
     </main>
