@@ -43,6 +43,14 @@ export default function LoginPage() {
   }, []);
 
   const handleAuthSuccessRedirect = (userProfile?: { is_admin?: boolean; email?: string }) => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const redirectTo = params.get("redirect");
+      if (redirectTo && redirectTo.startsWith("/")) {
+        router.push(redirectTo);
+        return;
+      }
+    }
     router.push("/dashboard");
   };
 

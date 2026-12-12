@@ -9,7 +9,7 @@ import Footer from "@/components/Footer";
 import FloatingActions from "@/components/FloatingActions";
 
 import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
-import { getCurrentUser } from "@/utils/googleAuth";
+import { getCurrentUser, UserProfile } from "@/utils/googleAuth";
 import { getCartItems, clearCart, CartItem } from "@/utils/cartStorage";
 import { ALL_COUNTRIES } from "@/utils/countries";
 import { fetchAdminCoupons, AdminCoupon, activateFreeTrialSubscription, fetchUserActiveSubscription } from "@/utils/adminApi";
@@ -73,6 +73,7 @@ export default function CheckoutPage() {
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [activatingTrial, setActivatingTrial] = useState(false);
   const [alreadyClaimedTrial, setAlreadyClaimedTrial] = useState(false);
+  const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
   const rawHasFreeTrial = cartItems.some((item) => (item.trial_days || 0) > 0);
   const hasFreeTrial = rawHasFreeTrial && !alreadyClaimedTrial;
 
@@ -129,6 +130,7 @@ export default function CheckoutPage() {
     window.addEventListener("scroll", handleScroll);
 
     const activeUser = getCurrentUser();
+    setCurrentUser(activeUser);
     if (activeUser) {
       if (activeUser.name) setFullName(activeUser.name);
       if (activeUser.email) setEmail(activeUser.email);
@@ -366,7 +368,28 @@ export default function CheckoutPage() {
 
         {/* Main Checkout Section */}
         <section className="py-16 sm:py-20 bg-[#f8fafc] text-slate-800 flex-1">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+            {/* Guest Login Prompt Banner */}
+            {!currentUser && (
+              <div className="rounded-3xl bg-gradient-to-r from-[#0c1826] via-[#162538] to-[#0c1826] border border-slate-700/80 p-6 sm:p-8 text-white shadow-xl flex flex-col sm:flex-row items-center justify-between gap-6">
+                <div className="flex items-center gap-4 text-center sm:text-left">
+                  <div className="w-12 h-12 rounded-2xl bg-[#00a3da] text-white flex items-center justify-center shrink-0 text-xl font-black shadow-md">
+                    🔐
+                  </div>
+                  <div>
+                    <h4 className="text-base sm:text-lg font-black text-white">Already have an account?</h4>
+                    <p className="text-xs text-slate-300 mt-0.5">Log in for a faster checkout, pre-filled address details, and automatic subscription tracking.</p>
+                  </div>
+                </div>
+                <Link
+                  href="/login?redirect=/checkout"
+                  className="px-6 py-3 rounded-2xl bg-gradient-to-r from-[#00a3da] to-[#f58220] text-white font-black text-xs uppercase tracking-wider shadow-lg hover:opacity-90 transition-all cursor-pointer shrink-0"
+                >
+                  Log In Now
+                </Link>
+              </div>
+            )}
+
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               {/* Left Column: Shipping Address Form */}
               <div className="lg:col-span-7 space-y-6">
@@ -382,7 +405,7 @@ export default function CheckoutPage() {
 
                     <div className="text-xs font-semibold text-slate-300">
                       Already have an account?{" "}
-                      <Link href="/login" className="text-[#f58220] font-bold hover:underline">
+                      <Link href="/login?redirect=/checkout" className="text-[#f58220] font-bold hover:underline">
                         Login
                       </Link>
                     </div>
