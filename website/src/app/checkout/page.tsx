@@ -12,7 +12,7 @@ import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
 import { getCurrentUser } from "@/utils/googleAuth";
 import { getCartItems, clearCart, CartItem } from "@/utils/cartStorage";
 import { ALL_COUNTRIES } from "@/utils/countries";
-import { fetchAdminCoupons, AdminCoupon, activateFreeTrialSubscription } from "@/utils/adminApi";
+import { fetchAdminCoupons, AdminCoupon, activateFreeTrialSubscription, fetchUserActiveSubscription } from "@/utils/adminApi";
 import { siteConfig } from "@/config/siteConfig";
 
 const API_BASE_URL = siteConfig.apiUrl;
@@ -72,7 +72,26 @@ export default function CheckoutPage() {
   // Checkout Status / Error
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [activatingTrial, setActivatingTrial] = useState(false);
-  const hasFreeTrial = cartItems.some((item) => (item.trial_days || 0) > 0);
+  const [alreadyClaimedTrial, setAlreadyClaimedTrial] = useState(false);
+  const rawHasFreeTrial = cartItems.some((item) => (item.trial_days || 0) > 0);
+  const hasFreeTrial = rawHasFreeTrial && !alreadyClaimedTrial;
+
+  useEffect(() => {
+    const checkTrialEligibility = async () => {
+      if (!email || !email.trim()) return;
+      try {
+        const sub = await fetchUserActiveSubscription(email);
+        if (sub && (sub.has_active_subscription || sub.subscription_id)) {
+          setAlreadyClaimedTrial(true);
+        } else {
+          setAlreadyClaimedTrial(false);
+        }
+      } catch {
+        setAlreadyClaimedTrial(false);
+      }
+    };
+    checkTrialEligibility();
+  }, [email]);
 
   const handleStartFreeTrial = async () => {
     if (!validateAddressForm()) return;
@@ -870,6 +889,12 @@ export default function CheckoutPage() {
 
                   {/* Free Trial Activation or Official PayPal Smart Payment Buttons */}
                   <div className="space-y-3 pt-2">
+                    {rawHasFreeTrial && alreadyClaimedTrial && (
+                      <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-800 mb-3">
+                        ⚠️ You have already claimed your free trial or have an existing subscription history. Free trial is disabled for this checkout. Please use standard payment methods below.
+                      </div>
+                    )}
+
                     {hasFreeTrial ? (
                       <div className="space-y-3">
                         <div className="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-900 flex items-center gap-2">
