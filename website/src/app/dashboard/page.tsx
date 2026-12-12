@@ -151,6 +151,27 @@ export default function DashboardPage() {
                 </p>
               </div>
 
+              {/* Expired / Inactive Subscription Warning Banner */}
+              {subStatus && (!subStatus.has_active_subscription || subStatus.status === "Expired") && (
+                <div className="rounded-3xl bg-gradient-to-r from-rose-900/80 via-rose-800/90 to-rose-900/80 border border-rose-500/40 p-6 text-white shadow-xl flex flex-col sm:flex-row items-center justify-between gap-4 animate-fade-in">
+                  <div className="flex items-center gap-4 text-center sm:text-left">
+                    <div className="w-12 h-12 rounded-2xl bg-white/10 flex items-center justify-center shrink-0 text-2xl">
+                      ⚠️
+                    </div>
+                    <div>
+                      <h4 className="text-base font-black text-white">Your Free Trial or Subscription Has Expired</h4>
+                      <p className="text-xs text-rose-200 mt-0.5">Please renew or choose a streaming package plan to restore full access to live TV and VOD.</p>
+                    </div>
+                  </div>
+                  <Link
+                    href="/packages"
+                    className="px-6 py-3 rounded-2xl bg-white text-rose-700 font-black text-xs uppercase tracking-wider shadow-lg hover:bg-rose-50 transition-all cursor-pointer shrink-0"
+                  >
+                    Renew Plan Now
+                  </Link>
+                </div>
+              )}
+
               {/* 4 Stat Cards Grid */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                 {/* Stat 1: Total Subscriptions */}

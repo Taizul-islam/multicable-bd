@@ -366,7 +366,13 @@ async def get_user_active_subscription(
             e_dt = sub.expires_at
             if e_dt.tzinfo is None:
                 e_dt = e_dt.replace(tzinfo=timezone.utc)
-            days_rem = max(0, (e_dt - now).days)
+            if e_dt < now:
+                sub.is_active = False
+                sub.status = "Expired"
+                await db.commit()
+                days_rem = 0
+            else:
+                days_rem = max(0, (e_dt - now).days)
 
     devices_count = sub.devices_count if sub.devices_count else 1
     plan_name = sub.plan_name if sub.plan_name else "Standard Plan"
@@ -375,13 +381,13 @@ async def get_user_active_subscription(
         user_id=user.id,
         user_email=user.email,
         user_name=user.name or "Customer",
-        has_active_subscription=True,
+        has_active_subscription=sub.is_active and sub.status != "Expired",
         subscription_id=sub.id,
         plan_id=sub.plan_id,
         plan_name=plan_name,
         devices_limit=devices_count,
         duration_months=1,
-        status="Active" if sub.is_active else "Expired",
+        status=sub.status if sub.status else ("Active" if sub.is_active else "Expired"),
         start_date=started_at_str,
         end_date=expires_at_str,
         days_remaining=days_rem,
