@@ -302,7 +302,7 @@ async def get_user_active_subscription(
         q_username = username.strip()
         sub_res = await db.execute(
             select(UserSubscription)
-            .where(UserSubscription.xtream_username == q_username, UserSubscription.is_active == True)
+            .where(UserSubscription.xtream_username == q_username)
             .order_by(UserSubscription.id.desc())
         )
         sub = sub_res.scalars().first()
@@ -315,7 +315,7 @@ async def get_user_active_subscription(
             if user:
                 sub_res = await db.execute(
                     select(UserSubscription)
-                    .where(UserSubscription.user_id == user.id, UserSubscription.is_active == True)
+                    .where(UserSubscription.user_id == user.id)
                     .order_by(UserSubscription.id.desc())
                 )
                 sub = sub_res.scalars().first()
@@ -326,7 +326,7 @@ async def get_user_active_subscription(
         if user:
             sub_res = await db.execute(
                 select(UserSubscription)
-                .where(UserSubscription.user_id == user.id, UserSubscription.is_active == True)
+                .where(UserSubscription.user_id == user.id)
                 .order_by(UserSubscription.id.desc())
             )
             sub = sub_res.scalars().first()
