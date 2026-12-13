@@ -36,6 +36,18 @@ export default function RegisterPage() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  const handleAuthSuccessRedirect = () => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const redirectTo = params.get("redirect");
+      if (redirectTo && redirectTo.startsWith("/")) {
+        router.push(redirectTo);
+        return;
+      }
+    }
+    router.push("/dashboard");
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
@@ -59,7 +71,7 @@ export default function RegisterPage() {
     setIsSubmitting(false);
 
     if (result.success) {
-      router.push("/dashboard");
+      handleAuthSuccessRedirect();
     } else {
       setErrorMessage(result.message || "Registration failed. Please try again.");
     }
@@ -67,13 +79,13 @@ export default function RegisterPage() {
 
   const handleGoogleAuth = () => {
     triggerGoogleSignIn(() => {
-      router.push("/dashboard");
+      handleAuthSuccessRedirect();
     });
   };
 
   const handleFacebookAuth = () => {
     triggerFacebookSignIn(() => {
-      router.push("/dashboard");
+      handleAuthSuccessRedirect();
     });
   };
 
