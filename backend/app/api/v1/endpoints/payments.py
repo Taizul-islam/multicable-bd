@@ -262,56 +262,98 @@ async def capture_paypal_order(
       await db.commit()
       await db.refresh(user)
 
-    # 4. Activate User Subscription in PostgreSQL
+    # 4. Activate or Extend User Subscription in PostgreSQL
     plan_res = await db.execute(select(Plan).where(Plan.id == (payload.plan_id or 1)))
     plan = plan_res.scalars().first()
     trial_days = plan.trial_days if plan and plan.trial_days else 0
 
     now = datetime.now(timezone.utc)
     months = 12 if payload.billing_cycle == "yearly" else (payload.duration_months or (plan.duration_months if plan else 1))
-    end_dt = now + timedelta(days=(months * 30) + trial_days)
+    add_days = (months * 30) + trial_days
     is_auto_renew = (payload.billing_type == "auto-renew")
 
-    xtream_username = f"user{user.id}"
-    xtream_password = f"{100000 + user.id}"
-    server_url = "https://apimedia.proyazan.com"
-    max_connections = 1
-
-    new_sub = UserSubscription(
-        user_id=user.id,
-        user_name=user.name or "Customer",
-        user_email=user.email,
-        plan_id=payload.plan_id or 1,
-        plan_name="Streaming Plan" if payload.billing_cycle != "yearly" else "Yearly VIP Plan",
-        devices_count=max_connections,
-        price=39.99 if payload.billing_cycle != "yearly" else 399.99,
-        started_at=now,
-        expires_at=end_dt,
-        auto_renew=is_auto_renew,
-        is_active=True,
-        xtream_username=xtream_username,
-        xtream_password=xtream_password,
-        server_url=server_url,
-        max_connections=max_connections,
+    # Check if user already has an active subscription
+    existing_sub_res = await db.execute(
+        select(UserSubscription)
+        .where(UserSubscription.user_id == user.id, UserSubscription.is_active == True)
+        .order_by(UserSubscription.id.desc())
     )
-    db.add(new_sub)
-    await db.commit()
-    await db.refresh(new_sub)
+    existing_sub = existing_sub_res.scalars().first()
 
-    logger.info(
-        f"PayPal Payment Captured & Subscription #{new_sub.id} activated for"
-        f" user #{user.id} ({user.email})."
-    )
+    if existing_sub:
+        base_dt = existing_sub.expires_at
+        if isinstance(base_dt, datetime):
+            if base_dt.tzinfo is None:
+                base_dt = base_dt.replace(tzinfo=timezone.utc)
+            if base_dt < now:
+                base_dt = now
+        else:
+            base_dt = now
 
-    return {
-        "status": "COMPLETED",
-        "order_id": payload.orderID,
-        "subscription_id": new_sub.id,
-        "detail": (
-            "PayPal payment completed and subscription activated in"
-            " database."
-        ),
-    }
+        existing_sub.expires_at = base_dt + timedelta(days=add_days)
+        existing_sub.plan_id = plan.id if plan else existing_sub.plan_id
+        existing_sub.plan_name = plan.name if plan else existing_sub.plan_name
+        
+        new_devices = plan.devices_count if plan and plan.devices_count else 1
+        existing_sub.devices_count = max(existing_sub.devices_count or 1, new_devices)
+        existing_sub.max_connections = existing_sub.devices_count
+        existing_sub.auto_renew = is_auto_renew
+        existing_sub.is_active = True
+        existing_sub.status = "Active"
+
+        await db.commit()
+        await db.refresh(existing_sub)
+
+        logger.info(
+            f"PayPal Payment Captured & Subscription #{existing_sub.id} EXTENDED for user #{user.id} ({user.email})."
+        )
+        return {
+            "status": "COMPLETED",
+            "order_id": payload.orderID,
+            "subscription_id": existing_sub.id,
+            "detail": "Subscription extended and device allowance updated successfully.",
+        }
+    else:
+        xtream_username = f"user{user.id}"
+        xtream_password = f"{100000 + user.id}"
+        server_url = "https://apimedia.proyazan.com"
+        max_connections = plan.devices_count if plan and plan.devices_count else 1
+
+        new_sub = UserSubscription(
+            user_id=user.id,
+            user_name=user.name or "Customer",
+            user_email=user.email,
+            plan_id=payload.plan_id or 1,
+            plan_name=plan.name if plan else ("Streaming Plan" if payload.billing_cycle != "yearly" else "Yearly VIP Plan"),
+            devices_count=max_connections,
+            price=plan.price if plan else (39.99 if payload.billing_cycle != "yearly" else 399.99),
+            started_at=now,
+            expires_at=now + timedelta(days=add_days),
+            auto_renew=is_auto_renew,
+            is_active=True,
+            xtream_username=xtream_username,
+            xtream_password=xtream_password,
+            server_url=server_url,
+            max_connections=max_connections,
+            status="Active",
+        )
+        db.add(new_sub)
+        await db.commit()
+        await db.refresh(new_sub)
+
+        logger.info(
+            f"PayPal Payment Captured & Subscription #{new_sub.id} activated for user #{user.id} ({user.email})."
+        )
+
+        return {
+            "status": "COMPLETED",
+            "order_id": payload.orderID,
+            "subscription_id": new_sub.id,
+            "detail": (
+                "PayPal payment completed and subscription activated in"
+                " database."
+            ),
+        }
   except HTTPException:
     raise
   except Exception as e:
