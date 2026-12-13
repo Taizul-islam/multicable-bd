@@ -103,6 +103,19 @@ export default function CheckoutPage() {
     checkTrialEligibility();
   }, [email]);
 
+  const formatDate = (dateStr?: string) => {
+    if (!dateStr) return "";
+    try {
+      return new Date(dateStr).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+      });
+    } catch {
+      return dateStr.split("T")[0];
+    }
+  };
+
   const handleStartFreeTrial = async () => {
     if (!validateAddressForm()) return;
     setActivatingTrial(true);
@@ -388,7 +401,7 @@ export default function CheckoutPage() {
                   <div>
                     <h4 className="text-base sm:text-lg font-black text-white">Active Subscription Running ({activeSubDetails.plan_name})</h4>
                     <p className="text-xs text-slate-300 mt-0.5">
-                      You currently have an active plan valid until {activeSubDetails.end_date}. Purchasing this new plan will extend your validity or increase your device allowance!
+                      You currently have an active plan valid until {formatDate(activeSubDetails.end_date)}. Purchasing this new plan will extend your validity or increase your device allowance!
                     </p>
                   </div>
                 </div>
