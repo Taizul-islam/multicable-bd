@@ -12,7 +12,7 @@ import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
 import { getCurrentUser, UserProfile } from "@/utils/googleAuth";
 import { getCartItems, clearCart, CartItem } from "@/utils/cartStorage";
 import { ALL_COUNTRIES } from "@/utils/countries";
-import { fetchAdminCoupons, AdminCoupon, activateFreeTrialSubscription, fetchUserActiveSubscription } from "@/utils/adminApi";
+import { fetchAdminCoupons, AdminCoupon, activateFreeTrialSubscription, fetchUserActiveSubscription, UserSubscriptionStatus } from "@/utils/adminApi";
 import { siteConfig } from "@/config/siteConfig";
 
 const API_BASE_URL = siteConfig.apiUrl;
@@ -73,6 +73,7 @@ export default function CheckoutPage() {
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [activatingTrial, setActivatingTrial] = useState(false);
   const [alreadyClaimedTrial, setAlreadyClaimedTrial] = useState(false);
+  const [activeSubDetails, setActiveSubDetails] = useState<UserSubscriptionStatus | null>(null);
   const [currentUser, setCurrentUser] = useState<UserProfile | null>(null);
   const [mounted, setMounted] = useState(false);
   const rawHasFreeTrial = cartItems.some((item) => (item.trial_days || 0) > 0);
@@ -85,11 +86,18 @@ export default function CheckoutPage() {
         const sub = await fetchUserActiveSubscription(email);
         if (sub && (sub.has_active_subscription || sub.subscription_id)) {
           setAlreadyClaimedTrial(true);
+          if (sub.has_active_subscription && sub.status !== "Expired") {
+            setActiveSubDetails(sub);
+          } else {
+            setActiveSubDetails(null);
+          }
         } else {
           setAlreadyClaimedTrial(false);
+          setActiveSubDetails(null);
         }
       } catch {
         setAlreadyClaimedTrial(false);
+        setActiveSubDetails(null);
       }
     };
     checkTrialEligibility();
@@ -370,7 +378,26 @@ export default function CheckoutPage() {
 
         {/* Main Checkout Section */}
         <section className="py-16 sm:py-20 bg-[#f8fafc] text-slate-800 flex-1">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+            {activeSubDetails && (
+              <div className="rounded-3xl bg-gradient-to-r from-[#0c1826] via-[#162538] to-[#0c1826] border border-cyan-500/30 p-6 sm:p-8 text-white shadow-xl flex flex-col sm:flex-row items-center justify-between gap-6">
+                <div className="flex items-center gap-4 text-center sm:text-left">
+                  <div className="w-12 h-12 rounded-2xl bg-[#00a3da] text-white flex items-center justify-center shrink-0 text-xl font-black shadow-md">
+                    💡
+                  </div>
+                  <div>
+                    <h4 className="text-base sm:text-lg font-black text-white">Active Subscription Running ({activeSubDetails.plan_name})</h4>
+                    <p className="text-xs text-slate-300 mt-0.5">
+                      You currently have an active plan valid until {activeSubDetails.end_date}. Purchasing this new plan will extend your validity or increase your device allowance!
+                    </p>
+                  </div>
+                </div>
+                <div className="px-4 py-2 rounded-xl bg-[#00a3da]/20 text-[#00a3da] font-extrabold text-xs uppercase tracking-wider border border-[#00a3da]/30 shrink-0">
+                  Extension / Upgrade
+                </div>
+              </div>
+            )}
+
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               {/* Left Column: Shipping Address Form */}
               <div className="lg:col-span-7 space-y-6">
