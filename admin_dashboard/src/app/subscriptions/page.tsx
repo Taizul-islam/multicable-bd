@@ -237,6 +237,11 @@ export default function SubscriptionsManagementPage() {
                         <div className="pt-2 text-xs font-mono text-slate-300">
                           📱 Devices: <span className="font-bold text-white">{plan.devices_count}</span>
                         </div>
+                        {(plan.trial_days || 0) > 0 && (
+                          <div className="text-xs font-mono text-emerald-400 flex items-center gap-1.5 pt-1">
+                            <span>🎁</span> Free Trial: <span className="font-bold text-white">{plan.trial_days} Days</span>
+                          </div>
+                        )}
                       </div>
 
                       <div className="flex items-center justify-end gap-2 pt-4 border-t border-slate-800">
