@@ -1,0 +1,153 @@
+import logging
+from typing import List, Any, Optional
+from datetime import datetime, timezone
+from fastapi import APIRouter, Depends, HTTPException, status, Query
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.database import get_db
+from app.models import UserSubscription, IptvCategory, IptvChannel
+
+logger = logging.getLogger("uvicorn")
+router = APIRouter()
+
+
+@router.get("/player_api.php", summary="Native Xtream Codes API Provider")
+async def player_api(
+    username: Optional[str] = Query(None),
+    password: Optional[str] = Query(None),
+    action: Optional[str] = Query(None),
+    stream_id: Optional[int] = Query(None),
+    vod_id: Optional[int] = Query(None),
+    series_id: Optional[int] = Query(None),
+    db: AsyncSession = Depends(get_db),
+):
+    if not username or not password:
+        return {
+            "user_info": {
+                "auth": 0,
+                "status": "Disabled",
+                "message": "Username and password required.",
+            },
+            "server_info": {},
+        }
+
+    # 1. Validate subscription credentials against PostgreSQL
+    sub_res = await db.execute(
+        select(UserSubscription)
+        .where(
+            UserSubscription.xtream_username == username.strip(),
+            UserSubscription.xtream_password == password.strip(),
+            UserSubscription.is_active == True,
+        )
+    )
+    sub = sub_res.scalars().first()
+
+    if not sub:
+        return {
+            "user_info": {
+                "auth": 0,
+                "status": "Expired",
+                "message": "Invalid credentials or subscription expired.",
+            },
+            "server_info": {
+                "url": "apimedia.proyazan.com",
+                "port": "80",
+                "https_port": "443",
+                "server_protocol": "https",
+                "rtmp_port": "1935",
+                "timezone": "UTC",
+            },
+        }
+
+    # 2. Check action parameter for Xtream API calls
+    action_lower = (action or "").strip().lower()
+
+    # Default login response when no action is specified
+    user_info = {
+        "username": sub.xtream_username,
+        "password": sub.xtream_password,
+        "message": "Welcome to Proyazan Media",
+        "auth": 1,
+        "status": "Active",
+        "exp_date": str(int(sub.expires_at.timestamp())) if sub.expires_at else "1893456000",
+        "is_trial": "0",
+        "active_cons": "1",
+        "created_at": str(int(sub.started_at.timestamp())) if sub.started_at else "1700000000",
+        "max_connections": str(sub.max_connections or 1),
+        "allowed_output_formats": ["m3u8", "ts", "rtmp"],
+    }
+
+    server_info = {
+        "url": "apimedia.proyazan.com",
+        "port": "80",
+        "https_port": "443",
+        "server_protocol": "https",
+        "rtmp_port": "1935",
+        "timezone": "UTC",
+        "server_url": "https://apimedia.proyazan.com",
+    }
+
+    if not action_lower:
+        return {"user_info": user_info, "server_info": server_info}
+
+    # Action: get_live_categories
+    if action_lower == "get_live_categories":
+        cat_res = await db.execute(select(IptvCategory).order_by(IptvCategory.id.asc()))
+        categories = cat_res.scalars().all()
+        return [
+            {
+                "category_id": str(cat.id),
+                "category_name": cat.name,
+                "parent_id": 0,
+            }
+            for cat in categories
+        ]
+
+    # Action: get_live_streams
+    if action_lower == "get_live_streams":
+        chan_res = await db.execute(
+            select(IptvChannel)
+            .where(IptvChannel.is_active == True)
+            .order_by(IptvChannel.id.asc())
+        )
+        channels = chan_res.scalars().all()
+        streams = []
+        for idx, ch in enumerate(channels):
+            streams.append({
+                "num": idx + 1,
+                "name": ch.name,
+                "stream_type": "live",
+                "stream_id": ch.id,
+                "stream_icon": ch.logo_url or "",
+                "epg_channel_id": ch.slug,
+                "added": "1700000000",
+                "category_id": "1",
+                "custom_sid": "",
+                "tv_archive": 0,
+                "direct_source": "",
+                "tv_archive_duration": 0,
+            })
+        return streams
+
+    # Action: get_vod_categories
+    if action_lower == "get_vod_categories":
+        return [{"category_id": "1", "category_name": "Movies", "parent_id": 0}]
+
+    # Action: get_vod_streams
+    if action_lower == "get_vod_streams":
+        return []
+
+    # Action: get_series_categories
+    if action_lower == "get_series_categories":
+        return [{"category_id": "1", "category_name": "Series", "parent_id": 0}]
+
+    # Action: get_series
+    if action_lower == "get_series":
+        return []
+
+    # Action: get_short_epg
+    if action_lower == "get_short_epg":
+        return {"epg_listings": []}
+
+    return {"user_info": user_info, "server_info": server_info}

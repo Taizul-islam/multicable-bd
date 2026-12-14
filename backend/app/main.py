@@ -31,6 +31,10 @@ app.add_middleware(
 # Include API v1 router
 app.include_router(api_router, prefix=settings.API_V1_STR)
 
+# Include root native Xtream API router for player_api.php compatibility
+from app.api.v1.endpoints import xtream_native
+app.include_router(xtream_native.router, tags=["Native Xtream API"])
+
 
 @app.get("/", include_in_schema=False)
 def root():
