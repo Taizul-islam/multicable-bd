@@ -126,7 +126,8 @@ async def player_api(
                 "category_id": "1",
                 "custom_sid": "",
                 "tv_archive": 0,
-                "direct_source": "",
+                "source_url": ch.source_url or "",
+                "direct_source": ch.source_url or "",
                 "tv_archive_duration": 0,
             })
         return streams
