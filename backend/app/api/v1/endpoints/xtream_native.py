@@ -186,8 +186,8 @@ async def live_stream_playback(
     if not channel:
         raise HTTPException(status_code=404, detail="Channel not found.")
 
-    target_stream_url = f"http://127.0.0.1:8888/{channel.slug}/index.m3u8"
-    if channel.source_url and "m3u8" in channel.source_url:
+    target_stream_url = f"https://apimedia.proyazan.com:8888/{channel.slug}/index.m3u8"
+    if channel.source_url:
         target_stream_url = channel.source_url
 
     return RedirectResponse(url=target_stream_url, status_code=302)
