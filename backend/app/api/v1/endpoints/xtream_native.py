@@ -2,6 +2,7 @@ import logging
 from typing import List, Any, Optional
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException, status, Query
+from fastapi.responses import RedirectResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -151,3 +152,42 @@ async def player_api(
         return {"epg_listings": []}
 
     return {"user_info": user_info, "server_info": server_info}
+
+
+@router.get("/live/{username}/{password}/{stream_path:path}", summary="Native Xtream Live Stream Playback Proxy")
+async def live_stream_playback(
+    username: str,
+    password: str,
+    stream_path: str,
+    db: AsyncSession = Depends(get_db),
+):
+    sub_res = await db.execute(
+        select(UserSubscription)
+        .where(
+            UserSubscription.xtream_username == username.strip(),
+            UserSubscription.xtream_password == password.strip(),
+            UserSubscription.is_active == True,
+        )
+    )
+    sub = sub_res.scalars().first()
+    if not sub:
+        raise HTTPException(status_code=403, detail="Invalid subscription or expired.")
+
+    clean_path = stream_path.split(".")[0]
+    channel = None
+    if clean_path.isdigit():
+        channel_id = int(clean_path)
+        chan_res = await db.execute(select(IptvChannel).where(IptvChannel.id == channel_id))
+        channel = chan_res.scalars().first()
+    else:
+        chan_res = await db.execute(select(IptvChannel).where(IptvChannel.slug == clean_path))
+        channel = chan_res.scalars().first()
+
+    if not channel:
+        raise HTTPException(status_code=404, detail="Channel not found.")
+
+    target_stream_url = f"http://127.0.0.1:8888/{channel.slug}/index.m3u8"
+    if channel.source_url and "m3u8" in channel.source_url:
+        target_stream_url = channel.source_url
+
+    return RedirectResponse(url=target_stream_url, status_code=302)
