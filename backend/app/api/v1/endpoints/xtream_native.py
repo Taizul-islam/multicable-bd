@@ -33,13 +33,12 @@ async def player_api(
             "server_info": {},
         }
 
-    # 1. Validate subscription credentials against PostgreSQL
+    # 1. Validate subscription credentials against PostgreSQL (Allow connect if user exists)
     sub_res = await db.execute(
         select(UserSubscription)
         .where(
             UserSubscription.xtream_username == username.strip(),
             UserSubscription.xtream_password == password.strip(),
-            UserSubscription.is_active == True,
         )
     )
     sub = sub_res.scalars().first()
@@ -49,7 +48,7 @@ async def player_api(
             "user_info": {
                 "auth": 0,
                 "status": "Expired",
-                "message": "Invalid credentials or subscription expired.",
+                "message": "Invalid credentials or account not found.",
             },
             "server_info": {
                 "url": "apimedia.proyazan.com",
@@ -161,12 +160,11 @@ async def _handle_stream_redirect(username: str, password: str, stream_path: str
         .where(
             UserSubscription.xtream_username == username.strip(),
             UserSubscription.xtream_password == password.strip(),
-            UserSubscription.is_active == True,
         )
     )
     sub = sub_res.scalars().first()
     if not sub:
-        raise HTTPException(status_code=403, detail="Invalid subscription or expired.")
+        raise HTTPException(status_code=403, detail="Invalid credentials or account not found.")
 
     clean_path = stream_path.split(".")[0]
     channel = None
