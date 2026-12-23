@@ -22,7 +22,7 @@ const getApiUrl = () => {
     const protocol = window.location.protocol;
     const hostname = window.location.hostname;
     if (hostname !== "localhost" && hostname !== "127.0.0.1") {
-      if (hostname.includes("adminmedia") || hostname.includes("media")) {
+      if (hostname.includes("adminmedia") || hostname.includes("media") || hostname.includes("proyazan")) {
         return `https://apimedia.proyazan.com/api/v1`;
       }
       return `${protocol}//${hostname}:8000/api/v1`;

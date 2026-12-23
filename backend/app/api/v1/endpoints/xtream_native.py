@@ -76,7 +76,7 @@ async def player_api(
         "active_cons": "1",
         "created_at": str(int(sub.started_at.timestamp())) if sub.started_at else "1700000000",
         "max_connections": str(sub.max_connections or 1),
-        "allowed_output_formats": ["m3u8", "ts", "rtmp"],
+        "allowed_output_formats": ["m3u8", "ts", "rtmp", "mp4"],
     }
 
     server_info = {
@@ -155,13 +155,7 @@ async def player_api(
     return {"user_info": user_info, "server_info": server_info}
 
 
-@router.get("/live/{username}/{password}/{stream_path:path}", summary="Native Xtream Live Stream Playback Proxy")
-async def live_stream_playback(
-    username: str,
-    password: str,
-    stream_path: str,
-    db: AsyncSession = Depends(get_db),
-):
+async def _handle_stream_redirect(username: str, password: str, stream_path: str, db: AsyncSession):
     sub_res = await db.execute(
         select(UserSubscription)
         .where(
@@ -184,10 +178,37 @@ async def live_stream_playback(
         chan_res = await db.execute(select(IptvChannel).where(IptvChannel.slug == clean_path))
         channel = chan_res.scalars().first()
 
-    if not channel:
-        raise HTTPException(status_code=404, detail="Channel not found.")
-
-    if not channel.source_url:
-        raise HTTPException(status_code=404, detail="Channel source URL not found.")
+    if not channel or not channel.source_url:
+        raise HTTPException(status_code=404, detail="Channel or stream source URL not found.")
 
     return RedirectResponse(url=channel.source_url, status_code=302)
+
+
+@router.get("/live/{username}/{password}/{stream_path:path}", summary="Native Xtream Live Stream Playback Proxy")
+async def live_stream_playback(
+    username: str,
+    password: str,
+    stream_path: str,
+    db: AsyncSession = Depends(get_db),
+):
+    return await _handle_stream_redirect(username, password, stream_path, db)
+
+
+@router.get("/movie/{username}/{password}/{stream_path:path}", summary="Native Xtream VOD Movie Playback Proxy")
+async def movie_stream_playback(
+    username: str,
+    password: str,
+    stream_path: str,
+    db: AsyncSession = Depends(get_db),
+):
+    return await _handle_stream_redirect(username, password, stream_path, db)
+
+
+@router.get("/series/{username}/{password}/{stream_path:path}", summary="Native Xtream Series Playback Proxy")
+async def series_stream_playback(
+    username: str,
+    password: str,
+    stream_path: str,
+    db: AsyncSession = Depends(get_db),
+):
+    return await _handle_stream_redirect(username, password, stream_path, db)

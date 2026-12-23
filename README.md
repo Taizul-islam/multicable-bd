@@ -1,38 +1,45 @@
-# Multicable BD — Full Stack Digital Streaming & IPTV Platform
+# Proyazan Media — Full-Stack Digital Streaming & IPTV Platform
 
-Welcome to **Multicable BD**, a high-performance streaming platform consisting of a **Next.js 16 Frontend** and a **Python FastAPI Backend**.
+Welcome to **Proyazan Media**, a high-performance streaming platform consisting of a **Next.js 16 Main Website**, a **Next.js Admin Dashboard Portal**, and a **Python FastAPI Backend Engine**.
 
 ---
 
 ## 🚀 Repository Structure
 
 ```text
-multicable_backend/
+website_backend/
 ├── backend/                        # FastAPI Python Backend API Engine
-└── website/                        # Next.js 16 Frontend & Admin Dashboard
+├── admin_dashboard/                # Next.js 16 Admin Dashboard Portal (https://adminmedia.proyazan.com)
+└── website/                        # Next.js 16 Main Website Frontend (https://media.proyazan.com)
 ```
 
 ---
 
-## ⚙️ Production Deployment Guide (For USA Client & Deployment)
+## ⚙️ Active Live Production Configuration
 
-### 1. Frontend Configuration (`website/.env.local`)
-To ensure the website connects to the correct production backend API (and avoids falling back to `http://localhost:8000`), make sure the environment variables are correctly set on your hosting platform (Vercel, AWS, VPS, etc.) or in `website/.env.local`:
+* **Backend Base API URL:** `https://apimedia.proyazan.com/api/v1`
+* **Main Website Domain:** `https://media.proyazan.com`
+* **Admin Dashboard Domain:** `https://adminmedia.proyazan.com`
+* **Brand Name:** `Proyazan Media`
+
+---
+
+## ⚙️ Production Deployment Guide
+
+### 1. Frontend & Admin Environment Configuration (`.env.local`)
+To ensure the website and admin portal connect to the production backend API (`apimedia.proyazan.com`), verify environment variables in `website/.env.local` and `admin_dashboard/.env.local`:
 
 ```env
-NEXT_PUBLIC_SITE_DOMAIN=https://multicablebd.com
-NEXT_PUBLIC_API_URL=https://backend.multicablebd.com/api/v1
+NEXT_PUBLIC_SITE_DOMAIN=https://media.proyazan.com
+NEXT_PUBLIC_API_URL=https://apimedia.proyazan.com/api/v1
 NEXT_PUBLIC_PAYPAL_CLIENT_ID=BAAlX6DOYwM-Po5tIczUvtNzfuKPW_sGvtquCgXmqCrLkd1CWBB4tMxsw-sOvCHF_AnxPTQOnzetX577kg
 ```
 
-> **Important**: If you see `http://localhost:8000` appearing in the frontend, verify that `NEXT_PUBLIC_API_URL` is properly defined in your hosting provider's environment variables dashboard (e.g. Vercel Project Settings -> Environment Variables) and that you have re-deployed/rebuilt the project.
-
 ---
 
-### 2. How to Upload & Deploy
+### 2. How to Build & Deploy
 
-1. **Upload Files**: Upload the `website/` and `backend/` folders to your production server or hosting platform.
-2. **Backend Setup**:
+1. **Backend Engine Setup**:
    ```bash
    cd backend
    python3 -m venv .venv
@@ -40,11 +47,19 @@ NEXT_PUBLIC_PAYPAL_CLIENT_ID=BAAlX6DOYwM-Po5tIczUvtNzfuKPW_sGvtquCgXmqCrLkd1CWBB
    pip install -r requirements.txt
    uvicorn app.main:app --host 0.0.0.0 --port 8000
    ```
-3. **Frontend Setup & Build**:
+
+2. **Main Website Setup**:
    ```bash
    cd website
    npm install
    npm run build
    npm start
    ```
-4. **Reload**: Simply upload updated files, restart the Uvicorn / Next.js processes, and reload the browser!
+
+3. **Admin Dashboard Setup**:
+   ```bash
+   cd admin_dashboard
+   npm install
+   npm run build
+   npm start
+   ```
