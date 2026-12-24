@@ -7,6 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
+from app.core.security import create_stream_token, verify_stream_token
 from app.models import UserSubscription, IptvCategory, IptvChannel
 
 logger = logging.getLogger("uvicorn")
@@ -76,6 +77,7 @@ async def player_api(
         "created_at": str(int(sub.started_at.timestamp())) if sub.started_at else "1700000000",
         "max_connections": str(sub.max_connections or 1),
         "allowed_output_formats": ["m3u8", "ts", "rtmp", "mp4"],
+        "token": create_stream_token(sub.xtream_username),
     }
 
     server_info = {
@@ -125,8 +127,8 @@ async def player_api(
                 "category_id": "1",
                 "custom_sid": "",
                 "tv_archive": 0,
-                "source_url": ch.source_url or "",
-                "direct_source": ch.source_url or "",
+                "source_url": "",
+                "direct_source": "",
                 "tv_archive_duration": 0,
             })
         return streams
@@ -154,19 +156,32 @@ async def player_api(
     return {"user_info": user_info, "server_info": server_info}
 
 
-async def _handle_stream_redirect(username: str, password: str, stream_path: str, db: AsyncSession):
-    sub_res = await db.execute(
-        select(UserSubscription)
-        .where(
-            UserSubscription.xtream_username == username.strip(),
-            UserSubscription.xtream_password == password.strip(),
+async def _handle_stream_redirect(
+    username: str,
+    password: str,
+    stream_path: str,
+    db: AsyncSession,
+    token: Optional[str] = None
+):
+    authenticated = False
+    if token:
+        payload = verify_stream_token(token)
+        if payload and payload.get("sub"):
+            authenticated = True
+    
+    if not authenticated:
+        sub_res = await db.execute(
+            select(UserSubscription)
+            .where(
+                UserSubscription.xtream_username == username.strip(),
+                UserSubscription.xtream_password == password.strip(),
+            )
         )
-    )
-    sub = sub_res.scalars().first()
-    if not sub:
-        raise HTTPException(status_code=403, detail="Invalid credentials or account not found.")
+        sub = sub_res.scalars().first()
+        if not sub:
+            raise HTTPException(status_code=403, detail="Invalid credentials or account not found.")
 
-    clean_path = stream_path.split(".")[0]
+    clean_path = stream_path.split("?")[0].split(".")[0]
     channel = None
     if clean_path.isdigit():
         channel_id = int(clean_path)
@@ -187,9 +202,10 @@ async def live_stream_playback(
     username: str,
     password: str,
     stream_path: str,
+    token: Optional[str] = Query(None),
     db: AsyncSession = Depends(get_db),
 ):
-    return await _handle_stream_redirect(username, password, stream_path, db)
+    return await _handle_stream_redirect(username, password, stream_path, db, token=token)
 
 
 @router.get("/movie/{username}/{password}/{stream_path:path}", summary="Native Xtream VOD Movie Playback Proxy")
@@ -197,9 +213,10 @@ async def movie_stream_playback(
     username: str,
     password: str,
     stream_path: str,
+    token: Optional[str] = Query(None),
     db: AsyncSession = Depends(get_db),
 ):
-    return await _handle_stream_redirect(username, password, stream_path, db)
+    return await _handle_stream_redirect(username, password, stream_path, db, token=token)
 
 
 @router.get("/series/{username}/{password}/{stream_path:path}", summary="Native Xtream Series Playback Proxy")
@@ -207,6 +224,7 @@ async def series_stream_playback(
     username: str,
     password: str,
     stream_path: str,
+    token: Optional[str] = Query(None),
     db: AsyncSession = Depends(get_db),
 ):
-    return await _handle_stream_redirect(username, password, stream_path, db)
+    return await _handle_stream_redirect(username, password, stream_path, db, token=token)

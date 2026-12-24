@@ -59,6 +59,16 @@ def verify_access_token(token: str) -> Optional[dict]:
         return None
 
 
+def create_stream_token(username: str, expires_delta: timedelta = timedelta(days=7)) -> str:
+    """Creates a signed stream token for an authenticated Xtream user."""
+    return create_access_token({"sub": username, "type": "stream_auth"}, expires_delta=expires_delta)
+
+
+def verify_stream_token(token: str) -> Optional[dict]:
+    """Verifies a signed stream token."""
+    return verify_access_token(token)
+
+
 async def get_current_admin_user(
     authorization: Optional[str] = Header(None),
     db: AsyncSession = Depends(get_db)
