@@ -163,23 +163,18 @@ async def _handle_stream_redirect(
     db: AsyncSession,
     token: Optional[str] = None
 ):
-    authenticated = False
-    if token:
-        payload = verify_stream_token(token)
-        if payload and payload.get("sub"):
-            authenticated = True
-
-    if not authenticated:
-        sub_res = await db.execute(
-            select(UserSubscription)
-            .where(
-                UserSubscription.xtream_username == username.strip(),
-                UserSubscription.xtream_password == password.strip(),
-            )
+    if not token:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Stream playback token required. Please log in to connect."
         )
-        sub = sub_res.scalars().first()
-        if not sub:
-            raise HTTPException(status_code=403, detail="Invalid credentials or account not found.")
+
+    payload = verify_stream_token(token)
+    if not payload or not payload.get("sub"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Invalid or expired stream playback token."
+        )
 
     clean_path = stream_path.split("?")[0].split(".")[0]
     channel = None
