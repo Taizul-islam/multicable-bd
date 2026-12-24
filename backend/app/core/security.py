@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import get_db
 from app.models import User
 
-SECRET_KEY = "proyazan-media-secure-admin-secret-key-2026"
+SECRET_KEY = "proyazan-media-secure-admin-secret-key-2026_v1"
 
 
 def hash_password(password: str) -> str:
