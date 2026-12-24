@@ -168,7 +168,7 @@ async def _handle_stream_redirect(
         payload = verify_stream_token(token)
         if payload and payload.get("sub"):
             authenticated = True
-    
+
     if not authenticated:
         sub_res = await db.execute(
             select(UserSubscription)
