@@ -93,9 +93,11 @@ async def player_api(
     # Check device ID registration & max device limit enforcement
     q_device_id = device_id.strip() if device_id else None
     existing_dev = next((s for s in active_sessions if s.device_id == q_device_id), None) if q_device_id else None
+    already_connected = False
 
     if q_device_id:
         if existing_dev:
+            already_connected = True
             existing_dev.last_ping_at = now
             if device_name:
                 existing_dev.device_name = device_name.strip()
@@ -131,11 +133,13 @@ async def player_api(
     # 2. Check action parameter for Xtream API calls
     action_lower = (action or "").strip().lower()
 
+    welcome_msg = "Playlist already connected on this device" if already_connected else "Welcome to Proyazan Media"
+
     # Default login response when no action is specified
     user_info = {
         "username": sub.xtream_username,
         "password": sub.xtream_password,
-        "message": "Welcome to Proyazan Media",
+        "message": welcome_msg,
         "auth": 1,
         "status": "Active",
         "exp_date": str(int(sub.expires_at.timestamp())) if sub.expires_at else "1893456000",
