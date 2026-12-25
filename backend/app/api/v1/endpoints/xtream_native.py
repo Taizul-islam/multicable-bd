@@ -243,6 +243,21 @@ async def _handle_stream_redirect(
             detail="Invalid or expired stream playback token."
         )
 
+    sub_username = payload.get("sub")
+    sub_res = await db.execute(
+        select(UserSubscription).where(
+            UserSubscription.xtream_username == sub_username
+        )
+    )
+    sub = sub_res.scalars().first()
+
+    now = datetime.now(timezone.utc)
+    if not sub or not sub.is_active or (sub.expires_at and sub.expires_at < now):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Subscription expired or inactive. Please renew your plan to stream."
+        )
+
     clean_path = stream_path.split("?")[0].split(".")[0]
     channel = None
     if clean_path.isdigit():
