@@ -164,6 +164,32 @@ async def player_api(
     if not action_lower:
         return {"user_info": user_info, "server_info": server_info}
 
+    # Action: disconnect / logout
+    if action_lower in ("disconnect", "logout"):
+        if q_device_id:
+            dev_res = await db.execute(
+                select(UserDeviceSession).where(
+                    UserDeviceSession.user_id == sub.user_id,
+                    UserDeviceSession.device_id == q_device_id,
+                    UserDeviceSession.is_active == True,
+                )
+            )
+            sessions_to_close = dev_res.scalars().all()
+            for s in sessions_to_close:
+                s.is_active = False
+            if sessions_to_close:
+                await db.commit()
+                logger.info(f"🔌 Disconnected device session {q_device_id} for user {sub.xtream_username}")
+
+        return {
+            "user_info": {
+                "auth": 1,
+                "status": "Active",
+                "message": "Device session disconnected successfully",
+            },
+            "server_info": server_info,
+        }
+
     # Action: get_live_categories
     if action_lower == "get_live_categories":
         cat_res = await db.execute(select(IptvCategory).order_by(IptvCategory.id.asc()))
