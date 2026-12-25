@@ -1,6 +1,6 @@
 import logging
 from typing import List, Any, Optional
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from fastapi.responses import RedirectResponse
 from sqlalchemy import select
@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
 from app.core.security import create_stream_token, verify_stream_token
-from app.models import UserSubscription, IptvCategory, IptvChannel
+from app.models import UserSubscription, IptvCategory, IptvChannel, UserDeviceSession
 
 logger = logging.getLogger("uvicorn")
 router = APIRouter()
@@ -22,6 +22,8 @@ async def player_api(
     stream_id: Optional[int] = Query(None),
     vod_id: Optional[int] = Query(None),
     series_id: Optional[int] = Query(None),
+    device_id: Optional[str] = Query(None),
+    device_name: Optional[str] = Query(None),
     db: AsyncSession = Depends(get_db),
 ):
     if not username or not password:
@@ -61,6 +63,71 @@ async def player_api(
             },
         }
 
+    now = datetime.now(timezone.utc)
+    stale_threshold = now - timedelta(minutes=5)
+    max_allowed = sub.max_connections or sub.devices_count or 1
+
+    # Clean up stale device sessions for this user (> 5 minutes inactive)
+    stale_res = await db.execute(
+        select(UserDeviceSession).where(
+            UserDeviceSession.user_id == sub.user_id,
+            UserDeviceSession.is_active == True,
+            UserDeviceSession.last_ping_at < stale_threshold,
+        )
+    )
+    stale_sessions = stale_res.scalars().all()
+    for s in stale_sessions:
+        s.is_active = False
+    if stale_sessions:
+        await db.commit()
+
+    # Query active device sessions for this user
+    active_res = await db.execute(
+        select(UserDeviceSession).where(
+            UserDeviceSession.user_id == sub.user_id,
+            UserDeviceSession.is_active == True,
+        )
+    )
+    active_sessions = list(active_res.scalars().all())
+
+    # Check device ID registration & max device limit enforcement
+    q_device_id = device_id.strip() if device_id else None
+    existing_dev = next((s for s in active_sessions if s.device_id == q_device_id), None) if q_device_id else None
+
+    if q_device_id:
+        if existing_dev:
+            existing_dev.last_ping_at = now
+            if device_name:
+                existing_dev.device_name = device_name.strip()
+            await db.commit()
+        else:
+            if len(active_sessions) >= max_allowed:
+                logger.warning(f"⛔ DEVICE LIMIT EXCEEDED for {sub.xtream_username}: {len(active_sessions)}/{max_allowed} active devices")
+                return {
+                    "user_info": {
+                        "auth": 0,
+                        "status": "Disabled",
+                        "message": f"Maximum active device limit reached ({len(active_sessions)}/{max_allowed} devices). Please disconnect another device to connect.",
+                    },
+                    "server_info": {},
+                }
+            # Register new active device session
+            new_dev = UserDeviceSession(
+                user_id=sub.user_id,
+                user_email=sub.user_email,
+                device_id=q_device_id,
+                device_name=device_name.strip() if device_name else "Android TV Device",
+                device_type="Android TV",
+                is_active=True,
+                last_ping_at=now,
+                created_at=now,
+            )
+            db.add(new_dev)
+            await db.commit()
+            active_sessions.append(new_dev)
+
+    active_count = max(1, len(active_sessions))
+
     # 2. Check action parameter for Xtream API calls
     action_lower = (action or "").strip().lower()
 
@@ -73,9 +140,9 @@ async def player_api(
         "status": "Active",
         "exp_date": str(int(sub.expires_at.timestamp())) if sub.expires_at else "1893456000",
         "is_trial": "0",
-        "active_cons": "1",
+        "active_cons": str(active_count),
         "created_at": str(int(sub.started_at.timestamp())) if sub.started_at else "1700000000",
-        "max_connections": str(sub.max_connections or 1),
+        "max_connections": str(max_allowed),
         "allowed_output_formats": ["m3u8", "ts", "rtmp", "mp4"],
         "token": create_stream_token(sub.xtream_username),
     }
