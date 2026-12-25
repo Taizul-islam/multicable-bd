@@ -1,7 +1,7 @@
 import logging
 from typing import List, Any, Optional
 from datetime import datetime, timedelta, timezone
-from fastapi import APIRouter, Depends, HTTPException, status, Query
+from fastapi import APIRouter, Depends, HTTPException, status, Query, Request
 from fastapi.responses import RedirectResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -24,6 +24,7 @@ async def player_api(
     series_id: Optional[int] = Query(None),
     device_id: Optional[str] = Query(None),
     device_name: Optional[str] = Query(None),
+    request: Request = None,
     db: AsyncSession = Depends(get_db),
 ):
     if not username or not password:
@@ -90,43 +91,46 @@ async def player_api(
     )
     active_sessions = list(active_res.scalars().all())
 
-    # Check device ID registration & max device limit enforcement
+    # Resolve device ID (fallback to IP address if missing)
     q_device_id = device_id.strip() if device_id else None
-    existing_dev = next((s for s in active_sessions if s.device_id == q_device_id), None) if q_device_id else None
+    if not q_device_id:
+        client_ip = request.client.host if request and request.client else "unknown_ip"
+        q_device_id = f"ip_{client_ip}"
+
+    existing_dev = next((s for s in active_sessions if s.device_id == q_device_id), None)
     already_connected = False
 
-    if q_device_id:
-        if existing_dev:
-            already_connected = True
-            existing_dev.last_ping_at = now
-            if device_name:
-                existing_dev.device_name = device_name.strip()
-            await db.commit()
-        else:
-            if len(active_sessions) >= max_allowed:
-                logger.warning(f"⛔ DEVICE LIMIT EXCEEDED for {sub.xtream_username}: {len(active_sessions)}/{max_allowed} active devices")
-                return {
-                    "user_info": {
-                        "auth": 0,
-                        "status": "Disabled",
-                        "message": f"Maximum active device limit reached ({len(active_sessions)}/{max_allowed} devices). Please disconnect another device to connect.",
-                    },
-                    "server_info": {},
-                }
-            # Register new active device session
-            new_dev = UserDeviceSession(
-                user_id=sub.user_id,
-                user_email=sub.user_email,
-                device_id=q_device_id,
-                device_name=device_name.strip() if device_name else "Android TV Device",
-                device_type="Android TV",
-                is_active=True,
-                last_ping_at=now,
-                created_at=now,
-            )
-            db.add(new_dev)
-            await db.commit()
-            active_sessions.append(new_dev)
+    if existing_dev:
+        already_connected = True
+        existing_dev.last_ping_at = now
+        if device_name:
+            existing_dev.device_name = device_name.strip()
+        await db.commit()
+    else:
+        if len(active_sessions) >= max_allowed:
+            logger.warning(f"⛔ DEVICE LIMIT EXCEEDED for {sub.xtream_username}: {len(active_sessions)}/{max_allowed} active devices")
+            return {
+                "user_info": {
+                    "auth": 0,
+                    "status": "Disabled",
+                    "message": f"Maximum active device limit reached ({len(active_sessions)}/{max_allowed} devices). Please disconnect another device to connect.",
+                },
+                "server_info": {},
+            }
+        # Register new active device session
+        new_dev = UserDeviceSession(
+            user_id=sub.user_id,
+            user_email=sub.user_email,
+            device_id=q_device_id,
+            device_name=device_name.strip() if device_name else "Android TV Device",
+            device_type="Android TV",
+            is_active=True,
+            last_ping_at=now,
+            created_at=now,
+        )
+        db.add(new_dev)
+        await db.commit()
+        active_sessions.append(new_dev)
 
     active_count = max(1, len(active_sessions))
 
