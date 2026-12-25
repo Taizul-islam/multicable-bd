@@ -423,9 +423,9 @@ async def device_heartbeat(
         raise HTTPException(status_code=404, detail="User account not found.")
 
     now = datetime.now(timezone.utc)
-    stale_threshold = now - timedelta(minutes=5)
+    stale_threshold = now - timedelta(hours=24)
 
-    # 1. Clean up stale device sessions for this user (inactive > 5 mins)
+    # 1. Clean up stale device sessions for this user (inactive > 24 hours)
     stale_sessions_res = await db.execute(
         select(UserDeviceSession).where(
             UserDeviceSession.user_id == user.id,
@@ -570,9 +570,9 @@ async def get_user_active_devices(email: str, db: AsyncSession = Depends(get_db)
         raise HTTPException(status_code=404, detail="User account not found.")
 
     now = datetime.now(timezone.utc)
-    stale_threshold = now - timedelta(minutes=5)
+    stale_threshold = now - timedelta(hours=24)
 
-    # Purge stale devices
+    # Purge stale devices (> 24 hours inactive)
     stale_sessions_res = await db.execute(
         select(UserDeviceSession).where(
             UserDeviceSession.user_id == user.id,

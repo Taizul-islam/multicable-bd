@@ -64,10 +64,10 @@ async def player_api(
         }
 
     now = datetime.now(timezone.utc)
-    stale_threshold = now - timedelta(minutes=5)
+    stale_threshold = now - timedelta(hours=24)
     max_allowed = sub.max_connections or sub.devices_count or 1
 
-    # Clean up stale device sessions for this user (> 5 minutes inactive)
+    # Clean up stale device sessions for this user (> 24 hours inactive)
     stale_res = await db.execute(
         select(UserDeviceSession).where(
             UserDeviceSession.user_id == sub.user_id,
