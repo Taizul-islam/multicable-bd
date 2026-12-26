@@ -2627,3 +2627,20 @@ export async function disconnectUserDevice(email: string, deviceId: string): Pro
     return false;
   }
 }
+
+export async function reconnectUserDevice(email: string, deviceId: string): Promise<{ success: boolean; message?: string }> {
+  try {
+    const res = await fetch(
+      `${API_BASE_URL}/auth/me/reconnect-device?email=${encodeURIComponent(email.trim())}&device_id=${encodeURIComponent(deviceId)}`,
+      { method: "POST" }
+    );
+    const data = await res.json();
+    if (res.ok) {
+      return { success: true, message: data.message };
+    } else {
+      return { success: false, message: data.detail || "Failed to reconnect device" };
+    }
+  } catch (err: any) {
+    return { success: false, message: err?.message || "Network error" };
+  }
+}

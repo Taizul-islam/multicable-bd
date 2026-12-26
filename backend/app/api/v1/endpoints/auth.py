@@ -586,13 +586,12 @@ async def get_user_active_devices(email: str, db: AsyncSession = Depends(get_db)
 
     await db.commit()
 
-    active_res = await db.execute(
+    all_res = await db.execute(
         select(UserDeviceSession).where(
             UserDeviceSession.user_id == user.id,
-            UserDeviceSession.is_active == True,
-        )
+        ).order_by(UserDeviceSession.last_ping_at.desc())
     )
-    active_sessions = active_res.scalars().all()
+    all_sessions = all_res.scalars().all()
 
     return [
         UserDeviceItem(
@@ -603,8 +602,67 @@ async def get_user_active_devices(email: str, db: AsyncSession = Depends(get_db)
             last_ping_at=s.last_ping_at.isoformat() if s.last_ping_at else "",
             is_active=s.is_active,
         )
-        for s in active_sessions
+        for s in all_sessions
     ]
+
+
+@router.post(
+    "/me/reconnect-device",
+    summary="Reconnect an Inactive User Device Session",
+)
+async def reconnect_user_device(
+    email: str, device_id: str, db: AsyncSession = Depends(get_db)
+):
+    normalized_email = email.lower().strip()
+    user_res = await db.execute(select(User).where(User.email == normalized_email))
+    user = user_res.scalars().first()
+
+    if not user:
+        raise HTTPException(status_code=404, detail="User account not found.")
+
+    sub_res = await db.execute(
+        select(UserSubscription).where(
+            UserSubscription.user_id == user.id,
+            UserSubscription.is_active == True,
+        ).order_by(UserSubscription.id.desc())
+    )
+    sub = sub_res.scalars().first()
+    devices_limit = sub.max_connections if sub and sub.max_connections else (sub.devices_count if sub and sub.devices_count else 1)
+
+    active_res = await db.execute(
+        select(UserDeviceSession).where(
+            UserDeviceSession.user_id == user.id,
+            UserDeviceSession.is_active == True,
+        )
+    )
+    active_sessions = list(active_res.scalars().all())
+
+    target_res = await db.execute(
+        select(UserDeviceSession).where(
+            UserDeviceSession.user_id == user.id,
+            UserDeviceSession.device_id == device_id.strip(),
+        )
+    )
+    session = target_res.scalars().first()
+
+    if not session:
+        raise HTTPException(status_code=404, detail="Device session not found.")
+
+    if session.is_active:
+        return {"success": True, "message": f"Device '{session.device_name}' is already connected."}
+
+    if len(active_sessions) >= devices_limit:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Cannot connect device: Maximum connection limit reached ({len(active_sessions)}/{devices_limit} active). Please disconnect another device first."
+        )
+
+    now = datetime.now(timezone.utc)
+    session.is_active = True
+    session.last_ping_at = now
+    await db.commit()
+
+    return {"success": True, "message": f"Device '{session.device_name}' reconnected successfully."}
 
 
 @router.delete(

@@ -14,6 +14,7 @@ import {
   fetchUserActiveSubscription,
   fetchUserActiveDevices,
   disconnectUserDevice,
+  reconnectUserDevice,
   fetchAdminPlans,
   UserSubscriptionStatus,
   UserDeviceItem,
@@ -33,6 +34,7 @@ export default function DashboardPage() {
   const [activeDevices, setActiveDevices] = useState<UserDeviceItem[]>([]);
   const [plans, setPlans] = useState<AdminPlan[]>([]);
   const [disconnectingId, setDisconnectingId] = useState<string | null>(null);
+  const [reconnectingId, setReconnectingId] = useState<string | null>(null);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -67,7 +69,22 @@ export default function DashboardPage() {
     const success = await disconnectUserDevice(user.email, deviceId);
     setDisconnectingId(null);
     if (success) {
-      setActiveDevices((prev) => prev.filter((d) => d.device_id !== deviceId));
+      setActiveDevices((prev) =>
+        prev.map((d) => (d.device_id === deviceId ? { ...d, is_active: false } : d))
+      );
+    }
+  };
+
+  const handleReconnect = async (deviceId: string) => {
+    setReconnectingId(deviceId);
+    const res = await reconnectUserDevice(user.email, deviceId);
+    setReconnectingId(null);
+    if (res.success) {
+      setActiveDevices((prev) =>
+        prev.map((d) => (d.device_id === deviceId ? { ...d, is_active: true } : d))
+      );
+    } else {
+      alert(res.message || "Could not connect device.");
     }
   };
 
@@ -373,13 +390,13 @@ export default function DashboardPage() {
                   </div>
 
                   <div className="px-3.5 py-1.5 rounded-full bg-orange-50 border border-orange-200 text-[#f58220] font-black text-xs uppercase tracking-wider shrink-0">
-                    {activeDevices.length} / {subStatus?.devices_limit || 1} DEVICED USED
+                    {activeDevices.filter((d) => d.is_active).length} / {subStatus?.devices_limit || 1} DEVICES USED
                   </div>
                 </div>
 
                 {activeDevices.length === 0 ? (
                   <div className="p-8 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-slate-400 text-xs font-bold uppercase tracking-wider space-y-1">
-                    <div>No active streaming devices connected right now.</div>
+                    <div>No streaming devices registered right now.</div>
                     <div className="text-[10px] font-normal text-slate-400">Launch the Multicable TV App or Web Player to begin streaming.</div>
                   </div>
                 ) : (
@@ -387,29 +404,54 @@ export default function DashboardPage() {
                     {activeDevices.map((dev) => (
                       <div
                         key={dev.device_id}
-                        className="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs"
+                        className={`p-4 rounded-2xl border flex flex-wrap items-center justify-between gap-3 text-xs transition-all ${
+                          dev.is_active
+                            ? "bg-slate-50 border-slate-200"
+                            : "bg-slate-100/60 border-slate-200/60 opacity-80"
+                        }`}
                       >
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-xl bg-[#0c1826] text-white flex items-center justify-center text-lg font-black shrink-0">
+                          <div className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg font-black shrink-0 ${
+                            dev.is_active ? "bg-[#0c1826] text-white" : "bg-slate-300 text-slate-600"
+                          }`}>
                             📺
                           </div>
                           <div>
-                            <span className="font-extrabold text-slate-900 text-sm block">
-                              {dev.device_name}
-                            </span>
-                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                            <div className="flex items-center gap-2">
+                              <span className="font-extrabold text-slate-900 text-sm">
+                                {dev.device_name}
+                              </span>
+                              <span className={`px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider ${
+                                dev.is_active
+                                  ? "bg-emerald-100 text-emerald-700 border border-emerald-300"
+                                  : "bg-slate-200 text-slate-600 border border-slate-300"
+                              }`}>
+                                {dev.is_active ? "Active" : "Inactive"}
+                              </span>
+                            </div>
+                            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mt-0.5">
                               Type: {dev.device_type} • Last Active: {dev.last_ping_at ? new Date(dev.last_ping_at).toLocaleTimeString() : "Just now"}
                             </span>
                           </div>
                         </div>
 
-                        <button
-                          onClick={() => handleDisconnect(dev.device_id)}
-                          disabled={disconnectingId === dev.device_id}
-                          className="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 font-extrabold text-xs uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50"
-                        >
-                          {disconnectingId === dev.device_id ? "Disconnecting..." : "Disconnect Device"}
-                        </button>
+                        {dev.is_active ? (
+                          <button
+                            onClick={() => handleDisconnect(dev.device_id)}
+                            disabled={disconnectingId === dev.device_id}
+                            className="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 font-extrabold text-xs uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50"
+                          >
+                            {disconnectingId === dev.device_id ? "Disconnecting..." : "Disconnect Device"}
+                          </button>
+                        ) : (
+                          <button
+                            onClick={() => handleReconnect(dev.device_id)}
+                            disabled={reconnectingId === dev.device_id}
+                            className="px-4 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 font-extrabold text-xs uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50"
+                          >
+                            {reconnectingId === dev.device_id ? "Connecting..." : "Connect Device"}
+                          </button>
+                        )}
                       </div>
                     ))}
                   </div>
