@@ -82,94 +82,72 @@ async def player_api(
     if stale_sessions:
         await db.commit()
 
-    # Query active device sessions for this user (ordered by latest active)
-    active_res = await db.execute(
-        select(UserDeviceSession).where(
-            UserDeviceSession.user_id == sub.user_id,
-            UserDeviceSession.is_active == True,
-        ).order_by(UserDeviceSession.last_ping_at.desc())
-    )
-    raw_active = list(active_res.scalars().all())
-    active_sessions = []
-    seen_keys = set()
-    dedup_needed = False
-
-    for s in raw_active:
-        d_name = (s.device_name or "").strip().lower()
-        is_generic = d_name in ("", "streaming device", "android tv device", "living room tv", "android tv")
-        key = s.device_id.strip() if is_generic else f"name:{d_name}"
-        if key in seen_keys:
-            s.is_active = False
-            dedup_needed = True
-        else:
-            seen_keys.add(key)
-            active_sessions.append(s)
-
-    if dedup_needed:
-        await db.commit()
-
-    # Resolve device ID (fallback to IP address if missing)
+    # Resolve device ID and device name
     q_device_id = device_id.strip() if device_id else None
     if not q_device_id:
         client_ip = request.client.host if request and request.client else "unknown_ip"
         q_device_id = f"ip_{client_ip}"
+    q_device_name = device_name.strip() if device_name else "Android TV Device"
 
-    q_device_name = device_name.strip() if device_name else None
-
-    # Query ALL device sessions for this user (both active and inactive)
+    # Query ALL device sessions for this user from database
     all_devs_res = await db.execute(
         select(UserDeviceSession).where(
             UserDeviceSession.user_id == sub.user_id,
-        ).order_by(UserDeviceSession.last_ping_at.desc())
+        )
     )
     all_user_devs = list(all_devs_res.scalars().all())
 
-    # Find existing device session (by device_id or device_name)
-    existing_dev = next((s for s in all_user_devs if s.device_id == q_device_id), None)
-    if not existing_dev and q_device_name and q_device_name.lower() not in ("streaming device", "android tv device", "living room tv", "android tv"):
-        existing_dev = next((s for s in all_user_devs if (s.device_name or "").strip().lower() == q_device_name.lower()), None)
+    # Count currently active devices EXCLUDING this physical device
+    active_other_devs = [
+        s for s in all_user_devs
+        if s.is_active and s.device_id != q_device_id and (s.device_name or "").strip().lower() != q_device_name.lower()
+    ]
+
+    # Find matching existing device session (by device_id OR device_name)
+    existing_dev = next(
+        (s for s in all_user_devs if s.device_id == q_device_id or (s.device_name and s.device_name.strip().lower() == q_device_name.lower())),
+        None
+    )
 
     already_connected = False
 
     if existing_dev:
-        already_connected = existing_dev.is_active
-        if not existing_dev.is_active:
-            if len(active_sessions) >= max_allowed:
-                logger.warning(f"⛔ DEVICE LIMIT EXCEEDED for {sub.xtream_username}: {len(active_sessions)}/{max_allowed} active devices")
-                return {
-                    "user_info": {
-                        "auth": 0,
-                        "status": "Disabled",
-                        "message": f"Maximum active device limit reached ({len(active_sessions)}/{max_allowed} devices). Please disconnect another device to connect.",
-                    },
-                    "server_info": {},
-                }
-            existing_dev.is_active = True
-            active_sessions.append(existing_dev)
-
-        existing_dev.last_ping_at = now
-        if q_device_id:
-            existing_dev.device_id = q_device_id
-        if q_device_name:
-            existing_dev.device_name = q_device_name
-        await db.commit()
-    else:
-        if len(active_sessions) >= max_allowed:
-            logger.warning(f"⛔ DEVICE LIMIT EXCEEDED for {sub.xtream_username}: {len(active_sessions)}/{max_allowed} active devices")
+        # ALWAYS UPDATE EXISTING ROW — NEVER INSERT A DUPLICATE ROW
+        if not existing_dev.is_active and len(active_other_devs) >= max_allowed:
+            logger.warning(f"⛔ DEVICE LIMIT EXCEEDED for {sub.xtream_username}: {len(active_other_devs)}/{max_allowed} active devices")
             return {
                 "user_info": {
                     "auth": 0,
                     "status": "Disabled",
-                    "message": f"Maximum active device limit reached ({len(active_sessions)}/{max_allowed} devices). Please disconnect another device to connect.",
+                    "message": f"Maximum active device limit reached ({len(active_other_devs)}/{max_allowed} devices). Please disconnect another device to connect.",
                 },
                 "server_info": {},
             }
-        # Register new active device session
+
+        already_connected = existing_dev.is_active
+        existing_dev.is_active = True
+        existing_dev.last_ping_at = now
+        existing_dev.device_id = q_device_id
+        existing_dev.device_name = q_device_name
+        await db.commit()
+        active_count = len(active_other_devs) + 1
+    else:
+        if len(active_other_devs) >= max_allowed:
+            logger.warning(f"⛔ DEVICE LIMIT EXCEEDED for {sub.xtream_username}: {len(active_other_devs)}/{max_allowed} active devices")
+            return {
+                "user_info": {
+                    "auth": 0,
+                    "status": "Disabled",
+                    "message": f"Maximum active device limit reached ({len(active_other_devs)}/{max_allowed} devices). Please disconnect another device to connect.",
+                },
+                "server_info": {},
+            }
+        already_connected = False
         new_dev = UserDeviceSession(
             user_id=sub.user_id,
             user_email=sub.user_email,
             device_id=q_device_id,
-            device_name=device_name.strip() if device_name else "Android TV Device",
+            device_name=q_device_name,
             device_type="Android TV",
             is_active=True,
             last_ping_at=now,
@@ -177,9 +155,9 @@ async def player_api(
         )
         db.add(new_dev)
         await db.commit()
-        active_sessions.append(new_dev)
+        active_count = len(active_other_devs) + 1
 
-    active_count = max(1, len(active_sessions))
+    active_count = max(1, active_count)
 
     # 2. Check action parameter for Xtream API calls
     action_lower = (action or "").strip().lower()
