@@ -94,14 +94,12 @@ async def player_api(
     )
     all_user_devs = list(all_devs_res.scalars().all())
 
-    # Find matching existing device session (by device_id or device_name or fallback to primary session)
+    # Find matching existing device session (strictly by device_id or device_name)
     existing_dev = None
     if q_device_id:
         existing_dev = next((s for s in all_user_devs if s.device_id == q_device_id), None)
     if not existing_dev and q_device_name:
         existing_dev = next((s for s in all_user_devs if (s.device_name or "").strip().lower() == q_device_name.lower()), None)
-    if not existing_dev and all_user_devs:
-        existing_dev = all_user_devs[0]
 
     action_lower = (action or "").strip().lower()
 
