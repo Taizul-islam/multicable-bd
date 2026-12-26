@@ -59,9 +59,12 @@ def verify_access_token(token: str) -> Optional[dict]:
         return None
 
 
-def create_stream_token(username: str, expires_delta: timedelta = timedelta(days=7)) -> str:
-    """Creates a signed stream token for an authenticated Xtream user."""
-    return create_access_token({"sub": username, "type": "stream_auth"}, expires_delta=expires_delta)
+def create_stream_token(username: str, device_id: Optional[str] = None, expires_delta: timedelta = timedelta(days=7)) -> str:
+    """Creates a signed stream token for an authenticated Xtream user and device."""
+    data = {"sub": username, "type": "stream_auth"}
+    if device_id:
+        data["dev"] = device_id
+    return create_access_token(data, expires_delta=expires_delta)
 
 
 def verify_stream_token(token: str) -> Optional[dict]:

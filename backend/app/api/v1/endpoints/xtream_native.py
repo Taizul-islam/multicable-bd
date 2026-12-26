@@ -116,15 +116,37 @@ async def player_api(
 
     q_device_name = device_name.strip() if device_name else None
 
-    # Find existing active device session (by device_id or device_name)
-    existing_dev = next((s for s in active_sessions if s.device_id == q_device_id), None)
+    # Query ALL device sessions for this user (both active and inactive)
+    all_devs_res = await db.execute(
+        select(UserDeviceSession).where(
+            UserDeviceSession.user_id == sub.user_id,
+        ).order_by(UserDeviceSession.last_ping_at.desc())
+    )
+    all_user_devs = list(all_devs_res.scalars().all())
+
+    # Find existing device session (by device_id or device_name)
+    existing_dev = next((s for s in all_user_devs if s.device_id == q_device_id), None)
     if not existing_dev and q_device_name and q_device_name.lower() not in ("streaming device", "android tv device", "living room tv", "android tv"):
-        existing_dev = next((s for s in active_sessions if (s.device_name or "").strip().lower() == q_device_name.lower()), None)
+        existing_dev = next((s for s in all_user_devs if (s.device_name or "").strip().lower() == q_device_name.lower()), None)
 
     already_connected = False
 
     if existing_dev:
-        already_connected = True
+        already_connected = existing_dev.is_active
+        if not existing_dev.is_active:
+            if len(active_sessions) >= max_allowed:
+                logger.warning(f"⛔ DEVICE LIMIT EXCEEDED for {sub.xtream_username}: {len(active_sessions)}/{max_allowed} active devices")
+                return {
+                    "user_info": {
+                        "auth": 0,
+                        "status": "Disabled",
+                        "message": f"Maximum active device limit reached ({len(active_sessions)}/{max_allowed} devices). Please disconnect another device to connect.",
+                    },
+                    "server_info": {},
+                }
+            existing_dev.is_active = True
+            active_sessions.append(existing_dev)
+
         existing_dev.last_ping_at = now
         if q_device_id:
             existing_dev.device_id = q_device_id
@@ -177,7 +199,7 @@ async def player_api(
         "created_at": str(int(sub.started_at.timestamp())) if sub.started_at else "1700000000",
         "max_connections": str(max_allowed),
         "allowed_output_formats": ["m3u8", "ts", "rtmp", "mp4"],
-        "token": create_stream_token(sub.xtream_username),
+        "token": create_stream_token(sub.xtream_username, device_id=q_device_id),
     }
 
     server_info = {
@@ -303,6 +325,8 @@ async def _handle_stream_redirect(
         )
 
     sub_username = payload.get("sub")
+    dev_id = payload.get("dev")
+
     sub_res = await db.execute(
         select(UserSubscription).where(
             UserSubscription.xtream_username == sub_username
@@ -316,6 +340,37 @@ async def _handle_stream_redirect(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Subscription expired or inactive. Please renew your plan to stream."
         )
+
+    # Check that device session is active in database
+    if dev_id:
+        target_dev_res = await db.execute(
+            select(UserDeviceSession).where(
+                UserDeviceSession.user_id == sub.user_id,
+                UserDeviceSession.device_id == dev_id,
+                UserDeviceSession.is_active == True,
+            )
+        )
+        target_dev = target_dev_res.scalars().first()
+        if not target_dev:
+            logger.warning(f"⛔ STREAM BLOCKED: Device {dev_id} is INACTIVE for user {sub.xtream_username}")
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Device session disconnected from web portal. Please reconnect to stream."
+            )
+    else:
+        active_dev_res = await db.execute(
+            select(UserDeviceSession).where(
+                UserDeviceSession.user_id == sub.user_id,
+                UserDeviceSession.is_active == True,
+            )
+        )
+        active_dev = active_dev_res.scalars().first()
+        if not active_dev:
+            logger.warning(f"⛔ STREAM BLOCKED: No active device session for user {sub.xtream_username}")
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Device session disconnected. Please connect device to stream."
+            )
 
     clean_path = stream_path.split("?")[0].split(".")[0]
     channel = None

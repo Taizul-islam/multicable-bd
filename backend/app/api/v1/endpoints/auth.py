@@ -620,19 +620,21 @@ async def get_user_active_devices(email: str, db: AsyncSession = Depends(get_db)
     )
     all_sessions = list(all_res.scalars().all())
 
-    # Deduplicate active sessions for identical device name
-    seen_active_keys = set()
+    # Deduplicate sessions per physical device (by device_name or device_id)
+    unique_sessions = []
+    seen_keys = set()
     dedup_needed = False
     for s in all_sessions:
-        if s.is_active:
-            d_name = (s.device_name or "").strip().lower()
-            is_generic = d_name in ("", "streaming device", "android tv device", "living room tv", "android tv")
-            key = s.device_id.strip() if is_generic else f"name:{d_name}"
-            if key in seen_active_keys:
+        d_name = (s.device_name or "").strip().lower()
+        is_generic = d_name in ("", "streaming device", "android tv device", "living room tv", "android tv")
+        key = s.device_id.strip() if is_generic else f"name:{d_name}"
+        if key in seen_keys:
+            if s.is_active:
                 s.is_active = False
                 dedup_needed = True
-            else:
-                seen_active_keys.add(key)
+        else:
+            seen_keys.add(key)
+            unique_sessions.append(s)
 
     if dedup_needed:
         await db.commit()
@@ -646,7 +648,7 @@ async def get_user_active_devices(email: str, db: AsyncSession = Depends(get_db)
             last_ping_at=s.last_ping_at.isoformat() if s.last_ping_at else "",
             is_active=s.is_active,
         )
-        for s in all_sessions
+        for s in unique_sessions
     ]
 
 
