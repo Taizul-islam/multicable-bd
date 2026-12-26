@@ -111,8 +111,22 @@ async def player_api(
 
     already_connected = False
 
+    action_lower = (action or "").strip().lower()
+
     if existing_dev:
-        # ALWAYS UPDATE EXISTING ROW — NEVER INSERT A DUPLICATE ROW
+        # If device was explicitly disconnected from web portal dashboard (is_active == False):
+        # Reject passive background startup login so app redirects to PlaylistActivity.
+        if not existing_dev.is_active and action_lower not in ("connect", "login"):
+            logger.warning(f"⛔ PASSIVE LOGIN REJECTED: Device {q_device_name} ({q_device_id}) is INACTIVE for user {sub.xtream_username}")
+            return {
+                "user_info": {
+                    "auth": 0,
+                    "status": "Disabled",
+                    "message": "Device session disconnected from web portal dashboard. Please connect device to stream.",
+                },
+                "server_info": {},
+            }
+
         if not existing_dev.is_active and len(active_other_devs) >= max_allowed:
             logger.warning(f"⛔ DEVICE LIMIT EXCEEDED for {sub.xtream_username}: {len(active_other_devs)}/{max_allowed} active devices")
             return {
