@@ -449,23 +449,50 @@ async def device_heartbeat(
     sub = sub_res.scalars().first()
     devices_limit = sub.devices_count if sub and sub.devices_count else 1
 
-    # 3. Check existing active device sessions
+    # 3. Check existing active device sessions (and deduplicate duplicate active sessions for same device_name)
     active_res = await db.execute(
         select(UserDeviceSession).where(
             UserDeviceSession.user_id == user.id,
             UserDeviceSession.is_active == True,
-        )
+        ).order_by(UserDeviceSession.last_ping_at.desc())
     )
-    active_sessions = active_res.scalars().all()
+    raw_active = list(active_res.scalars().all())
+    active_sessions = []
+    seen_keys = set()
+    dedup_needed = False
 
-    # Find if current device_id is already in active sessions
-    existing_dev = next((s for s in active_sessions if s.device_id == payload.device_id.strip()), None)
+    for s in raw_active:
+        d_name = (s.device_name or "").strip().lower()
+        is_generic = d_name in ("", "streaming device", "android tv device", "living room tv", "android tv")
+        key = s.device_id.strip() if is_generic else f"name:{d_name}"
+        if key in seen_keys:
+            s.is_active = False
+            dedup_needed = True
+        else:
+            seen_keys.add(key)
+            active_sessions.append(s)
+
+    if dedup_needed:
+        await db.commit()
+
+    q_dev_id = payload.device_id.strip() if payload.device_id else None
+    q_dev_name = payload.device_name.strip() if payload.device_name else None
+
+    # Find if current device is already in active sessions (by device_id or device_name)
+    existing_dev = None
+    if q_dev_id:
+        existing_dev = next((s for s in active_sessions if s.device_id == q_dev_id), None)
+
+    if not existing_dev and q_dev_name and q_dev_name.lower() not in ("streaming device", "android tv device", "living room tv", "android tv"):
+        existing_dev = next((s for s in active_sessions if (s.device_name or "").strip().lower() == q_dev_name.lower()), None)
 
     if existing_dev:
-        # Existing active device -> update ping timestamp
+        # Existing active device -> update ping timestamp & device details
         existing_dev.last_ping_at = now
-        if payload.device_name:
-            existing_dev.device_name = payload.device_name.strip()
+        if q_dev_id:
+            existing_dev.device_id = q_dev_id
+        if q_dev_name:
+            existing_dev.device_name = q_dev_name
         await db.commit()
         await db.refresh(existing_dev)
 
@@ -591,7 +618,24 @@ async def get_user_active_devices(email: str, db: AsyncSession = Depends(get_db)
             UserDeviceSession.user_id == user.id,
         ).order_by(UserDeviceSession.last_ping_at.desc())
     )
-    all_sessions = all_res.scalars().all()
+    all_sessions = list(all_res.scalars().all())
+
+    # Deduplicate active sessions for identical device name
+    seen_active_keys = set()
+    dedup_needed = False
+    for s in all_sessions:
+        if s.is_active:
+            d_name = (s.device_name or "").strip().lower()
+            is_generic = d_name in ("", "streaming device", "android tv device", "living room tv", "android tv")
+            key = s.device_id.strip() if is_generic else f"name:{d_name}"
+            if key in seen_active_keys:
+                s.is_active = False
+                dedup_needed = True
+            else:
+                seen_active_keys.add(key)
+
+    if dedup_needed:
+        await db.commit()
 
     return [
         UserDeviceItem(

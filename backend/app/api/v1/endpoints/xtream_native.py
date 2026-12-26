@@ -82,14 +82,31 @@ async def player_api(
     if stale_sessions:
         await db.commit()
 
-    # Query active device sessions for this user
+    # Query active device sessions for this user (ordered by latest active)
     active_res = await db.execute(
         select(UserDeviceSession).where(
             UserDeviceSession.user_id == sub.user_id,
             UserDeviceSession.is_active == True,
-        )
+        ).order_by(UserDeviceSession.last_ping_at.desc())
     )
-    active_sessions = list(active_res.scalars().all())
+    raw_active = list(active_res.scalars().all())
+    active_sessions = []
+    seen_keys = set()
+    dedup_needed = False
+
+    for s in raw_active:
+        d_name = (s.device_name or "").strip().lower()
+        is_generic = d_name in ("", "streaming device", "android tv device", "living room tv", "android tv")
+        key = s.device_id.strip() if is_generic else f"name:{d_name}"
+        if key in seen_keys:
+            s.is_active = False
+            dedup_needed = True
+        else:
+            seen_keys.add(key)
+            active_sessions.append(s)
+
+    if dedup_needed:
+        await db.commit()
 
     # Resolve device ID (fallback to IP address if missing)
     q_device_id = device_id.strip() if device_id else None
@@ -97,14 +114,22 @@ async def player_api(
         client_ip = request.client.host if request and request.client else "unknown_ip"
         q_device_id = f"ip_{client_ip}"
 
+    q_device_name = device_name.strip() if device_name else None
+
+    # Find existing active device session (by device_id or device_name)
     existing_dev = next((s for s in active_sessions if s.device_id == q_device_id), None)
+    if not existing_dev and q_device_name and q_device_name.lower() not in ("streaming device", "android tv device", "living room tv", "android tv"):
+        existing_dev = next((s for s in active_sessions if (s.device_name or "").strip().lower() == q_device_name.lower()), None)
+
     already_connected = False
 
     if existing_dev:
         already_connected = True
         existing_dev.last_ping_at = now
-        if device_name:
-            existing_dev.device_name = device_name.strip()
+        if q_device_id:
+            existing_dev.device_id = q_device_id
+        if q_device_name:
+            existing_dev.device_name = q_device_name
         await db.commit()
     else:
         if len(active_sessions) >= max_allowed:
