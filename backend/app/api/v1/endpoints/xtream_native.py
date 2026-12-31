@@ -276,6 +276,25 @@ async def player_api(
             })
         return streams
 
+    # Action: get_carousel_slides
+    if action_lower in ("get_carousel_slides", "get_slides", "get_tv_slides"):
+        slide_res = await db.execute(
+            select(TvAppSlide)
+            .where(TvAppSlide.is_active == True)
+            .order_by(TvAppSlide.order_num.asc(), TvAppSlide.id.asc())
+        )
+        slides = slide_res.scalars().all()
+        return [
+            {
+                "id": s.id,
+                "title": s.title,
+                "image_url": s.image_url,
+                "target_type": s.target_type,
+                "target_value": s.target_value,
+            }
+            for s in slides
+        ]
+
     # Action: get_vod_categories
     if action_lower == "get_vod_categories":
         return [{"category_id": "1", "category_name": "Movies", "parent_id": 0}]

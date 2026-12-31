@@ -328,6 +328,35 @@ class UpdateDeviceRequest(BaseModel):
     is_active: Optional[bool] = None
 
 
+class TvAppSlideItem(BaseModel):
+    id: int
+    title: str
+    image_url: str
+    target_type: str = "category"
+    target_value: str = ""
+    order_num: int = 0
+    is_active: bool = True
+    created_at: Optional[str] = None
+
+
+class CreateTvAppSlideRequest(BaseModel):
+    title: str
+    image_url: str
+    target_type: str = "category"
+    target_value: str = ""
+    order_num: int = 0
+    is_active: bool = True
+
+
+class UpdateTvAppSlideRequest(BaseModel):
+    title: Optional[str] = None
+    image_url: Optional[str] = None
+    target_type: Optional[str] = None
+    target_value: Optional[str] = None
+    order_num: Optional[int] = None
+    is_active: Optional[bool] = None
+
+
 class UpdateDeviceStatusRequest(BaseModel):
     is_active: bool
 
