@@ -333,29 +333,22 @@ async def _check_device_connection(
     device_name: Optional[str],
     db: AsyncSession
 ):
-    sub_res = await db.execute(
-        select(UserSubscription).where(
-            UserSubscription.xtream_username == username.strip()
-        )
-    )
-    sub = sub_res.scalars().first()
-    sub_user_id = sub.user_id if sub else 1
-
     q_device_id = device_id.strip() if device_id else None
     q_device_name = device_name.strip() if device_name else None
 
-    all_devs_res = await db.execute(
-        select(UserDeviceSession).where(
-            UserDeviceSession.user_id == sub_user_id,
-        ).order_by(UserDeviceSession.last_ping_at.desc())
-    )
-    all_user_devs = list(all_devs_res.scalars().all())
-
+    # Directly check is_active for this device in user_device_sessions
     existing_dev = None
     if q_device_id:
-        existing_dev = next((s for s in all_user_devs if s.device_id == q_device_id), None)
+        dev_res = await db.execute(
+            select(UserDeviceSession).where(UserDeviceSession.device_id == q_device_id)
+        )
+        existing_dev = dev_res.scalars().first()
+
     if not existing_dev and q_device_name:
-        existing_dev = next((s for s in all_user_devs if (s.device_name or "").strip().lower() == q_device_name.lower()), None)
+        dev_res = await db.execute(
+            select(UserDeviceSession).where(UserDeviceSession.device_name == q_device_name)
+        )
+        existing_dev = dev_res.scalars().first()
 
     is_active = existing_dev.is_active if existing_dev else False
 
