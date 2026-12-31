@@ -194,11 +194,21 @@ async def _handle_device_connect(
     )
     sub = sub_res.scalars().first()
 
-    sub_user_id = sub.user_id if sub else 1
-    sub_email = sub.user_email if sub else f"{username}@proyazan.com"
-    sub_username = sub.xtream_username if sub else username
-    sub_password = sub.xtream_password if sub else password
-    max_allowed = (sub.max_connections or sub.devices_count or 1) if sub else 1
+    if not sub:
+        return {
+            "user_info": {
+                "auth": 0,
+                "status": "Disabled",
+                "message": "Invalid credentials or account not found.",
+            },
+            "server_info": {},
+        }
+
+    sub_user_id = sub.user_id
+    sub_email = sub.user_email
+    sub_username = sub.xtream_username
+    sub_password = sub.xtream_password
+    max_allowed = sub.max_connections or sub.devices_count or 1
 
     q_device_id = device_id.strip() if device_id else None
     q_device_name = device_name.strip() if device_name else None
