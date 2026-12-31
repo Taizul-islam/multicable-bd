@@ -260,7 +260,7 @@ async def player_api(
         "server_url": "https://apimedia.proyazan.com",
     }
 
-    # 4. Action Handler (Disconnect / Connect / Default Login Response)
+    # 4. Action Handler: Disconnect vs Connect / Login
     if action_lower in ("disconnect", "logout"):
         if q_device_id:
             dev_res = await db.execute(
@@ -285,6 +285,10 @@ async def player_api(
             },
             "server_info": server_info,
         }
+
+    # Action: connect / login / check_session / (default empty action)
+    if action_lower in ("connect", "login", "check_session", ""):
+        return {"user_info": user_info, "server_info": server_info}
 
     return {"user_info": user_info, "server_info": server_info}
 
