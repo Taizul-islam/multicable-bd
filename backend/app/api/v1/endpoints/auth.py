@@ -596,6 +596,16 @@ async def get_user_active_devices(email: str, db: AsyncSession = Depends(get_db)
     if not user:
         raise HTTPException(status_code=404, detail="User account not found.")
 
+    # Get user subscription devices limit
+    sub_res = await db.execute(
+        select(UserSubscription).where(
+            UserSubscription.user_id == user.id,
+            UserSubscription.is_active == True,
+        ).order_by(UserSubscription.id.desc())
+    )
+    sub = sub_res.scalars().first()
+    devices_limit = sub.max_connections if sub and sub.max_connections else (sub.devices_count if sub and sub.devices_count else 1)
+
     all_res = await db.execute(
         select(UserDeviceSession).where(
             UserDeviceSession.user_id == user.id,
@@ -603,10 +613,12 @@ async def get_user_active_devices(email: str, db: AsyncSession = Depends(get_db)
     )
     all_sessions = list(all_res.scalars().all())
 
-    # Deduplicate sessions per physical device (by device_name or device_id)
+    # Deduplicate sessions per physical device & strictly auto-cap active sessions to devices_limit
     unique_sessions = []
     seen_keys = set()
     dedup_needed = False
+    active_count = 0
+
     for s in all_sessions:
         d_name = (s.device_name or "").strip().lower()
         is_generic = d_name in ("", "streaming device", "android tv device", "living room tv", "android tv")
@@ -617,6 +629,11 @@ async def get_user_active_devices(email: str, db: AsyncSession = Depends(get_db)
                 dedup_needed = True
         else:
             seen_keys.add(key)
+            if s.is_active:
+                active_count += 1
+                if active_count > devices_limit:
+                    s.is_active = False
+                    dedup_needed = True
             unique_sessions.append(s)
 
     if dedup_needed:
