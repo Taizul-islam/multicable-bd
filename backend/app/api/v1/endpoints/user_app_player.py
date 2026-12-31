@@ -64,6 +64,10 @@ async def player_api(
     if action_lower == "get_short_epg":
         return {"epg_listings": []}
 
+    # Check Device Connection Status
+    if action_lower in ("is_connected", "check_connection"):
+        return await _check_device_connection(username, device_id, device_name, db)
+
     # 2. Disconnect Action Handler
     if action_lower in ("disconnect", "logout"):
         return await _handle_device_disconnect(username, device_id, db)
@@ -321,6 +325,68 @@ async def _handle_device_connect(
     }
 
     return {"user_info": user_info, "server_info": server_info}
+
+
+async def _check_device_connection(
+    username: str,
+    device_id: Optional[str],
+    device_name: Optional[str],
+    db: AsyncSession
+):
+    sub_res = await db.execute(
+        select(UserSubscription).where(
+            UserSubscription.xtream_username == username.strip()
+        )
+    )
+    sub = sub_res.scalars().first()
+    sub_user_id = sub.user_id if sub else 1
+
+    q_device_id = device_id.strip() if device_id else None
+    q_device_name = device_name.strip() if device_name else None
+
+    all_devs_res = await db.execute(
+        select(UserDeviceSession).where(
+            UserDeviceSession.user_id == sub_user_id,
+        ).order_by(UserDeviceSession.last_ping_at.desc())
+    )
+    all_user_devs = list(all_devs_res.scalars().all())
+
+    existing_dev = None
+    if q_device_id:
+        existing_dev = next((s for s in all_user_devs if s.device_id == q_device_id), None)
+    if not existing_dev and q_device_name:
+        existing_dev = next((s for s in all_user_devs if (s.device_name or "").strip().lower() == q_device_name.lower()), None)
+
+    is_active = existing_dev.is_active if existing_dev else False
+
+    if is_active:
+        return {
+            "user_info": {
+                "auth": 1,
+                "status": "Active",
+                "is_connected": True,
+                "message": "Device is connected and active.",
+            },
+            "server_info": {
+                "url": "apimedia.proyazan.com",
+                "port": "80",
+                "https_port": "443",
+                "server_protocol": "https",
+                "rtmp_port": "1935",
+                "timezone": "UTC",
+                "server_url": "https://apimedia.proyazan.com",
+            },
+        }
+
+    return {
+        "user_info": {
+            "auth": 0,
+            "status": "Disabled",
+            "is_connected": False,
+            "message": "Device session disconnected from web portal dashboard.",
+        },
+        "server_info": {},
+    }
 
 
 async def _handle_stream_redirect(
