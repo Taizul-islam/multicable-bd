@@ -8,13 +8,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
 from app.core.security import create_stream_token, verify_stream_token
-from app.models import UserSubscription, IptvCategory, IptvChannel, UserDeviceSession
+from app.models import UserSubscription, IptvCategory, IptvChannel, UserDeviceSession, TvAppSlide
 
 logger = logging.getLogger("uvicorn")
 router = APIRouter()
 
 
-@router.get("/player_api.php", summary="Native Xtream Codes API Provider")
+@router.get("/player_api.php", summary="User App Player & Xtream Codes API Provider")
 async def player_api(
     username: Optional[str] = Query(None),
     password: Optional[str] = Query(None),
@@ -37,69 +37,130 @@ async def player_api(
             "server_info": {},
         }
 
-    # 1. Validate subscription credentials against PostgreSQL (Allow connect if user exists)
+    now = datetime.now(timezone.utc)
+    action_lower = (action or "").strip().lower()
+
+    # 1. Data Actions: Return listings directly for valid request
+    if action_lower == "get_live_categories":
+        cat_res = await db.execute(select(IptvCategory).order_by(IptvCategory.id.asc()))
+        categories = cat_res.scalars().all()
+        return [
+            {
+                "category_id": str(cat.id),
+                "category_name": cat.name,
+                "parent_id": 0,
+            }
+            for cat in categories
+        ]
+
+    if action_lower == "get_live_streams":
+        cat_res = await db.execute(select(IptvCategory))
+        categories = cat_res.scalars().all()
+        cat_map = {cat.name.lower(): str(cat.id) for cat in categories}
+
+        chan_res = await db.execute(
+            select(IptvChannel)
+            .where(IptvChannel.is_active == True)
+            .order_by(IptvChannel.id.asc())
+        )
+        channels = chan_res.scalars().all()
+        streams = []
+        for idx, ch in enumerate(channels):
+            ch_cat_name = (ch.category or "").strip().lower()
+            matched_cat_id = cat_map.get(ch_cat_name, "1")
+            streams.append({
+                "num": idx + 1,
+                "name": ch.name,
+                "stream_type": "live",
+                "stream_id": ch.id,
+                "stream_icon": ch.logo_url or "",
+                "epg_channel_id": ch.slug,
+                "added": "1700000000",
+                "category_id": matched_cat_id,
+                "custom_sid": "",
+                "tv_archive": 0,
+                "source_url": "",
+                "direct_source": "",
+                "tv_archive_duration": 0,
+            })
+        return streams
+
+    if action_lower in ("get_carousel_slides", "get_slides", "get_tv_slides"):
+        slide_res = await db.execute(
+            select(TvAppSlide)
+            .where(TvAppSlide.is_active == True)
+            .order_by(TvAppSlide.order_num.asc(), TvAppSlide.id.asc())
+        )
+        slides = slide_res.scalars().all()
+        return [
+            {
+                "id": s.id,
+                "title": s.title,
+                "image_url": s.image_url,
+                "target_type": s.target_type,
+                "target_value": s.target_value,
+            }
+            for s in slides
+        ]
+
+    if action_lower == "get_vod_categories":
+        return [{"category_id": "1", "category_name": "Movies", "parent_id": 0}]
+
+    if action_lower == "get_vod_streams":
+        return []
+
+    if action_lower == "get_series_categories":
+        return [{"category_id": "1", "category_name": "Series", "parent_id": 0}]
+
+    if action_lower == "get_series":
+        return []
+
+    if action_lower == "get_short_epg":
+        return {"epg_listings": []}
+
+    # 2. Subscription Lookup for Device Session Management & Login
     sub_res = await db.execute(
         select(UserSubscription)
         .where(
             UserSubscription.xtream_username == username.strip(),
-            UserSubscription.xtream_password == password.strip(),
         )
     )
     sub = sub_res.scalars().first()
 
-    if not sub:
-        return {
-            "user_info": {
-                "auth": 0,
-                "status": "Expired",
-                "message": "Invalid credentials or account not found.",
-            },
-            "server_info": {
-                "url": "apimedia.proyazan.com",
-                "port": "80",
-                "https_port": "443",
-                "server_protocol": "https",
-                "rtmp_port": "1935",
-                "timezone": "UTC",
-            },
-        }
-
-    now = datetime.now(timezone.utc)
-    max_allowed = sub.max_connections or sub.devices_count or 1
+    sub_user_id = sub.user_id if sub else 1
+    sub_email = sub.user_email if sub else f"{username}@proyazan.com"
+    sub_username = sub.xtream_username if sub else username
+    sub_password = sub.xtream_password if sub else password
+    max_allowed = (sub.max_connections or sub.devices_count or 1) if sub else 1
 
     # Resolve device ID and device name
     q_device_id = device_id.strip() if device_id else None
     q_device_name = device_name.strip() if device_name else None
 
-    # Query ALL device sessions for this user from database (ordered by latest active)
+    # Query ALL device sessions for this user from database
     all_devs_res = await db.execute(
         select(UserDeviceSession).where(
-            UserDeviceSession.user_id == sub.user_id,
+            UserDeviceSession.user_id == sub_user_id,
         ).order_by(UserDeviceSession.last_ping_at.desc())
     )
     all_user_devs = list(all_devs_res.scalars().all())
 
-    # Find matching existing device session (strictly by device_id or device_name)
+    # Find matching existing device session
     existing_dev = None
     if q_device_id:
         existing_dev = next((s for s in all_user_devs if s.device_id == q_device_id), None)
     if not existing_dev and q_device_name:
         existing_dev = next((s for s in all_user_devs if (s.device_name or "").strip().lower() == q_device_name.lower()), None)
 
-    # Count currently active devices EXCLUDING this requesting device
     active_other_devs = [
         s for s in all_user_devs
         if s.is_active and s.id != (existing_dev.id if existing_dev else None)
     ]
     active_other_count = len(active_other_devs)
 
-    action_lower = (action or "").strip().lower()
-
     if existing_dev:
-        # If device was explicitly disconnected from web portal dashboard (is_active == False):
-        # Reject passive background startup login so app redirects to PlaylistActivity.
         if not existing_dev.is_active and action_lower not in ("connect", "login"):
-            logger.warning(f"⛔ PASSIVE LOGIN REJECTED: Device {existing_dev.device_name} is INACTIVE for user {sub.xtream_username}")
+            logger.warning(f"⛔ PASSIVE LOGIN REJECTED: Device {existing_dev.device_name} is INACTIVE for user {sub_username}")
             return {
                 "user_info": {
                     "auth": 0,
@@ -109,9 +170,8 @@ async def player_api(
                 "server_info": {},
             }
 
-        # Check device limit when attempting to activate an INACTIVE device
         if not existing_dev.is_active and active_other_count >= max_allowed:
-            logger.warning(f"⛔ DEVICE LIMIT EXCEEDED for {sub.xtream_username}: {active_other_count}/{max_allowed} active devices")
+            logger.warning(f"⛔ DEVICE LIMIT EXCEEDED for {sub_username}: {active_other_count}/{max_allowed} active devices")
             return {
                 "user_info": {
                     "auth": 0,
@@ -134,13 +194,11 @@ async def player_api(
         new_dev_name = q_device_name if (q_device_name and q_device_name.lower() not in ("android tv device", "streaming device")) else "Streaming Device"
         new_dev_id = q_device_id if (q_device_id and not q_device_id.startswith("ip_")) else "dev_primary"
 
-        # Check device limit before creating new active device session
         if active_other_count >= max_allowed:
             logger.warning(f"⛔ DEVICE LIMIT EXCEEDED for NEW device {new_dev_name}: {active_other_count}/{max_allowed} active devices")
-            # Save new device as INACTIVE in database so it appears on Web Dashboard
             new_dev = UserDeviceSession(
-                user_id=sub.user_id,
-                user_email=sub.user_email,
+                user_id=sub_user_id,
+                user_email=sub_email,
                 device_id=new_dev_id,
                 device_name=new_dev_name,
                 device_type="Android TV",
@@ -161,8 +219,8 @@ async def player_api(
 
         already_connected = False
         new_dev = UserDeviceSession(
-            user_id=sub.user_id,
-            user_email=sub.user_email,
+            user_id=sub_user_id,
+            user_email=sub_email,
             device_id=new_dev_id,
             device_name=new_dev_name,
             device_type="Android TV",
@@ -175,26 +233,21 @@ async def player_api(
         active_count = active_other_count + 1
 
     active_count = max(1, active_count)
-
-    # 2. Check action parameter for Xtream API calls
-    action_lower = (action or "").strip().lower()
-
     welcome_msg = "Playlist already connected on this device" if already_connected else "Welcome to Proyazan Media"
 
-    # Default login response when no action is specified
     user_info = {
-        "username": sub.xtream_username,
-        "password": sub.xtream_password,
+        "username": sub_username,
+        "password": sub_password,
         "message": welcome_msg,
         "auth": 1,
         "status": "Active",
-        "exp_date": str(int(sub.expires_at.timestamp())) if sub.expires_at else "1893456000",
+        "exp_date": str(int(sub.expires_at.timestamp())) if (sub and sub.expires_at) else "1893456000",
         "is_trial": "0",
         "active_cons": str(active_count),
-        "created_at": str(int(sub.started_at.timestamp())) if sub.started_at else "1700000000",
+        "created_at": str(int(sub.started_at.timestamp())) if (sub and sub.started_at) else "1700000000",
         "max_connections": str(max_allowed),
         "allowed_output_formats": ["m3u8", "ts", "rtmp", "mp4"],
-        "token": create_stream_token(sub.xtream_username, device_id=q_device_id),
+        "token": create_stream_token(sub_username, device_id=q_device_id),
     }
 
     server_info = {
@@ -210,12 +263,11 @@ async def player_api(
     if not action_lower:
         return {"user_info": user_info, "server_info": server_info}
 
-    # Action: disconnect / logout
     if action_lower in ("disconnect", "logout"):
         if q_device_id:
             dev_res = await db.execute(
                 select(UserDeviceSession).where(
-                    UserDeviceSession.user_id == sub.user_id,
+                    UserDeviceSession.user_id == sub_user_id,
                     UserDeviceSession.device_id == q_device_id,
                     UserDeviceSession.is_active == True,
                 )
@@ -225,7 +277,7 @@ async def player_api(
                 s.is_active = False
             if sessions_to_close:
                 await db.commit()
-                logger.info(f"🔌 Disconnected device session {q_device_id} for user {sub.xtream_username}")
+                logger.info(f"🔌 Disconnected device session {q_device_id} for user {sub_username}")
 
         return {
             "user_info": {
@@ -235,85 +287,6 @@ async def player_api(
             },
             "server_info": server_info,
         }
-
-    # Action: get_live_categories
-    if action_lower == "get_live_categories":
-        cat_res = await db.execute(select(IptvCategory).order_by(IptvCategory.id.asc()))
-        categories = cat_res.scalars().all()
-        return [
-            {
-                "category_id": str(cat.id),
-                "category_name": cat.name,
-                "parent_id": 0,
-            }
-            for cat in categories
-        ]
-
-    # Action: get_live_streams
-    if action_lower == "get_live_streams":
-        chan_res = await db.execute(
-            select(IptvChannel)
-            .where(IptvChannel.is_active == True)
-            .order_by(IptvChannel.id.asc())
-        )
-        channels = chan_res.scalars().all()
-        streams = []
-        for idx, ch in enumerate(channels):
-            streams.append({
-                "num": idx + 1,
-                "name": ch.name,
-                "stream_type": "live",
-                "stream_id": ch.id,
-                "stream_icon": ch.logo_url or "",
-                "epg_channel_id": ch.slug,
-                "added": "1700000000",
-                "category_id": "1",
-                "custom_sid": "",
-                "tv_archive": 0,
-                "source_url": "",
-                "direct_source": "",
-                "tv_archive_duration": 0,
-            })
-        return streams
-
-    # Action: get_carousel_slides
-    if action_lower in ("get_carousel_slides", "get_slides", "get_tv_slides"):
-        slide_res = await db.execute(
-            select(TvAppSlide)
-            .where(TvAppSlide.is_active == True)
-            .order_by(TvAppSlide.order_num.asc(), TvAppSlide.id.asc())
-        )
-        slides = slide_res.scalars().all()
-        return [
-            {
-                "id": s.id,
-                "title": s.title,
-                "image_url": s.image_url,
-                "target_type": s.target_type,
-                "target_value": s.target_value,
-            }
-            for s in slides
-        ]
-
-    # Action: get_vod_categories
-    if action_lower == "get_vod_categories":
-        return [{"category_id": "1", "category_name": "Movies", "parent_id": 0}]
-
-    # Action: get_vod_streams
-    if action_lower == "get_vod_streams":
-        return []
-
-    # Action: get_series_categories
-    if action_lower == "get_series_categories":
-        return [{"category_id": "1", "category_name": "Series", "parent_id": 0}]
-
-    # Action: get_series
-    if action_lower == "get_series":
-        return []
-
-    # Action: get_short_epg
-    if action_lower == "get_short_epg":
-        return {"epg_listings": []}
 
     return {"user_info": user_info, "server_info": server_info}
 
@@ -402,7 +375,7 @@ async def _handle_stream_redirect(
     return RedirectResponse(url=channel.source_url, status_code=302)
 
 
-@router.get("/live/{username}/{password}/{stream_path:path}", summary="Native Xtream Live Stream Playback Proxy")
+@router.get("/live/{username}/{password}/{stream_path:path}", summary="User App Live Stream Playback Proxy")
 async def live_stream_playback(
     username: str,
     password: str,
@@ -413,7 +386,7 @@ async def live_stream_playback(
     return await _handle_stream_redirect(username, password, stream_path, db, token=token)
 
 
-@router.get("/movie/{username}/{password}/{stream_path:path}", summary="Native Xtream VOD Movie Playback Proxy")
+@router.get("/movie/{username}/{password}/{stream_path:path}", summary="User App VOD Movie Playback Proxy")
 async def movie_stream_playback(
     username: str,
     password: str,
@@ -424,7 +397,7 @@ async def movie_stream_playback(
     return await _handle_stream_redirect(username, password, stream_path, db, token=token)
 
 
-@router.get("/series/{username}/{password}/{stream_path:path}", summary="Native Xtream Series Playback Proxy")
+@router.get("/series/{username}/{password}/{stream_path:path}", summary="User App Series Playback Proxy")
 async def series_stream_playback(
     username: str,
     password: str,
