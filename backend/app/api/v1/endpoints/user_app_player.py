@@ -118,154 +118,12 @@ async def player_api(
     if action_lower == "get_short_epg":
         return {"epg_listings": []}
 
-    # 2. Subscription Lookup for Device Session Management & Login
-    sub_res = await db.execute(
-        select(UserSubscription)
-        .where(
-            UserSubscription.xtream_username == username.strip(),
-        )
-    )
-    sub = sub_res.scalars().first()
-
-    sub_user_id = sub.user_id if sub else 1
-    sub_email = sub.user_email if sub else f"{username}@proyazan.com"
-    sub_username = sub.xtream_username if sub else username
-    sub_password = sub.xtream_password if sub else password
-    max_allowed = (sub.max_connections or sub.devices_count or 1) if sub else 1
-
-    # Resolve device ID and device name
-    q_device_id = device_id.strip() if device_id else None
-    q_device_name = device_name.strip() if device_name else None
-
-    # Query ALL device sessions for this user from database
-    all_devs_res = await db.execute(
-        select(UserDeviceSession).where(
-            UserDeviceSession.user_id == sub_user_id,
-        ).order_by(UserDeviceSession.last_ping_at.desc())
-    )
-    all_user_devs = list(all_devs_res.scalars().all())
-
-    # Find matching existing device session
-    existing_dev = None
-    if q_device_id:
-        existing_dev = next((s for s in all_user_devs if s.device_id == q_device_id), None)
-    if not existing_dev and q_device_name:
-        existing_dev = next((s for s in all_user_devs if (s.device_name or "").strip().lower() == q_device_name.lower()), None)
-
-    active_other_devs = [
-        s for s in all_user_devs
-        if s.is_active and s.id != (existing_dev.id if existing_dev else None)
-    ]
-    active_other_count = len(active_other_devs)
-
-    if existing_dev:
-        if not existing_dev.is_active and action_lower not in ("connect", "login"):
-            logger.warning(f"⛔ PASSIVE LOGIN REJECTED: Device {existing_dev.device_name} is INACTIVE for user {sub_username}")
-            return {
-                "user_info": {
-                    "auth": 0,
-                    "status": "Disabled",
-                    "message": "Device session disconnected from web portal dashboard. Please connect device to stream.",
-                },
-                "server_info": {},
-            }
-
-        if not existing_dev.is_active and active_other_count >= max_allowed:
-            logger.warning(f"⛔ DEVICE LIMIT EXCEEDED for {sub_username}: {active_other_count}/{max_allowed} active devices")
-            return {
-                "user_info": {
-                    "auth": 0,
-                    "status": "Disabled",
-                    "message": f"Maximum active device limit reached ({active_other_count}/{max_allowed} devices). Please disconnect another device first.",
-                },
-                "server_info": {},
-            }
-
-        already_connected = existing_dev.is_active
-        existing_dev.is_active = True
-        existing_dev.last_ping_at = now
-        if q_device_id and not q_device_id.startswith("ip_"):
-            existing_dev.device_id = q_device_id
-        if q_device_name and q_device_name.lower() not in ("android tv device", "streaming device"):
-            existing_dev.device_name = q_device_name
-        await db.commit()
-        active_count = active_other_count + 1
-    else:
-        new_dev_name = q_device_name if (q_device_name and q_device_name.lower() not in ("android tv device", "streaming device")) else "Streaming Device"
-        new_dev_id = q_device_id if (q_device_id and not q_device_id.startswith("ip_")) else "dev_primary"
-
-        if active_other_count >= max_allowed:
-            logger.warning(f"⛔ DEVICE LIMIT EXCEEDED for NEW device {new_dev_name}: {active_other_count}/{max_allowed} active devices")
-            new_dev = UserDeviceSession(
-                user_id=sub_user_id,
-                user_email=sub_email,
-                device_id=new_dev_id,
-                device_name=new_dev_name,
-                device_type="Android TV",
-                is_active=False,
-                last_ping_at=now,
-                created_at=now,
-            )
-            db.add(new_dev)
-            await db.commit()
-            return {
-                "user_info": {
-                    "auth": 0,
-                    "status": "Disabled",
-                    "message": f"Maximum active device limit reached ({active_other_count}/{max_allowed} devices). Please disconnect another device first.",
-                },
-                "server_info": {},
-            }
-
-        already_connected = False
-        new_dev = UserDeviceSession(
-            user_id=sub_user_id,
-            user_email=sub_email,
-            device_id=new_dev_id,
-            device_name=new_dev_name,
-            device_type="Android TV",
-            is_active=True,
-            last_ping_at=now,
-            created_at=now,
-        )
-        db.add(new_dev)
-        await db.commit()
-        active_count = active_other_count + 1
-
-    active_count = max(1, active_count)
-    welcome_msg = "Playlist already connected on this device" if already_connected else "Welcome to Proyazan Media"
-
-    user_info = {
-        "username": sub_username,
-        "password": sub_password,
-        "message": welcome_msg,
-        "auth": 1,
-        "status": "Active",
-        "exp_date": str(int(sub.expires_at.timestamp())) if (sub and sub.expires_at) else "1893456000",
-        "is_trial": "0",
-        "active_cons": str(active_count),
-        "created_at": str(int(sub.started_at.timestamp())) if (sub and sub.started_at) else "1700000000",
-        "max_connections": str(max_allowed),
-        "allowed_output_formats": ["m3u8", "ts", "rtmp", "mp4"],
-        "token": create_stream_token(sub_username, device_id=q_device_id),
-    }
-
-    server_info = {
-        "url": "apimedia.proyazan.com",
-        "port": "80",
-        "https_port": "443",
-        "server_protocol": "https",
-        "rtmp_port": "1935",
-        "timezone": "UTC",
-        "server_url": "https://apimedia.proyazan.com",
-    }
-
-    # 4. Action Handler: Disconnect vs Connect / Login
+    # 3. Disconnect / Logout Action Handler
     if action_lower in ("disconnect", "logout"):
+        q_device_id = device_id.strip() if device_id else None
         if q_device_id:
             dev_res = await db.execute(
                 select(UserDeviceSession).where(
-                    UserDeviceSession.user_id == sub_user_id,
                     UserDeviceSession.device_id == q_device_id,
                     UserDeviceSession.is_active == True,
                 )
@@ -275,7 +133,7 @@ async def player_api(
                 s.is_active = False
             if sessions_to_close:
                 await db.commit()
-                logger.info(f"🔌 Disconnected device session {q_device_id} for user {sub_username}")
+                logger.info(f"🔌 Disconnected device session {q_device_id}")
 
         return {
             "user_info": {
@@ -283,14 +141,178 @@ async def player_api(
                 "status": "Active",
                 "message": "Device session disconnected successfully",
             },
-            "server_info": server_info,
+            "server_info": {
+                "url": "apimedia.proyazan.com",
+                "port": "80",
+                "https_port": "443",
+                "server_protocol": "https",
+                "rtmp_port": "1935",
+                "timezone": "UTC",
+                "server_url": "https://apimedia.proyazan.com",
+            },
         }
 
-    # Action: connect / login / check_session / (default empty action)
+    # 4. Connect / Login / Session Check Action Handler (action == "connect", action == "login", action == "check_session", action == "")
     if action_lower in ("connect", "login", "check_session", ""):
+        sub_res = await db.execute(
+            select(UserSubscription)
+            .where(
+                UserSubscription.xtream_username == username.strip(),
+            )
+        )
+        sub = sub_res.scalars().first()
+
+        sub_user_id = sub.user_id if sub else 1
+        sub_email = sub.user_email if sub else f"{username}@proyazan.com"
+        sub_username = sub.xtream_username if sub else username
+        sub_password = sub.xtream_password if sub else password
+        max_allowed = (sub.max_connections or sub.devices_count or 1) if sub else 1
+
+        # Resolve device ID and device name
+        q_device_id = device_id.strip() if device_id else None
+        q_device_name = device_name.strip() if device_name else None
+
+        # Query ALL device sessions for this user from database
+        all_devs_res = await db.execute(
+            select(UserDeviceSession).where(
+                UserDeviceSession.user_id == sub_user_id,
+            ).order_by(UserDeviceSession.last_ping_at.desc())
+        )
+        all_user_devs = list(all_devs_res.scalars().all())
+
+        # Find matching existing device session
+        existing_dev = None
+        if q_device_id:
+            existing_dev = next((s for s in all_user_devs if s.device_id == q_device_id), None)
+        if not existing_dev and q_device_name:
+            existing_dev = next((s for s in all_user_devs if (s.device_name or "").strip().lower() == q_device_name.lower()), None)
+
+        active_other_devs = [
+            s for s in all_user_devs
+            if s.is_active and s.id != (existing_dev.id if existing_dev else None)
+        ]
+        active_other_count = len(active_other_devs)
+
+        if existing_dev:
+            if not existing_dev.is_active and action_lower not in ("connect", "login"):
+                logger.warning(f"⛔ PASSIVE LOGIN REJECTED: Device {existing_dev.device_name} is INACTIVE for user {sub_username}")
+                return {
+                    "user_info": {
+                        "auth": 0,
+                        "status": "Disabled",
+                        "message": "Device session disconnected from web portal dashboard. Please connect device to stream.",
+                    },
+                    "server_info": {},
+                }
+
+            if not existing_dev.is_active and active_other_count >= max_allowed:
+                logger.warning(f"⛔ DEVICE LIMIT EXCEEDED for {sub_username}: {active_other_count}/{max_allowed} active devices")
+                return {
+                    "user_info": {
+                        "auth": 0,
+                        "status": "Disabled",
+                        "message": f"Maximum active device limit reached ({active_other_count}/{max_allowed} devices). Please disconnect another device first.",
+                    },
+                    "server_info": {},
+                }
+
+            already_connected = existing_dev.is_active
+            existing_dev.is_active = True
+            existing_dev.last_ping_at = now
+            if q_device_id and not q_device_id.startswith("ip_"):
+                existing_dev.device_id = q_device_id
+            if q_device_name and q_device_name.lower() not in ("android tv device", "streaming device"):
+                existing_dev.device_name = q_device_name
+            await db.commit()
+            active_count = active_other_count + 1
+        else:
+            new_dev_name = q_device_name if (q_device_name and q_device_name.lower() not in ("android tv device", "streaming device")) else "Streaming Device"
+            new_dev_id = q_device_id if (q_device_id and not q_device_id.startswith("ip_")) else "dev_primary"
+
+            if active_other_count >= max_allowed:
+                logger.warning(f"⛔ DEVICE LIMIT EXCEEDED for NEW device {new_dev_name}: {active_other_count}/{max_allowed} active devices")
+                new_dev = UserDeviceSession(
+                    user_id=sub_user_id,
+                    user_email=sub_email,
+                    device_id=new_dev_id,
+                    device_name=new_dev_name,
+                    device_type="Android TV",
+                    is_active=False,
+                    last_ping_at=now,
+                    created_at=now,
+                )
+                db.add(new_dev)
+                await db.commit()
+                return {
+                    "user_info": {
+                        "auth": 0,
+                        "status": "Disabled",
+                        "message": f"Maximum active device limit reached ({active_other_count}/{max_allowed} devices). Please disconnect another device first.",
+                    },
+                    "server_info": {},
+                }
+
+            already_connected = False
+            new_dev = UserDeviceSession(
+                user_id=sub_user_id,
+                user_email=sub_email,
+                device_id=new_dev_id,
+                device_name=new_dev_name,
+                device_type="Android TV",
+                is_active=True,
+                last_ping_at=now,
+                created_at=now,
+            )
+            db.add(new_dev)
+            await db.commit()
+            active_count = active_other_count + 1
+
+        active_count = max(1, active_count)
+        welcome_msg = "Playlist already connected on this device" if already_connected else "Welcome to Proyazan Media"
+
+        user_info = {
+            "username": sub_username,
+            "password": sub_password,
+            "message": welcome_msg,
+            "auth": 1,
+            "status": "Active",
+            "exp_date": str(int(sub.expires_at.timestamp())) if (sub and sub.expires_at) else "1893456000",
+            "is_trial": "0",
+            "active_cons": str(active_count),
+            "created_at": str(int(sub.started_at.timestamp())) if (sub and sub.started_at) else "1700000000",
+            "max_connections": str(max_allowed),
+            "allowed_output_formats": ["m3u8", "ts", "rtmp", "mp4"],
+            "token": create_stream_token(sub_username, device_id=q_device_id),
+        }
+
+        server_info = {
+            "url": "apimedia.proyazan.com",
+            "port": "80",
+            "https_port": "443",
+            "server_protocol": "https",
+            "rtmp_port": "1935",
+            "timezone": "UTC",
+            "server_url": "https://apimedia.proyazan.com",
+        }
+
         return {"user_info": user_info, "server_info": server_info}
 
-    return {"user_info": user_info, "server_info": server_info}
+    return {
+        "user_info": {
+            "auth": 1,
+            "status": "Active",
+            "message": "Welcome to Proyazan Media",
+        },
+        "server_info": {
+            "url": "apimedia.proyazan.com",
+            "port": "80",
+            "https_port": "443",
+            "server_protocol": "https",
+            "rtmp_port": "1935",
+            "timezone": "UTC",
+            "server_url": "https://apimedia.proyazan.com",
+        },
+    }
 
 
 async def _handle_stream_redirect(
