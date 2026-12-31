@@ -260,9 +260,7 @@ async def player_api(
         "server_url": "https://apimedia.proyazan.com",
     }
 
-    if not action_lower:
-        return {"user_info": user_info, "server_info": server_info}
-
+    # 4. Action Handler (Disconnect / Connect / Default Login Response)
     if action_lower in ("disconnect", "logout"):
         if q_device_id:
             dev_res = await db.execute(
