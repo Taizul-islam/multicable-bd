@@ -596,23 +596,6 @@ async def get_user_active_devices(email: str, db: AsyncSession = Depends(get_db)
     if not user:
         raise HTTPException(status_code=404, detail="User account not found.")
 
-    now = datetime.now(timezone.utc)
-    stale_threshold = now - timedelta(hours=24)
-
-    # Purge stale devices (> 24 hours inactive)
-    stale_sessions_res = await db.execute(
-        select(UserDeviceSession).where(
-            UserDeviceSession.user_id == user.id,
-            UserDeviceSession.is_active == True,
-            UserDeviceSession.last_ping_at < stale_threshold,
-        )
-    )
-    stale_sessions = stale_sessions_res.scalars().all()
-    for s in stale_sessions:
-        s.is_active = False
-
-    await db.commit()
-
     all_res = await db.execute(
         select(UserDeviceSession).where(
             UserDeviceSession.user_id == user.id,

@@ -65,22 +65,7 @@ async def player_api(
         }
 
     now = datetime.now(timezone.utc)
-    stale_threshold = now - timedelta(hours=24)
     max_allowed = sub.max_connections or sub.devices_count or 1
-
-    # Clean up stale device sessions for this user (> 24 hours inactive)
-    stale_res = await db.execute(
-        select(UserDeviceSession).where(
-            UserDeviceSession.user_id == sub.user_id,
-            UserDeviceSession.is_active == True,
-            UserDeviceSession.last_ping_at < stale_threshold,
-        )
-    )
-    stale_sessions = stale_res.scalars().all()
-    for s in stale_sessions:
-        s.is_active = False
-    if stale_sessions:
-        await db.commit()
 
     # Resolve device ID and device name
     q_device_id = device_id.strip() if device_id else None
@@ -101,6 +86,13 @@ async def player_api(
     if not existing_dev and q_device_name:
         existing_dev = next((s for s in all_user_devs if (s.device_name or "").strip().lower() == q_device_name.lower()), None)
 
+    # Count currently active devices EXCLUDING this requesting device
+    active_other_devs = [
+        s for s in all_user_devs
+        if s.is_active and s.id != (existing_dev.id if existing_dev else None)
+    ]
+    active_other_count = len(active_other_devs)
+
     action_lower = (action or "").strip().lower()
 
     if existing_dev:
@@ -117,6 +109,18 @@ async def player_api(
                 "server_info": {},
             }
 
+        # Check device limit when attempting to activate an INACTIVE device
+        if not existing_dev.is_active and active_other_count >= max_allowed:
+            logger.warning(f"⛔ DEVICE LIMIT EXCEEDED for {sub.xtream_username}: {active_other_count}/{max_allowed} active devices")
+            return {
+                "user_info": {
+                    "auth": 0,
+                    "status": "Disabled",
+                    "message": f"Maximum active device limit reached ({active_other_count}/{max_allowed} devices). Please disconnect another device first.",
+                },
+                "server_info": {},
+            }
+
         already_connected = existing_dev.is_active
         existing_dev.is_active = True
         existing_dev.last_ping_at = now
@@ -125,11 +129,37 @@ async def player_api(
         if q_device_name and q_device_name.lower() not in ("android tv device", "streaming device"):
             existing_dev.device_name = q_device_name
         await db.commit()
-        active_count = 1
+        active_count = active_other_count + 1
     else:
-        already_connected = False
         new_dev_name = q_device_name if (q_device_name and q_device_name.lower() not in ("android tv device", "streaming device")) else "Streaming Device"
         new_dev_id = q_device_id if (q_device_id and not q_device_id.startswith("ip_")) else "dev_primary"
+
+        # Check device limit before creating new active device session
+        if active_other_count >= max_allowed:
+            logger.warning(f"⛔ DEVICE LIMIT EXCEEDED for NEW device {new_dev_name}: {active_other_count}/{max_allowed} active devices")
+            # Save new device as INACTIVE in database so it appears on Web Dashboard
+            new_dev = UserDeviceSession(
+                user_id=sub.user_id,
+                user_email=sub.user_email,
+                device_id=new_dev_id,
+                device_name=new_dev_name,
+                device_type="Android TV",
+                is_active=False,
+                last_ping_at=now,
+                created_at=now,
+            )
+            db.add(new_dev)
+            await db.commit()
+            return {
+                "user_info": {
+                    "auth": 0,
+                    "status": "Disabled",
+                    "message": f"Maximum active device limit reached ({active_other_count}/{max_allowed} devices). Please disconnect another device first.",
+                },
+                "server_info": {},
+            }
+
+        already_connected = False
         new_dev = UserDeviceSession(
             user_id=sub.user_id,
             user_email=sub.user_email,
@@ -142,7 +172,7 @@ async def player_api(
         )
         db.add(new_dev)
         await db.commit()
-        active_count = 1
+        active_count = active_other_count + 1
 
     active_count = max(1, active_count)
 
