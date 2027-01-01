@@ -1091,12 +1091,24 @@ async def get_user_full_details(user_id: int, db: AsyncSession = Depends(get_db)
         if not active_sub_item and is_sub_active:
             active_sub_item = item
 
-    # Device sessions
+    # Device sessions - Collect all user_ids and emails associated with user and subscriptions
+    user_ids = {user.id}
+    user_emails = {user.email.lower() if user.email else ""}
+
+    for s in subs:
+        if s.user_id:
+            user_ids.add(s.user_id)
+        if s.user_email:
+            user_emails.add(s.user_email.lower())
+
+    user_emails.discard("")
+
     devs: List[UserDeviceSession] = []
     try:
+        clause = (UserDeviceSession.user_id.in_(list(user_ids))) | (func.lower(UserDeviceSession.user_email).in_(list(user_emails)))
         devs_res = await db.execute(
             select(UserDeviceSession)
-            .where((UserDeviceSession.user_id == user.id) | (UserDeviceSession.user_email == user.email))
+            .where(clause)
             .order_by(UserDeviceSession.last_ping_at.desc())
         )
         devs = list(devs_res.scalars().all())
