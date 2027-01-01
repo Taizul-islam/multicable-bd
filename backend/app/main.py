@@ -37,12 +37,14 @@ app.include_router(api_router, prefix=settings.API_V1_STR)
 from app.api.v1.endpoints import user_app_player
 app.include_router(user_app_player.router, tags=["User App Player API"])
 
-# Mount static file directories for uploaded images (/images/uploads and /images)
+# Mount static file directories for uploaded images (/api/v1/uploads, /api/v1/static, /images/uploads, /images)
 base_backend_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 uploads_dir = os.path.join(base_backend_dir, "public", "images", "uploads")
 images_dir = os.path.join(base_backend_dir, "public", "images")
 os.makedirs(uploads_dir, exist_ok=True)
 
+app.mount(f"{settings.API_V1_STR}/uploads", StaticFiles(directory=uploads_dir), name="api_v1_uploads")
+app.mount(f"{settings.API_V1_STR}/static", StaticFiles(directory=uploads_dir), name="api_v1_static")
 app.mount("/images/uploads", StaticFiles(directory=uploads_dir), name="images_uploads")
 app.mount("/images", StaticFiles(directory=images_dir), name="images_static")
 

@@ -2323,7 +2323,7 @@ async def upload_admin_file(file: UploadFile = File(...)):
     finally:
         await file.close()
 
-    relative_url = f"/images/uploads/{clean_filename}"
+    relative_url = f"/api/v1/uploads/{clean_filename}"
     return {"url": relative_url, "filename": clean_filename}
 
 
