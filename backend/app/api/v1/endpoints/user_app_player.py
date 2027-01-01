@@ -324,7 +324,14 @@ async def _handle_device_connect(
     active_count = max(1, active_count)
     welcome_msg = "Welcome to Proyazan Media"
 
-    days_rem = max(0, (sub.expires_at - now).days) if (sub and sub.expires_at) else 365
+    is_admin_user = user_acct.is_admin if user_acct else False
+
+    if is_admin_user:
+        days_rem = 3650
+        exp_timestamp = "1893456000"
+    else:
+        days_rem = max(0, (sub.expires_at - now).days) if (sub and sub.expires_at) else 365
+        exp_timestamp = str(int(sub.expires_at.timestamp())) if (sub and sub.expires_at) else "1893456000"
 
     user_info = {
         "username": sub_username,
@@ -335,7 +342,7 @@ async def _handle_device_connect(
         "subscription_status": "Active",
         "connection_status": "Connected",
         "days_remaining": days_rem,
-        "exp_date": str(int(sub.expires_at.timestamp())) if (sub and sub.expires_at) else "1893456000",
+        "exp_date": exp_timestamp,
         "is_trial": "0",
         "active_cons": str(active_count),
         "created_at": str(int(sub.started_at.timestamp())) if (sub and sub.started_at) else "1700000000",
@@ -495,14 +502,17 @@ async def _handle_stream_redirect(
             detail="Your user account has been suspended by an administrator."
         )
 
-    # Check 4: Subscription Active Status & Expiration Check
+    # Check 4: Subscription Active Status & Expiration Check (Exempt for Admin accounts)
     now = datetime.now(timezone.utc)
-    if not sub.is_active or (sub.expires_at and sub.expires_at < now):
-        logger.warning(f"⛔ STREAM BLOCKED (EXPIRED): User {sub_username} status={sub.status}, exp={sub.expires_at}")
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail="Subscription expired or inactive. Please renew your plan to stream."
-        )
+    is_admin_user = user_acct.is_admin
+
+    if not is_admin_user:
+        if not sub.is_active or (sub.expires_at and sub.expires_at < now):
+            logger.warning(f"⛔ STREAM BLOCKED (EXPIRED): User {sub_username} status={sub.status}, exp={sub.expires_at}")
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Subscription expired or inactive. Please renew your plan to stream."
+            )
 
     # Check that device session is active in database
     if dev_id:
