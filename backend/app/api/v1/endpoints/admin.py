@@ -1091,36 +1091,37 @@ async def get_user_full_details(user_id: int, db: AsyncSession = Depends(get_db)
         if not active_sub_item and is_sub_active:
             active_sub_item = item
 
-    # Fetch all connected devices matching user.id or user.email
-    devs: List[UserDeviceSession] = []
+    # Fetch all connected devices matching user.id or user.email (safe timestamp casting to avoid timezone parsing errors)
+    dev_items: List[UserDeviceSessionItem] = []
     try:
-        devs_res = await db.execute(
-            select(UserDeviceSession)
-            .where(
-                (UserDeviceSession.user_id == user.id) |
-                (UserDeviceSession.user_email == user.email)
+        raw_res = await db.execute(
+            text("""
+                SELECT id, user_id, user_email, device_id, device_name, device_type, ip_address, is_active, 
+                       CAST(last_ping_at AS TEXT), CAST(created_at AS TEXT) 
+                FROM user_device_sessions 
+                WHERE user_id = :uid OR LOWER(user_email) = :uemail 
+                ORDER BY id DESC
+            """),
+            {"uid": user.id, "uemail": user.email.lower().strip() if user.email else ""}
+        )
+        rows = raw_res.fetchall()
+        for r in rows:
+            dev_items.append(
+                UserDeviceSessionItem(
+                    id=r[0],
+                    user_id=r[1],
+                    user_email=r[2] or "",
+                    device_id=r[3] or "",
+                    device_name=r[4] or "Streaming Device",
+                    device_type=r[5] or "Android TV",
+                    ip_address=r[6],
+                    is_active=bool(r[7]),
+                    last_ping_at=str(r[8]) if r[8] else "",
+                    created_at=str(r[9]) if r[9] else "",
+                )
             )
-            .order_by(UserDeviceSession.id.desc())
-        )
-        devs = list(devs_res.scalars().all())
-    except Exception as e:
-        logger.warning(f"Error fetching device sessions for user {user.id}: {e}")
-
-    dev_items = [
-        UserDeviceSessionItem(
-            id=d.id,
-            user_id=d.user_id,
-            user_email=d.user_email,
-            device_id=d.device_id,
-            device_name=d.device_name,
-            device_type=d.device_type,
-            ip_address=d.ip_address,
-            is_active=d.is_active,
-            last_ping_at=d.last_ping_at.isoformat() if d.last_ping_at else "",
-            created_at=d.created_at.isoformat() if d.created_at else "",
-        )
-        for d in devs
-    ]
+    except Exception as dev_err:
+        logger.error(f"Error querying user_device_sessions for user #{user_id}: {dev_err}")
 
     return UserFullDetailsResponse(
         user=user_item,
