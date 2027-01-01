@@ -380,20 +380,6 @@ async def _check_device_connection(
             "server_info": {},
         }
 
-    # Check if User account is active or suspended
-    user_res = await db.execute(select(User).where(User.id == sub.user_id))
-    user_acct = user_res.scalars().first()
-
-    if not user_acct or not user_acct.is_active:
-        return {
-            "user_info": {
-                "auth": 0,
-                "status": "Banned",
-                "is_connected": False,
-                "message": "Your user account has been suspended or disabled by admin. Please contact support.",
-            },
-            "server_info": {},
-        }
 
     q_device_id = device_id.strip() if device_id else None
     q_device_name = device_name.strip() if device_name else None
