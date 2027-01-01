@@ -2295,11 +2295,15 @@ async def upload_admin_file(file: UploadFile = File(...)):
         )
 
     # Base directories for backend and website static uploads
-    app_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
-    backend_upload_dir = os.path.join(app_dir, "public", "images", "uploads")
+    endpoints_dir = os.path.dirname(os.path.abspath(__file__))
+    backend_dir = os.path.abspath(os.path.join(endpoints_dir, "..", "..", "..", ".."))
+    backend_upload_dir = os.path.join(backend_dir, "public", "images", "uploads")
     os.makedirs(backend_upload_dir, exist_ok=True)
 
-    project_root = os.path.abspath(os.path.join(app_dir, ".."))
+    backend_app_upload_dir = os.path.join(backend_dir, "app", "public", "images", "uploads")
+    os.makedirs(backend_app_upload_dir, exist_ok=True)
+
+    project_root = os.path.abspath(os.path.join(backend_dir, ".."))
     website_upload_dir = os.path.join(project_root, "website", "public", "images", "uploads")
     os.makedirs(website_upload_dir, exist_ok=True)
 
@@ -2308,15 +2312,17 @@ async def upload_admin_file(file: UploadFile = File(...)):
     clean_filename = f"{clean_base}_{timestamp}{ext}"
 
     target_backend_filepath = os.path.join(backend_upload_dir, clean_filename)
+    target_app_filepath = os.path.join(backend_app_upload_dir, clean_filename)
     target_website_filepath = os.path.join(website_upload_dir, clean_filename)
 
     try:
         with open(target_backend_filepath, "wb") as buffer:
             shutil.copyfileobj(file.file, buffer)
         try:
+            shutil.copyfile(target_backend_filepath, target_app_filepath)
             shutil.copyfile(target_backend_filepath, target_website_filepath)
         except Exception as copy_err:
-            logger.warning(f"Could not copy upload file to website dir: {copy_err}")
+            logger.warning(f"Could not copy upload file to backup dirs: {copy_err}")
     except Exception as e:
         logger.error(f"Error saving uploaded image file: {e}")
         raise HTTPException(status_code=500, detail="Failed to save image file on server.")
