@@ -461,6 +461,7 @@ async def _handle_stream_redirect(
     db: AsyncSession,
     token: Optional[str] = None
 ):
+    # Check 1: Token Verification
     if not token:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -477,6 +478,7 @@ async def _handle_stream_redirect(
     sub_username = payload.get("sub")
     dev_id = payload.get("dev")
 
+    # Check 2: Subscription Record Lookup
     sub_res = await db.execute(
         select(UserSubscription).where(
             UserSubscription.xtream_username == sub_username
@@ -484,17 +486,33 @@ async def _handle_stream_redirect(
     )
     sub = sub_res.scalars().first()
 
-    if sub:
-        user_res = await db.execute(select(User).where(User.id == sub.user_id))
-        user_acct = user_res.scalars().first()
-        if user_acct and not user_acct.is_active:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="Your user account has been suspended by an administrator."
-            )
+    if not sub:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Subscription record deleted or not found. Please connect a valid account."
+        )
 
+    # Check 3: User Account Existence & Suspension Check
+    user_res = await db.execute(select(User).where(User.id == sub.user_id))
+    user_acct = user_res.scalars().first()
+
+    if not user_acct:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="User account deleted or not found."
+        )
+
+    if not user_acct.is_active:
+        logger.warning(f"⛔ STREAM BLOCKED (SUSPENDED): User {user_acct.email} (ID: {user_acct.id})")
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Your user account has been suspended by an administrator."
+        )
+
+    # Check 4: Subscription Active Status & Expiration Check
     now = datetime.now(timezone.utc)
-    if not sub or not sub.is_active or (sub.expires_at and sub.expires_at < now):
+    if not sub.is_active or (sub.expires_at and sub.expires_at < now):
+        logger.warning(f"⛔ STREAM BLOCKED (EXPIRED): User {sub_username} status={sub.status}, exp={sub.expires_at}")
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Subscription expired or inactive. Please renew your plan to stream."
