@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import AdminLayout from "@/components/AdminLayout";
 import PlanModal from "@/components/PlanModal";
 import AssignPlanModal from "@/components/AssignPlanModal";
+import UserDetailsModal from "@/components/UserDetailsModal";
 import { siteConfig } from "@/config/siteConfig";
 import {
   fetchAdminPlans,
@@ -29,6 +30,7 @@ export default function SubscriptionsManagementPage() {
   const [isPlanModalOpen, setIsPlanModalOpen] = useState(false);
   const [editingPlan, setEditingPlan] = useState<AdminPlan | null>(null);
   const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
+  const [viewingUserId, setViewingUserId] = useState<number | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   useEffect(() => {
@@ -328,12 +330,13 @@ export default function SubscriptionsManagementPage() {
                         <th className="py-3.5 px-5">Xtream User</th>
                         <th className="py-3.5 px-5">Validity</th>
                         <th className="py-3.5 px-5">Status</th>
+                        <th className="py-3.5 px-5 text-right">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-800/60 font-medium text-slate-200">
                       {subscriptions.length === 0 ? (
                         <tr>
-                          <td colSpan={5} className="py-12 text-center text-slate-400 uppercase tracking-widest font-bold">
+                          <td colSpan={6} className="py-12 text-center text-slate-400 uppercase tracking-widest font-bold">
                             No active customer subscriptions assigned yet.
                           </td>
                         </tr>
@@ -341,8 +344,15 @@ export default function SubscriptionsManagementPage() {
                         subscriptions.map((sub) => (
                           <tr key={sub.id} className="hover:bg-slate-800/60 transition-colors">
                             <td className="py-4 px-5">
-                              <div className="font-black text-white">{sub.user_name}</div>
-                              <div className="text-[11px] text-slate-400">{sub.user_email}</div>
+                              <button
+                                onClick={() => setViewingUserId(sub.user_id)}
+                                className="text-left group cursor-pointer"
+                              >
+                                <div className="font-black text-white group-hover:text-[#00a3da] transition-colors flex items-center gap-1.5">
+                                  <span>{sub.user_name}</span>
+                                </div>
+                                <div className="text-[11px] text-slate-400">{sub.user_email}</div>
+                              </button>
                             </td>
                             <td className="py-4 px-5 font-bold text-[#00a3da]">{sub.plan_name}</td>
                             <td className="py-4 px-5 font-mono text-slate-300">
@@ -360,6 +370,14 @@ export default function SubscriptionsManagementPage() {
                                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                                 {sub.is_active ? "ACTIVE" : "EXPIRED"}
                               </span>
+                            </td>
+                            <td className="py-4 px-5 text-right">
+                              <button
+                                onClick={() => setViewingUserId(sub.user_id)}
+                                className="px-3.5 py-1.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 text-purple-400 font-extrabold text-[11px] uppercase tracking-wider transition-all cursor-pointer border border-purple-500/30 shadow-xs flex items-center gap-1 ml-auto"
+                              >
+                                <span>👁️</span> Details
+                              </button>
                             </td>
                           </tr>
                         ))
@@ -388,6 +406,12 @@ export default function SubscriptionsManagementPage() {
         users={users}
         plans={plans}
         onAssign={handleAssignPlanSave}
+      />
+      {/* User Details Modal */}
+      <UserDetailsModal
+        isOpen={Boolean(viewingUserId)}
+        onClose={() => setViewingUserId(null)}
+        userId={viewingUserId}
       />
     </AdminLayout>
   );

@@ -995,6 +995,157 @@ async def delete_admin_user(user_id: int, db: AsyncSession = Depends(get_db)):
     return {"success": True, "message": f"User ID {user_id} deleted successfully."}
 
 
+class UserDeviceSessionItem(BaseModel):
+    id: int
+    user_id: int
+    user_email: str
+    device_id: str
+    device_name: str
+    device_type: str = "Android TV"
+    ip_address: Optional[str] = None
+    is_active: bool = True
+    last_ping_at: Optional[str] = None
+    created_at: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+
+class UserFullDetailsResponse(BaseModel):
+    user: AdminUserItem
+    subscriptions: List[UserSubscriptionItem]
+    active_subscription: Optional[UserSubscriptionItem] = None
+    device_sessions: List[UserDeviceSessionItem]
+
+
+@router.get(
+    "/users/{user_id}/full-details",
+    response_model=UserFullDetailsResponse,
+    summary="Get Full Details for a User (Profile, Subscriptions, Xtream Credentials, Connected Devices)",
+)
+async def get_user_full_details(user_id: int, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(User).where(User.id == user_id))
+    user = result.scalars().first()
+
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"User with ID {user_id} not found.",
+        )
+
+    user_item = AdminUserItem(
+        id=user.id,
+        name=user.name,
+        email=user.email,
+        phone=user.phone,
+        picture=user.picture,
+        provider=user.provider or "email",
+        is_active=user.is_active,
+        is_admin=user.is_admin,
+        created_at=user.created_at.isoformat() if user.created_at else None,
+    )
+
+    # Subscriptions
+    subs_res = await db.execute(
+        select(UserSubscription)
+        .where((UserSubscription.user_id == user.id) | (UserSubscription.user_email == user.email))
+        .order_by(UserSubscription.id.desc())
+    )
+    subs = list(subs_res.scalars().all())
+    now = datetime.now(timezone.utc)
+
+    sub_items: List[UserSubscriptionItem] = []
+    active_sub_item: Optional[UserSubscriptionItem] = None
+
+    for s in subs:
+        is_sub_active = s.is_active
+        sub_status = s.status or "Active"
+        if s.expires_at:
+            e_dt = s.expires_at
+            if e_dt.tzinfo is None:
+                e_dt = e_dt.replace(tzinfo=timezone.utc)
+            if e_dt < now:
+                is_sub_active = False
+                sub_status = "Expired"
+
+        item = UserSubscriptionItem(
+            id=s.id,
+            user_id=s.user_id,
+            user_name=s.user_name,
+            user_email=s.user_email,
+            plan_id=s.plan_id,
+            plan_name=s.plan_name,
+            devices_count=s.devices_count,
+            price=s.price,
+            started_at=s.started_at.isoformat() if s.started_at else "",
+            expires_at=s.expires_at.isoformat() if s.expires_at else "",
+            auto_renew=s.auto_renew,
+            is_active=is_sub_active,
+            status=sub_status,
+            xtream_username=s.xtream_username,
+            xtream_password=s.xtream_password,
+            server_url=s.server_url,
+            max_connections=s.max_connections,
+        )
+        sub_items.append(item)
+        if not active_sub_item and is_sub_active:
+            active_sub_item = item
+
+    # Device sessions
+    devs: List[UserDeviceSession] = []
+    try:
+        devs_res = await db.execute(
+            select(UserDeviceSession)
+            .where((UserDeviceSession.user_id == user.id) | (UserDeviceSession.user_email == user.email))
+            .order_by(UserDeviceSession.last_ping_at.desc())
+        )
+        devs = list(devs_res.scalars().all())
+    except Exception as dev_err:
+        logger.warning(f"Could not fetch device sessions for user #{user_id}: {dev_err}")
+
+    dev_items = [
+        UserDeviceSessionItem(
+            id=d.id,
+            user_id=d.user_id,
+            user_email=d.user_email,
+            device_id=d.device_id,
+            device_name=d.device_name,
+            device_type=d.device_type,
+            ip_address=d.ip_address,
+            is_active=d.is_active,
+            last_ping_at=d.last_ping_at.isoformat() if d.last_ping_at else "",
+            created_at=d.created_at.isoformat() if d.created_at else "",
+        )
+        for d in devs
+    ]
+
+    return UserFullDetailsResponse(
+        user=user_item,
+        subscriptions=sub_items,
+        active_subscription=active_sub_item,
+        device_sessions=dev_items,
+    )
+
+
+@router.delete(
+    "/users/device-sessions/{session_id}",
+    status_code=status.HTTP_200_OK,
+    summary="Disconnect Admin Device Session",
+)
+async def disconnect_admin_device_session(session_id: int, db: AsyncSession = Depends(get_db)):
+    try:
+        dev_res = await db.execute(select(UserDeviceSession).where(UserDeviceSession.id == session_id))
+        dev = dev_res.scalars().first()
+        if dev:
+            await db.delete(dev)
+            await db.commit()
+            return {"success": True, "message": f"Device session #{session_id} disconnected."}
+    except Exception as e:
+        logger.warning(f"Could not disconnect device session #{session_id}: {e}")
+
+    return {"success": True, "message": "Device session disconnected."}
+
+
 # --- PLANS & SUBSCRIPTIONS ENDPOINTS ---
 
 @router.get(

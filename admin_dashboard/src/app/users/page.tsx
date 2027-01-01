@@ -6,6 +6,8 @@ import AdminLayout from "@/components/AdminLayout";
 import UserModal from "@/components/UserModal";
 import DeleteUserModal from "@/components/DeleteUserModal";
 import SuspendUserModal from "@/components/SuspendUserModal";
+import UserDetailsModal from "@/components/UserDetailsModal";
+import AssignPlanModal from "@/components/AssignPlanModal";
 import { siteConfig } from "@/config/siteConfig";
 import {
   fetchAdminUsers,
@@ -13,6 +15,7 @@ import {
   updateAdminUser,
   deleteAdminUser,
   updateAdminUserStatus,
+  assignUserSubscription,
   AdminUser,
 } from "@/utils/adminApi";
 
@@ -27,6 +30,8 @@ export default function UsersManagementPage() {
   const [editingUser, setEditingUser] = useState<AdminUser | null>(null);
   const [deletingUser, setDeletingUser] = useState<AdminUser | null>(null);
   const [suspendingUser, setSuspendingUser] = useState<AdminUser | null>(null);
+  const [viewingUserId, setViewingUserId] = useState<number | null>(null);
+  const [assigningUser, setAssigningUser] = useState<AdminUser | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   useEffect(() => {
@@ -303,6 +308,12 @@ export default function UsersManagementPage() {
                       <td className="py-4 px-5 text-right">
                         <div className="flex items-center justify-end gap-2">
                           <button
+                            onClick={() => setViewingUserId(u.id)}
+                            className="px-3.5 py-1.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/30 text-purple-400 font-extrabold text-[11px] uppercase tracking-wider transition-all cursor-pointer border border-purple-500/30 shadow-xs flex items-center gap-1"
+                          >
+                            <span>👁️</span> Details
+                          </button>
+                          <button
                             onClick={() => handleOpenEditUser(u)}
                             className="px-3.5 py-1.5 rounded-xl bg-blue-500/20 hover:bg-blue-500/30 text-blue-400 font-extrabold text-[11px] uppercase tracking-wider transition-all cursor-pointer border border-blue-500/30 shadow-xs"
                           >
@@ -370,6 +381,37 @@ export default function UsersManagementPage() {
           onClose={() => setSuspendingUser(null)}
           onConfirm={handleSuspendConfirmed}
           userToSuspend={suspendingUser}
+        />
+      )}
+
+      {/* User Full Details Modal */}
+      <UserDetailsModal
+        isOpen={Boolean(viewingUserId)}
+        onClose={() => setViewingUserId(null)}
+        userId={viewingUserId}
+        onAssignPlan={(u) => setAssigningUser(u)}
+        onEditUser={(u) => handleOpenEditUser(u)}
+        onSuspendUser={(u) => handleOpenSuspendUser(u)}
+        onToggleAdmin={(u) => handleToggleUserAdmin(u)}
+      />
+
+      {/* Assign Plan Modal */}
+      {assigningUser && (
+        <AssignPlanModal
+          isOpen={Boolean(assigningUser)}
+          onClose={() => setAssigningUser(null)}
+          onAssign={async (formData) => {
+            const res = await assignUserSubscription(formData);
+            if (res.success) {
+              setStatusMessage(`Plan successfully assigned to ${assigningUser.email}!`);
+              setAssigningUser(null);
+              loadUsers();
+            } else {
+              throw new Error("Failed to assign plan");
+            }
+          }}
+          users={users}
+          preselectedUserId={assigningUser.id}
         />
       )}
     </AdminLayout>

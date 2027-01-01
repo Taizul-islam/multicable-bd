@@ -733,6 +733,47 @@ export async function deleteAdminUser(
   }
 }
 
+// --- USER FULL DETAILS & DEVICE SESSIONS CLIENT FUNCTIONS ---
+
+export interface UserDeviceSessionInfo {
+  id: number;
+  user_id: number;
+  user_email: string;
+  device_id: string;
+  device_name: string;
+  device_type: string;
+  ip_address?: string;
+  is_active: boolean;
+  last_ping_at?: string;
+  created_at?: string;
+}
+
+export interface UserFullDetailsData {
+  user: AdminUser;
+  subscriptions: UserSubscription[];
+  active_subscription?: UserSubscription | null;
+  device_sessions: UserDeviceSessionInfo[];
+}
+
+export async function fetchUserFullDetails(userId: number): Promise<UserFullDetailsData | null> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/admin/users/${userId}/full-details`, { cache: "no-store" });
+    if (res.ok) {
+      return await res.json();
+    }
+  } catch {}
+  return null;
+}
+
+export async function disconnectAdminDeviceSession(sessionId: number): Promise<boolean> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/admin/users/device-sessions/${sessionId}`, { method: "DELETE" });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
 // --- PLANS & SUBSCRIPTION CLIENT FUNCTIONS ---
 
 export async function fetchAdminPlans(): Promise<AdminPlan[]> {

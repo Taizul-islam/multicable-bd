@@ -7,7 +7,8 @@ interface AssignPlanModalProps {
   isOpen: boolean;
   onClose: () => void;
   users: AdminUser[];
-  plans: AdminPlan[];
+  plans?: AdminPlan[];
+  preselectedUserId?: number;
   onAssign: (params: {
     user_id: number;
     plan_id: number;
@@ -20,10 +21,11 @@ export default function AssignPlanModal({
   isOpen,
   onClose,
   users,
-  plans,
+  plans = [],
+  preselectedUserId,
   onAssign,
 }: AssignPlanModalProps) {
-  const [selectedUserId, setSelectedUserId] = useState<number>(users[0]?.id || 1);
+  const [selectedUserId, setSelectedUserId] = useState<number>(preselectedUserId || users[0]?.id || 1);
   const [selectedPlanId, setSelectedPlanId] = useState<number>(plans[0]?.id || 1);
   const [durationMonths, setDurationMonths] = useState<number>(1);
   const [autoRenew, setAutoRenew] = useState<boolean>(true);
@@ -37,7 +39,9 @@ export default function AssignPlanModal({
 
   useEffect(() => {
     if (isOpen) {
-      if (users.length > 0) {
+      if (preselectedUserId) {
+        setSelectedUserId(preselectedUserId);
+      } else if (users.length > 0) {
         setSelectedUserId(users[0].id);
       }
       if (plans.length > 0) {
