@@ -943,17 +943,54 @@ async def delete_admin_user(user_id: int, db: AsyncSession = Depends(get_db)):
             detail=f"User with ID {user_id} not found.",
         )
 
-    # Clean up user's subscriptions and device sessions
-    sub_res = await db.execute(select(UserSubscription).where(UserSubscription.user_id == user.id))
-    for s in sub_res.scalars().all():
-        await db.delete(s)
+    user_email = user.email
 
-    dev_res = await db.execute(select(UserDeviceSession).where(UserDeviceSession.user_id == user.id))
-    for d in dev_res.scalars().all():
-        await db.delete(d)
+    # 1. Clean up user's subscriptions
+    try:
+        sub_res = await db.execute(
+            select(UserSubscription).where(
+                (UserSubscription.user_id == user.id) | (UserSubscription.user_email == user_email)
+            )
+        )
+        for s in sub_res.scalars().all():
+            await db.delete(s)
+    except Exception as sub_err:
+        logger.warning(f"Could not delete subscriptions for user #{user_id}: {sub_err}")
 
-    await db.delete(user)
-    await db.commit()
+    # 2. Clean up user's device sessions
+    try:
+        dev_res = await db.execute(
+            select(UserDeviceSession).where(
+                (UserDeviceSession.user_id == user.id) | (UserDeviceSession.user_email == user_email)
+            )
+        )
+        for d in dev_res.scalars().all():
+            await db.delete(d)
+    except Exception as dev_err:
+        logger.warning(f"Could not delete device sessions for user #{user_id}: {dev_err}")
+
+    # 3. Clean up contact messages
+    try:
+        await db.execute(text("DELETE FROM contact_messages WHERE email = :email"), {"email": user_email})
+    except Exception:
+        pass
+
+    # 4. Delete user account record
+    try:
+        await db.delete(user)
+        await db.commit()
+    except Exception as del_err:
+        await db.rollback()
+        logger.error(f"Error deleting user #{user_id} from PostgreSQL: {del_err}")
+        try:
+            await db.execute(text("DELETE FROM users WHERE id = :uid"), {"uid": user_id})
+            await db.commit()
+        except Exception as raw_err:
+            await db.rollback()
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail=f"Failed to delete user account: {str(raw_err)}"
+            )
 
     return {"success": True, "message": f"User ID {user_id} deleted successfully."}
 
