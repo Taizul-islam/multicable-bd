@@ -13,7 +13,7 @@ export default function BrandLogo({ className = "", isDark = true }: BrandLogoPr
     <Link href="/" className={`inline-flex items-center gap-3 group ${className}`}>
       {/* Brand Logo Image */}
       <div className="relative w-10 h-10 rounded-xl overflow-hidden shadow-md shrink-0 border border-slate-700/80 bg-slate-900">
-        <Image src="/images/logo.jpeg" alt="Proyazan Media Logo" fill unoptimized className="object-cover" />
+        <Image src="/images/logo.png" alt="Proyazan Media Logo" fill unoptimized className="object-cover" />
       </div>
 
       {/* Text Group */}

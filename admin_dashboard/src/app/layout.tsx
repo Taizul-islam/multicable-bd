@@ -5,9 +5,9 @@ export const metadata: Metadata = {
   title: "Proyazan Media - Admin Portal",
   description: "CMS & Platform Administration Portal",
   icons: {
-    icon: "/images/logo.jpeg",
-    shortcut: "/images/logo.jpeg",
-    apple: "/images/logo.jpeg",
+    icon: "/images/logo.png",
+    shortcut: "/images/logo.png",
+    apple: "/images/logo.png",
   },
 };
 

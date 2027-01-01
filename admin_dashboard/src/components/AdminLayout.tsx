@@ -101,7 +101,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <div className="max-w-md w-full rounded-3xl bg-[#111c2e] border border-slate-800 p-8 sm:p-10 shadow-2xl space-y-6 animate-scale-up">
           <div className="text-center space-y-2">
             <div className="w-16 h-16 rounded-2xl relative overflow-hidden mx-auto shadow-lg mb-2 border border-slate-700 bg-slate-900">
-              <Image src="/images/logo.jpeg" alt="Proyazan Media Logo" fill unoptimized className="object-cover" />
+              <Image src="/images/logo.png" alt="Proyazan Media Logo" fill unoptimized className="object-cover" />
             </div>
             <h1 className="text-2xl font-black text-white tracking-tight">Proyazan Media Admin</h1>
             <p className="text-xs text-slate-400 font-medium">Sign in with your administrator credentials</p>
@@ -219,7 +219,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <div className="p-6 space-y-8">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl relative overflow-hidden shadow-lg shrink-0 border border-slate-700/80 bg-slate-900">
-              <Image src="/images/logo.jpeg" alt="Proyazan Media Logo" fill unoptimized className="object-cover" />
+              <Image src="/images/logo.png" alt="Proyazan Media Logo" fill unoptimized className="object-cover" />
             </div>
             {isSidebarOpen && (
               <div>

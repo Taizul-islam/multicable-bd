@@ -5,9 +5,9 @@ export const metadata: Metadata = {
   title: "Proyazan Media | Your TV, On Any Device, Anytime, Anywhere",
   description: "Stream Proyazan Media on any screen – Smart TVs, Android boxes, iPhones, tablets and more. Affordable entertainment at your fingertips.",
   icons: {
-    icon: "/images/logo.jpeg",
-    shortcut: "/images/logo.jpeg",
-    apple: "/images/logo.jpeg",
+    icon: "/images/logo.png",
+    shortcut: "/images/logo.png",
+    apple: "/images/logo.png",
   },
 };
 
