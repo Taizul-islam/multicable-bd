@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Multicable BD | Your TV, On Any Device, Anytime, Anywhere",
-  description: "Stream Multicable BD on any screen – Smart TVs, Android boxes, iPhones, tablets and more. Affordable entertainment at your fingertips.",
+  title: "Proyazan Media | Your TV, On Any Device, Anytime, Anywhere",
+  description: "Stream Proyazan Media on any screen – Smart TVs, Android boxes, iPhones, tablets and more. Affordable entertainment at your fingertips.",
   icons: {
-    icon: "/icon.svg",
+    icon: "/images/logo.jpeg",
+    shortcut: "/images/logo.jpeg",
+    apple: "/images/logo.jpeg",
   },
 };
 

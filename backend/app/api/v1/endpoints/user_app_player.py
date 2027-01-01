@@ -309,12 +309,17 @@ async def _handle_device_connect(
     active_count = max(1, active_count)
     welcome_msg = "Playlist already connected on this device" if already_connected else "Welcome to Proyazan Media"
 
+    days_rem = max(0, (sub.expires_at - now).days) if (sub and sub.expires_at) else 365
+
     user_info = {
         "username": sub_username,
         "password": sub_password,
         "message": welcome_msg,
         "auth": 1,
         "status": "Active",
+        "subscription_status": "Active",
+        "connection_status": "Connected",
+        "days_remaining": days_rem,
         "exp_date": str(int(sub.expires_at.timestamp())) if (sub and sub.expires_at) else "1893456000",
         "is_trial": "0",
         "active_cons": str(active_count),
@@ -367,6 +372,8 @@ async def _check_device_connection(
             "user_info": {
                 "auth": 1,
                 "status": "Active",
+                "subscription_status": "Active",
+                "connection_status": "Connected",
                 "is_connected": True,
                 "message": "Device is connected and active.",
             },
@@ -385,6 +392,8 @@ async def _check_device_connection(
         "user_info": {
             "auth": 0,
             "status": "Disabled",
+            "subscription_status": "Active",
+            "connection_status": "Disconnected",
             "is_connected": False,
             "message": "Device session disconnected from web portal dashboard.",
         },
