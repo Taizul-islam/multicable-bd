@@ -101,6 +101,14 @@ async def init_db():
                 await session.commit()
                 logger.info("Reset and seeded 5 default TV app carousel slides into PostgreSQL DB.")
 
+        # Ensure PostgreSQL auto-increment sequence for tv_app_slides is synced with MAX(id)
+        async with AsyncSessionLocal() as session:
+            try:
+                await session.execute(text("SELECT setval('tv_app_slides_id_seq', (SELECT COALESCE(MAX(id), 0) FROM tv_app_slides));"))
+                await session.commit()
+            except Exception as seq_err:
+                logger.warning(f"Could not sync tv_app_slides_id_seq: {seq_err}")
+
         # Seed default IPTV categories if empty
         async with AsyncSessionLocal() as session:
             result = await session.execute(select(IptvCategory))

@@ -3046,20 +3046,39 @@ async def create_tv_slide(payload: CreateTvAppSlideRequest, db: AsyncSession = D
         db.add(new_slide)
         await db.commit()
         await db.refresh(new_slide)
-
-        return TvAppSlideItem(
-            id=new_slide.id,
-            title=new_slide.title,
-            image_url=new_slide.image_url,
-            target_type=new_slide.target_type,
-            target_value=new_slide.target_value,
-            order_num=new_slide.order_num,
-            is_active=new_slide.is_active,
-            created_at=new_slide.created_at.isoformat() if new_slide.created_at else now.isoformat(),
-        )
     except Exception as e:
-        logger.error(f"Error creating TvAppSlide in PostgreSQL: {e}")
-        raise HTTPException(status_code=500, detail="Failed to create TV App Slide")
+        logger.warning(f"Initial TvAppSlide commit failed ({e}), syncing PostgreSQL sequence and retrying...")
+        await db.rollback()
+        try:
+            await db.execute(text("SELECT setval('tv_app_slides_id_seq', (SELECT COALESCE(MAX(id), 0) FROM tv_app_slides));"))
+            await db.commit()
+        except Exception as seq_err:
+            logger.warning(f"Could not reset sequence: {seq_err}")
+
+        # Retry creation with synced sequence
+        new_slide = TvAppSlide(
+            title=payload.title.strip(),
+            image_url=payload.image_url.strip(),
+            target_type=payload.target_type.strip() if payload.target_type else "category",
+            target_value=payload.target_value.strip() if payload.target_value else "",
+            order_num=payload.order_num if payload.order_num is not None else 0,
+            is_active=payload.is_active if payload.is_active is not None else True,
+            created_at=now,
+        )
+        db.add(new_slide)
+        await db.commit()
+        await db.refresh(new_slide)
+
+    return TvAppSlideItem(
+        id=new_slide.id,
+        title=new_slide.title,
+        image_url=new_slide.image_url,
+        target_type=new_slide.target_type,
+        target_value=new_slide.target_value,
+        order_num=new_slide.order_num,
+        is_active=new_slide.is_active,
+        created_at=new_slide.created_at.isoformat() if new_slide.created_at else now.isoformat(),
+    )
 
 
 @router.put(
