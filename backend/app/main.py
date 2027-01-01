@@ -21,10 +21,26 @@ async def on_startup():
     await init_db()
 
 
-# Enable CORS for Next.js frontend
+# Enable CORS for Next.js frontend & Admin portal
+allowed_origins = [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "http://localhost:3001",
+    "http://127.0.0.1:3001",
+    "https://media.proyazan.com",
+    "https://adminmedia.proyazan.com",
+    "https://apimedia.proyazan.com",
+    "https://proyazan.com",
+    "https://www.proyazan.com",
+    "https://multicablebd.com",
+    "https://www.multicablebd.com",
+    "https://backend.multicablebd.com",
+]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=allowed_origins,
+    allow_origin_regex=r"https://.*\.proyazan\.com",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
