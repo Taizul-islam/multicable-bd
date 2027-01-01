@@ -1,7 +1,9 @@
 {
   "/_not-found/page": "/_not-found",
   "/_global-error/page": "/_global-error",
+  "/icon.png/route": "/icon.png",
   "/admin/page": "/admin",
+  "/app-sliders/page": "/app-sliders",
   "/health/page": "/health",
   "/live-streams/page": "/live-streams",
   "/page": "/",

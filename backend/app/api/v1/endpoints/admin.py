@@ -883,6 +883,19 @@ async def update_user_status(
 
     if payload.is_active is not None:
         user.is_active = payload.is_active
+        if not payload.is_active:
+            # If user suspended, deactivate active subscriptions and device sessions
+            sub_res = await db.execute(select(UserSubscription).where(UserSubscription.user_id == user.id))
+            subs = sub_res.scalars().all()
+            for s in subs:
+                s.is_active = False
+                s.status = "Suspended"
+
+            dev_res = await db.execute(select(UserDeviceSession).where(UserDeviceSession.user_id == user.id))
+            devs = dev_res.scalars().all()
+            for d in devs:
+                d.is_active = False
+
     if payload.is_admin is not None:
         user.is_admin = payload.is_admin
 
@@ -916,6 +929,15 @@ async def delete_admin_user(user_id: int, db: AsyncSession = Depends(get_db)):
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"User with ID {user_id} not found.",
         )
+
+    # Clean up user's subscriptions and device sessions
+    sub_res = await db.execute(select(UserSubscription).where(UserSubscription.user_id == user.id))
+    for s in sub_res.scalars().all():
+        await db.delete(s)
+
+    dev_res = await db.execute(select(UserDeviceSession).where(UserDeviceSession.user_id == user.id))
+    for d in dev_res.scalars().all():
+        await db.delete(d)
 
     await db.delete(user)
     await db.commit()

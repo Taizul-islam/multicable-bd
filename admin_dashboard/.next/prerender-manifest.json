@@ -5,7 +5,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 5282,
+      "htmlSize": 5720,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -62,7 +62,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 6051,
+      "htmlSize": 6487,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -90,7 +90,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 34300,
+      "htmlSize": 34611,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -114,11 +114,39 @@
         "x-next-revalidate-tag-token"
       ]
     },
+    "/app-sliders": {
+      "routeType": "page",
+      "response": "complete",
+      "compute": "static",
+      "htmlSize": 6392,
+      "experimentalBypassFor": [
+        {
+          "type": "header",
+          "key": "next-action"
+        },
+        {
+          "type": "header",
+          "key": "content-type",
+          "value": "multipart/form-data;.*"
+        }
+      ],
+      "initialRevalidateSeconds": false,
+      "srcRoute": "/app-sliders",
+      "dataRoute": "/app-sliders.rsc",
+      "allowHeader": [
+        "host",
+        "x-matched-path",
+        "x-prerender-revalidate",
+        "x-prerender-revalidate-if-generated",
+        "x-next-revalidated-tags",
+        "x-next-revalidate-tag-token"
+      ]
+    },
     "/health": {
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 5807,
+      "htmlSize": 6245,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -142,11 +170,43 @@
         "x-next-revalidate-tag-token"
       ]
     },
+    "/icon.png": {
+      "initialHeaders": {
+        "cache-control": "public, max-age=0, must-revalidate",
+        "content-type": "image/png",
+        "x-next-cache-tags": "_N_T_/layout,_N_T_/icon.png/layout,_N_T_/icon.png/route,_N_T_/icon.png"
+      },
+      "routeType": "route",
+      "response": "complete",
+      "compute": "static",
+      "experimentalBypassFor": [
+        {
+          "type": "header",
+          "key": "next-action"
+        },
+        {
+          "type": "header",
+          "key": "content-type",
+          "value": "multipart/form-data;.*"
+        }
+      ],
+      "initialRevalidateSeconds": false,
+      "srcRoute": "/icon.png",
+      "dataRoute": null,
+      "allowHeader": [
+        "host",
+        "x-matched-path",
+        "x-prerender-revalidate",
+        "x-prerender-revalidate-if-generated",
+        "x-next-revalidated-tags",
+        "x-next-revalidate-tag-token"
+      ]
+    },
     "/live-streams": {
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 6084,
+      "htmlSize": 6395,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -174,7 +234,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 5819,
+      "htmlSize": 6257,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -202,7 +262,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 5811,
+      "htmlSize": 6249,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -230,7 +290,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 6086,
+      "htmlSize": 6524,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -258,7 +318,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 6055,
+      "htmlSize": 6366,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -286,7 +346,7 @@
       "routeType": "page",
       "response": "complete",
       "compute": "static",
-      "htmlSize": 5794,
+      "htmlSize": 6232,
       "experimentalBypassFor": [
         {
           "type": "header",
@@ -314,8 +374,8 @@
   "dynamicRoutes": {},
   "notFoundRoutes": [],
   "preview": {
-    "previewModeId": "7661b398ec3e8ace684195697242f9a8",
-    "previewModeSigningKey": "b982895b9532c201dd73832faa4d6aa6d82a8e707583eea055ec4e93f220b48c",
-    "previewModeEncryptionKey": "9af08362fc10fbc49a4f75c6e059729593f0d5e4e87737e12e78c779fb6ef116"
+    "previewModeId": "da94017e0acac9b16e5c186ef53b3f72",
+    "previewModeSigningKey": "a999bfc6e3356a2c9242c578d0483e355bffb2991f59f6079123c7e22322e1a3",
+    "previewModeEncryptionKey": "6210bfab9fb67f4d76983b66034eeb9bdea04e8fa52190679499878761d44018"
   }
 }

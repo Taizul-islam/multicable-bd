@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
 from app.core.security import create_stream_token, verify_stream_token
-from app.models import UserSubscription, IptvCategory, IptvChannel, UserDeviceSession, TvAppSlide
+from app.models import User, UserSubscription, IptvCategory, IptvChannel, UserDeviceSession, TvAppSlide
 
 logger = logging.getLogger("uvicorn")
 router = APIRouter()
@@ -204,6 +204,21 @@ async def _handle_device_connect(
             "server_info": {},
         }
 
+    # Check User account active/suspended status
+    user_res = await db.execute(select(User).where(User.id == sub.user_id))
+    user_acct = user_res.scalars().first()
+
+    if not user_acct or not user_acct.is_active:
+        logger.warning(f"⛔ USER ACCOUNT SUSPENDED: User {sub.user_email} (ID: {sub.user_id})")
+        return {
+            "user_info": {
+                "auth": 0,
+                "status": "Banned",
+                "message": "Your user account has been suspended or disabled by admin. Please contact support.",
+            },
+            "server_info": {},
+        }
+
     sub_user_id = sub.user_id
     sub_email = sub.user_email
     sub_username = sub.xtream_username
@@ -348,6 +363,38 @@ async def _check_device_connection(
     device_name: Optional[str],
     db: AsyncSession
 ):
+    # Check if subscription exists
+    sub_res = await db.execute(
+        select(UserSubscription).where(UserSubscription.xtream_username == username.strip())
+    )
+    sub = sub_res.scalars().first()
+
+    if not sub:
+        return {
+            "user_info": {
+                "auth": 0,
+                "status": "Disabled",
+                "is_connected": False,
+                "message": "Account deleted or not found.",
+            },
+            "server_info": {},
+        }
+
+    # Check if User account is active or suspended
+    user_res = await db.execute(select(User).where(User.id == sub.user_id))
+    user_acct = user_res.scalars().first()
+
+    if not user_acct or not user_acct.is_active:
+        return {
+            "user_info": {
+                "auth": 0,
+                "status": "Banned",
+                "is_connected": False,
+                "message": "Your user account has been suspended or disabled by admin. Please contact support.",
+            },
+            "server_info": {},
+        }
+
     q_device_id = device_id.strip() if device_id else None
     q_device_name = device_name.strip() if device_name else None
 
@@ -355,13 +402,19 @@ async def _check_device_connection(
     existing_dev = None
     if q_device_id:
         dev_res = await db.execute(
-            select(UserDeviceSession).where(UserDeviceSession.device_id == q_device_id)
+            select(UserDeviceSession).where(
+                UserDeviceSession.user_id == sub.user_id,
+                UserDeviceSession.device_id == q_device_id
+            )
         )
         existing_dev = dev_res.scalars().first()
 
     if not existing_dev and q_device_name:
         dev_res = await db.execute(
-            select(UserDeviceSession).where(UserDeviceSession.device_name == q_device_name)
+            select(UserDeviceSession).where(
+                UserDeviceSession.user_id == sub.user_id,
+                UserDeviceSession.device_name == q_device_name
+            )
         )
         existing_dev = dev_res.scalars().first()
 

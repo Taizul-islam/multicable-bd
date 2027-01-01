@@ -48,10 +48,22 @@
       "namedRegex": "^/admin(?:/)?$"
     },
     {
+      "page": "/app-sliders",
+      "regex": "^/app\\-sliders(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/app\\-sliders(?:/)?$"
+    },
+    {
       "page": "/health",
       "regex": "^/health(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/health(?:/)?$"
+    },
+    {
+      "page": "/icon.png",
+      "regex": "^/icon\\.png(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/icon\\.png(?:/)?$"
     },
     {
       "page": "/live-streams",

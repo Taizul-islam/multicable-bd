@@ -114,7 +114,7 @@ self.__SERVER_FILES_MANIFEST={
         "transform": "lodash/{{member}}"
       }
     },
-    "outputFileTracingRoot": "/Users/miurin/Desktop/multicable/website_backend/admin_dashboard",
+    "outputFileTracingRoot": "/Users/miurin/Desktop/iptv_project/website_backend/admin_dashboard",
     "enablePrerenderSourceMaps": true,
     "cacheComponents": false,
     "cacheLife": {
@@ -329,14 +329,14 @@ self.__SERVER_FILES_MANIFEST={
     "htmlLimitedBots": "[\\w-]+-Google|Google-[\\w-]+|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight",
     "bundlePagesRouterDependencies": false,
     "configFileName": "next.config.ts",
-    "repoRoot": "/Users/miurin/Desktop/multicable/website_backend/admin_dashboard",
+    "repoRoot": "/Users/miurin/Desktop/iptv_project/website_backend/admin_dashboard",
     "turbopack": {
-      "root": "/Users/miurin/Desktop/multicable/website_backend/admin_dashboard"
+      "root": "/Users/miurin/Desktop/iptv_project/website_backend/admin_dashboard"
     },
     "distDirRoot": ".next",
     "supportsImmutableAssets": false
   },
-  "appDir": "/Users/miurin/Desktop/multicable/website_backend/admin_dashboard",
+  "appDir": "/Users/miurin/Desktop/iptv_project/website_backend/admin_dashboard",
   "relativeAppDir": "",
   "files": [
     ".next/package.json",

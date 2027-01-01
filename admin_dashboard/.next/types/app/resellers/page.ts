@@ -1,4 +1,4 @@
-// File: /Users/miurin/Desktop/multicable/website_backend/admin_dashboard/src/app/resellers/page.tsx
+// File: /Users/miurin/Desktop/iptv_project/website_backend/admin_dashboard/src/app/resellers/page.tsx
 import * as entry from '../../../../src/app/resellers/page.js'
 import type { ResolvingMetadata, ResolvingViewport } from 'next/dist/lib/metadata/types/metadata-interface.js'
 

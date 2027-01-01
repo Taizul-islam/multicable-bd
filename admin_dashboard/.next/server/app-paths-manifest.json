@@ -1,7 +1,9 @@
 {
   "/_not-found/page": "app/_not-found/page.js",
   "/_global-error/page": "app/_global-error/page.js",
+  "/icon.png/route": "app/icon.png/route.js",
   "/admin/page": "app/admin/page.js",
+  "/app-sliders/page": "app/app-sliders/page.js",
   "/health/page": "app/health/page.js",
   "/live-streams/page": "app/live-streams/page.js",
   "/page": "app/page.js",
