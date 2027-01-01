@@ -1,5 +1,6 @@
 import logging
 from typing import AsyncGenerator
+from datetime import datetime, timedelta, timezone
 from sqlalchemy import text, select
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from app.core.config import settings
@@ -147,12 +148,88 @@ async def init_db():
                 await session.commit()
                 logger.info("Seeded default subscription package plans into PostgreSQL DB.")
 
+        # Seed default Resellers and Sub-Clients if empty
+        async with AsyncSessionLocal() as session:
+            from app.models import Reseller, ResellerClient
+            reseller_res = await session.execute(select(Reseller))
+            existing_resellers = reseller_res.scalars().all()
+            if not existing_resellers:
+                default_resellers = [
+                    Reseller(
+                        name="Proyazan Global Media Reseller",
+                        email="globalreseller@proyazan.com",
+                        phone="+8801700998877",
+                        credits_balance=1850.00,
+                        tier="Master Reseller",
+                        commission_rate=20.0,
+                        active_sub_clients=42,
+                        is_active=True,
+                    ),
+                    Reseller(
+                        name="Digital Streaming Partners BD",
+                        email="partners@multicablebd.com",
+                        phone="+8801811223344",
+                        credits_balance=750.50,
+                        tier="Gold Reseller",
+                        commission_rate=15.0,
+                        active_sub_clients=18,
+                        is_active=True,
+                    ),
+                    Reseller(
+                        name="EuroStream IPTV Services",
+                        email="euroreseller@proyazan.com",
+                        phone="+447911123456",
+                        credits_balance=320.00,
+                        tier="Silver Reseller",
+                        commission_rate=10.0,
+                        active_sub_clients=9,
+                        is_active=True,
+                    ),
+                ]
+                for r in default_resellers:
+                    session.add(r)
+                await session.commit()
+
+                now_dt = datetime.now(timezone.utc)
+                sample_clients = [
+                    ResellerClient(
+                        reseller_id=1,
+                        reseller_name="Proyazan Global Media Reseller",
+                        client_name="Kazi Rahman",
+                        client_email="kazirahman@gmail.com",
+                        plan_name="Pro Multi-Screen Plan",
+                        xtream_username="kazirahman",
+                        max_connections=3,
+                        status="Active",
+                        is_active=True,
+                        expires_at=now_dt + timedelta(days=120),
+                    ),
+                    ResellerClient(
+                        reseller_id=1,
+                        reseller_name="Proyazan Global Media Reseller",
+                        client_name="Tanvir Hossain",
+                        client_email="tanvirhossain@gmail.com",
+                        plan_name="Ultimate Family Plan",
+                        xtream_username="tanvirhossain",
+                        max_connections=5,
+                        status="Active",
+                        is_active=True,
+                        expires_at=now_dt + timedelta(days=365),
+                    ),
+                ]
+                for c in sample_clients:
+                    session.add(c)
+                await session.commit()
+                logger.info("Seeded default reseller partner profiles into PostgreSQL DB.")
+
         # Ensure PostgreSQL auto-increment sequences are synced with MAX(id)
         async with AsyncSessionLocal() as session:
             try:
                 await session.execute(text("SELECT setval('tv_app_slides_id_seq', (SELECT COALESCE(MAX(id), 0) FROM tv_app_slides));"))
                 await session.execute(text("SELECT setval('plans_id_seq', (SELECT COALESCE(MAX(id), 0) FROM plans));"))
                 await session.execute(text("SELECT setval('subscriptions_id_seq', (SELECT COALESCE(MAX(id), 0) FROM subscriptions));"))
+                await session.execute(text("SELECT setval('resellers_id_seq', (SELECT COALESCE(MAX(id), 0) FROM resellers));"))
+                await session.execute(text("SELECT setval('reseller_clients_id_seq', (SELECT COALESCE(MAX(id), 0) FROM reseller_clients));"))
                 await session.commit()
             except Exception as seq_err:
                 logger.warning(f"Could not sync PostgreSQL sequences: {seq_err}")

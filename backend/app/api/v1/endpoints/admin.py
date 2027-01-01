@@ -32,6 +32,8 @@ from app.models import (
     TermsClause,
     PrivacyClause,
     MoviesPageContent,
+    Reseller,
+    ResellerClient,
 )
 from app.core.security import hash_password
 
@@ -863,6 +865,11 @@ async def update_admin_user(
 
 
 @router.patch(
+    "/users/{user_id}/status",
+    response_model=AdminUserItem,
+    summary="Update User Status (Active or Admin)",
+)
+@router.post(
     "/users/{user_id}/status",
     response_model=AdminUserItem,
     summary="Update User Status (Active or Admin)",
@@ -3662,3 +3669,323 @@ async def update_admin_movies_content(
     except Exception as e:
         logger.error(f"Error persisting MoviesPageContent to PostgreSQL: {e}")
         raise HTTPException(status_code=500, detail="Failed to update Movies Page Content")
+
+
+# --- RESELLERS & CLIENTS MANAGEMENT ENDPOINTS ---
+
+class ResellerItem(BaseModel):
+    id: int
+    name: str
+    email: str
+    phone: Optional[str] = None
+    credits_balance: float = 0.0
+    tier: str = "Gold Reseller"
+    commission_rate: float = 15.0
+    active_sub_clients: int = 0
+    is_active: bool = True
+    created_at: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+
+class CreateResellerRequest(BaseModel):
+    name: str
+    email: str
+    phone: Optional[str] = None
+    credits_balance: float = 0.0
+    tier: str = "Gold Reseller"
+    commission_rate: float = 15.0
+    is_active: bool = True
+
+
+class UpdateResellerRequest(BaseModel):
+    name: Optional[str] = None
+    email: Optional[str] = None
+    phone: Optional[str] = None
+    credits_balance: Optional[float] = None
+    tier: Optional[str] = None
+    commission_rate: Optional[float] = None
+    is_active: Optional[bool] = None
+
+
+class TopUpCreditsRequest(BaseModel):
+    amount: float
+    action: str = "add"
+
+
+class ResellerClientItem(BaseModel):
+    id: int
+    reseller_id: int
+    reseller_name: str
+    client_name: str
+    client_email: str
+    plan_name: str = "Ultimate Stream Plan"
+    xtream_username: str
+    max_connections: int = 1
+    status: str = "Active"
+    is_active: bool = True
+    expires_at: Optional[str] = None
+    created_at: Optional[str] = None
+
+    class Config:
+        from_attributes = True
+
+
+class CreateResellerClientRequest(BaseModel):
+    reseller_id: int
+    client_name: str
+    client_email: str
+    plan_name: str = "Ultimate Stream Plan"
+    xtream_username: str
+    max_connections: int = 1
+    duration_months: int = 1
+
+
+@router.get("/resellers", response_model=List[ResellerItem], summary="Get List of All Reseller Partners")
+async def get_admin_resellers(db: AsyncSession = Depends(get_db)):
+    try:
+        result = await db.execute(select(Reseller).order_by(Reseller.id.desc()))
+        resellers = result.scalars().all()
+        return [
+            ResellerItem(
+                id=r.id,
+                name=r.name,
+                email=r.email,
+                phone=r.phone,
+                credits_balance=r.credits_balance,
+                tier=r.tier,
+                commission_rate=r.commission_rate,
+                active_sub_clients=r.active_sub_clients,
+                is_active=r.is_active,
+                created_at=r.created_at.isoformat() if r.created_at else "",
+            )
+            for r in resellers
+        ]
+    except Exception as e:
+        logger.warning(f"Error querying Reseller list: {e}")
+        return []
+
+
+@router.post("/resellers", response_model=ResellerItem, status_code=status.HTTP_201_CREATED, summary="Create a New Reseller Partner Account")
+async def create_admin_reseller(payload: CreateResellerRequest, db: AsyncSession = Depends(get_db)):
+    now = datetime.now(timezone.utc)
+    new_reseller = Reseller(
+        name=payload.name.strip(),
+        email=payload.email.strip().lower(),
+        phone=payload.phone.strip() if payload.phone else None,
+        credits_balance=payload.credits_balance or 0.0,
+        tier=payload.tier.strip() if payload.tier else "Gold Reseller",
+        commission_rate=payload.commission_rate if payload.commission_rate is not None else 15.0,
+        active_sub_clients=0,
+        is_active=payload.is_active,
+        created_at=now,
+    )
+    try:
+        db.add(new_reseller)
+        await db.commit()
+        await db.refresh(new_reseller)
+    except Exception as e:
+        await db.rollback()
+        try:
+            await db.execute(text("SELECT setval('resellers_id_seq', (SELECT COALESCE(MAX(id), 0) FROM resellers));"))
+            await db.commit()
+        except Exception:
+            pass
+        db.add(new_reseller)
+        await db.commit()
+        await db.refresh(new_reseller)
+
+    return ResellerItem(
+        id=new_reseller.id,
+        name=new_reseller.name,
+        email=new_reseller.email,
+        phone=new_reseller.phone,
+        credits_balance=new_reseller.credits_balance,
+        tier=new_reseller.tier,
+        commission_rate=new_reseller.commission_rate,
+        active_sub_clients=new_reseller.active_sub_clients,
+        is_active=new_reseller.is_active,
+        created_at=new_reseller.created_at.isoformat() if new_reseller.created_at else now.isoformat(),
+    )
+
+
+@router.put("/resellers/{reseller_id}", response_model=ResellerItem, summary="Update Reseller Partner Details")
+async def update_admin_reseller(reseller_id: int, payload: UpdateResellerRequest, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(Reseller).where(Reseller.id == reseller_id))
+    r = result.scalars().first()
+    if not r:
+        raise HTTPException(status_code=404, detail=f"Reseller #{reseller_id} not found.")
+
+    if payload.name is not None: r.name = payload.name.strip()
+    if payload.email is not None: r.email = payload.email.strip().lower()
+    if payload.phone is not None: r.phone = payload.phone.strip()
+    if payload.credits_balance is not None: r.credits_balance = payload.credits_balance
+    if payload.tier is not None: r.tier = payload.tier.strip()
+    if payload.commission_rate is not None: r.commission_rate = payload.commission_rate
+    if payload.is_active is not None: r.is_active = payload.is_active
+
+    await db.commit()
+    await db.refresh(r)
+
+    return ResellerItem(
+        id=r.id,
+        name=r.name,
+        email=r.email,
+        phone=r.phone,
+        credits_balance=r.credits_balance,
+        tier=r.tier,
+        commission_rate=r.commission_rate,
+        active_sub_clients=r.active_sub_clients,
+        is_active=r.is_active,
+        created_at=r.created_at.isoformat() if r.created_at else "",
+    )
+
+
+@router.post("/resellers/{reseller_id}/credits", response_model=ResellerItem, summary="Top-Up or Deduct Reseller Credits Balance")
+async def top_up_reseller_credits(reseller_id: int, payload: TopUpCreditsRequest, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(Reseller).where(Reseller.id == reseller_id))
+    r = result.scalars().first()
+    if not r:
+        raise HTTPException(status_code=404, detail=f"Reseller #{reseller_id} not found.")
+
+    if payload.action == "deduct":
+        r.credits_balance = max(0.0, r.credits_balance - payload.amount)
+    else:
+        r.credits_balance = r.credits_balance + payload.amount
+
+    await db.commit()
+    await db.refresh(r)
+
+    return ResellerItem(
+        id=r.id,
+        name=r.name,
+        email=r.email,
+        phone=r.phone,
+        credits_balance=r.credits_balance,
+        tier=r.tier,
+        commission_rate=r.commission_rate,
+        active_sub_clients=r.active_sub_clients,
+        is_active=r.is_active,
+        created_at=r.created_at.isoformat() if r.created_at else "",
+    )
+
+
+@router.patch("/resellers/{reseller_id}/status", response_model=ResellerItem, summary="Toggle Reseller Partner Active Status")
+async def toggle_reseller_status(reseller_id: int, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(Reseller).where(Reseller.id == reseller_id))
+    r = result.scalars().first()
+    if not r:
+        raise HTTPException(status_code=404, detail=f"Reseller #{reseller_id} not found.")
+
+    r.is_active = not r.is_active
+    await db.commit()
+    await db.refresh(r)
+
+    return ResellerItem(
+        id=r.id,
+        name=r.name,
+        email=r.email,
+        phone=r.phone,
+        credits_balance=r.credits_balance,
+        tier=r.tier,
+        commission_rate=r.commission_rate,
+        active_sub_clients=r.active_sub_clients,
+        is_active=r.is_active,
+        created_at=r.created_at.isoformat() if r.created_at else "",
+    )
+
+
+@router.delete("/resellers/{reseller_id}", status_code=status.HTTP_200_OK, summary="Delete Reseller Partner Account")
+async def delete_admin_reseller(reseller_id: int, db: AsyncSession = Depends(get_db)):
+    result = await db.execute(select(Reseller).where(Reseller.id == reseller_id))
+    r = result.scalars().first()
+    if not r:
+        raise HTTPException(status_code=404, detail=f"Reseller #{reseller_id} not found.")
+
+    await db.delete(r)
+    await db.commit()
+    return {"success": True, "message": f"Reseller #{reseller_id} deleted successfully."}
+
+
+@router.get("/resellers/clients", response_model=List[ResellerClientItem], summary="Get List of All Reseller Sub-Client Streaming Lines")
+async def get_reseller_clients(db: AsyncSession = Depends(get_db)):
+    try:
+        result = await db.execute(select(ResellerClient).order_by(ResellerClient.id.desc()))
+        clients = result.scalars().all()
+        return [
+            ResellerClientItem(
+                id=c.id,
+                reseller_id=c.reseller_id,
+                reseller_name=c.reseller_name,
+                client_name=c.client_name,
+                client_email=c.client_email,
+                plan_name=c.plan_name,
+                xtream_username=c.xtream_username,
+                max_connections=c.max_connections,
+                status=c.status,
+                is_active=c.is_active,
+                expires_at=c.expires_at.isoformat() if c.expires_at else "",
+                created_at=c.created_at.isoformat() if c.created_at else "",
+            )
+            for c in clients
+        ]
+    except Exception as e:
+        logger.warning(f"Error querying ResellerClient list: {e}")
+        return []
+
+
+@router.post("/resellers/clients", response_model=ResellerClientItem, status_code=status.HTTP_201_CREATED, summary="Create Sub-Client Streaming Line under a Reseller")
+async def create_reseller_client(payload: CreateResellerClientRequest, db: AsyncSession = Depends(get_db)):
+    reseller_res = await db.execute(select(Reseller).where(Reseller.id == payload.reseller_id))
+    r = reseller_res.scalars().first()
+    reseller_name = r.name if r else f"Reseller #{payload.reseller_id}"
+
+    now = datetime.now(timezone.utc)
+    expiry = now + timedelta(days=30 * payload.duration_months)
+
+    new_client = ResellerClient(
+        reseller_id=payload.reseller_id,
+        reseller_name=reseller_name,
+        client_name=payload.client_name.strip(),
+        client_email=payload.client_email.strip().lower(),
+        plan_name=payload.plan_name.strip() if payload.plan_name else "Ultimate Stream Plan",
+        xtream_username=payload.xtream_username.strip(),
+        max_connections=payload.max_connections or 1,
+        status="Active",
+        is_active=True,
+        expires_at=expiry,
+        created_at=now,
+    )
+
+    try:
+        db.add(new_client)
+        if r:
+            r.active_sub_clients = (r.active_sub_clients or 0) + 1
+        await db.commit()
+        await db.refresh(new_client)
+    except Exception as e:
+        await db.rollback()
+        try:
+            await db.execute(text("SELECT setval('reseller_clients_id_seq', (SELECT COALESCE(MAX(id), 0) FROM reseller_clients));"))
+            await db.commit()
+        except Exception:
+            pass
+        db.add(new_client)
+        await db.commit()
+        await db.refresh(new_client)
+
+    return ResellerClientItem(
+        id=new_client.id,
+        reseller_id=new_client.reseller_id,
+        reseller_name=new_client.reseller_name,
+        client_name=new_client.client_name,
+        client_email=new_client.client_email,
+        plan_name=new_client.plan_name,
+        xtream_username=new_client.xtream_username,
+        max_connections=new_client.max_connections,
+        status=new_client.status,
+        is_active=new_client.is_active,
+        expires_at=new_client.expires_at.isoformat() if new_client.expires_at else expiry.isoformat(),
+        created_at=new_client.created_at.isoformat() if new_client.created_at else now.isoformat(),
+    )

@@ -19,6 +19,8 @@ from app.models.admin_models import (
     UserDeviceSession,
     IptvChannel,
     IptvCategory,
+    Reseller,
+    ResellerClient,
 )
 
 __all__ = [
@@ -43,4 +45,6 @@ __all__ = [
     "UserDeviceSession",
     "IptvChannel",
     "IptvCategory",
+    "Reseller",
+    "ResellerClient",
 ]

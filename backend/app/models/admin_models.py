@@ -433,3 +433,49 @@ class UserDeviceSession(Base):
 
     def __repr__(self):
         return f"<UserDeviceSession id={self.id} user='{self.user_email}' device='{self.device_name}'>"
+
+
+class Reseller(Base):
+    __tablename__ = "resellers"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    name = Column(String(255), nullable=False)
+    email = Column(String(255), unique=True, index=True, nullable=False)
+    phone = Column(String(50), nullable=True)
+    credits_balance = Column(Float, default=0.0, nullable=False)
+    tier = Column(String(100), default="Gold Reseller", nullable=False)
+    commission_rate = Column(Float, default=15.0, nullable=False)
+    active_sub_clients = Column(Integer, default=0, nullable=False)
+    is_active = Column(Boolean, default=True, nullable=False)
+    created_at = Column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False,
+    )
+
+    def __repr__(self):
+        return f"<Reseller id={self.id} name='{self.name}' credits={self.credits_balance}>"
+
+
+class ResellerClient(Base):
+    __tablename__ = "reseller_clients"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    reseller_id = Column(Integer, nullable=False, index=True)
+    reseller_name = Column(String(255), nullable=False)
+    client_name = Column(String(255), nullable=False)
+    client_email = Column(String(255), nullable=False)
+    plan_name = Column(String(255), default="Ultimate Stream Plan", nullable=False)
+    xtream_username = Column(String(100), nullable=False)
+    max_connections = Column(Integer, default=1, nullable=False)
+    status = Column(String(50), default="Active", nullable=False)
+    is_active = Column(Boolean, default=True, nullable=False)
+    expires_at = Column(DateTime(timezone=True), nullable=False)
+    created_at = Column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False,
+    )
+
+    def __repr__(self):
+        return f"<ResellerClient id={self.id} reseller='{self.reseller_name}' client='{self.client_name}'>"

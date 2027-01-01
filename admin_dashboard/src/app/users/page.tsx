@@ -5,6 +5,7 @@ import Image from "next/image";
 import AdminLayout from "@/components/AdminLayout";
 import UserModal from "@/components/UserModal";
 import DeleteUserModal from "@/components/DeleteUserModal";
+import SuspendUserModal from "@/components/SuspendUserModal";
 import { siteConfig } from "@/config/siteConfig";
 import {
   fetchAdminUsers,
@@ -25,6 +26,7 @@ export default function UsersManagementPage() {
   const [isUserModalOpen, setIsUserModalOpen] = useState(false);
   const [editingUser, setEditingUser] = useState<AdminUser | null>(null);
   const [deletingUser, setDeletingUser] = useState<AdminUser | null>(null);
+  const [suspendingUser, setSuspendingUser] = useState<AdminUser | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   useEffect(() => {
@@ -106,13 +108,19 @@ export default function UsersManagementPage() {
     }
   };
 
-  const handleToggleUserActive = async (user: AdminUser) => {
-    const newStatus = !user.is_active;
-    const res = await updateAdminUserStatus(user.id, { is_active: newStatus });
+  const handleOpenSuspendUser = (user: AdminUser) => {
+    setSuspendingUser(user);
+  };
+
+  const handleSuspendConfirmed = async () => {
+    if (!suspendingUser) return;
+    const newStatus = !suspendingUser.is_active;
+    const res = await updateAdminUserStatus(suspendingUser.id, { is_active: newStatus });
     if (res.success && res.user) {
       const updatedUser = res.user;
       setUsers((prev) => prev.map((u) => (u.id === updatedUser.id ? updatedUser : u)));
       setStatusMessage(`User ${updatedUser.email} set to ${updatedUser.is_active ? "Active" : "Suspended"}`);
+      setSuspendingUser(null);
     } else {
       alert(res.message || "Failed to update user active status.");
     }
@@ -301,7 +309,7 @@ export default function UsersManagementPage() {
                             Edit
                           </button>
                           <button
-                            onClick={() => handleToggleUserActive(u)}
+                            onClick={() => handleOpenSuspendUser(u)}
                             className={`px-3 py-1.5 rounded-xl font-bold text-[10px] uppercase tracking-wider transition-all cursor-pointer border ${
                               u.is_active
                                 ? "bg-amber-500/20 hover:bg-amber-500/30 text-amber-400 border-amber-500/30"
@@ -352,6 +360,16 @@ export default function UsersManagementPage() {
           onClose={() => setDeletingUser(null)}
           onConfirm={handleDeleteConfirmed}
           userToDelete={deletingUser}
+        />
+      )}
+
+      {/* Suspend User Modal */}
+      {suspendingUser && (
+        <SuspendUserModal
+          isOpen={Boolean(suspendingUser)}
+          onClose={() => setSuspendingUser(null)}
+          onConfirm={handleSuspendConfirmed}
+          userToSuspend={suspendingUser}
         />
       )}
     </AdminLayout>

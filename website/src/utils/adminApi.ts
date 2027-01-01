@@ -653,11 +653,19 @@ export async function updateAdminUserStatus(
   params: { is_active?: boolean; is_admin?: boolean }
 ): Promise<{ success: boolean; user?: AdminUser; message?: string }> {
   try {
-    const res = await fetch(`${API_BASE_URL}/admin/users/${userId}/status`, {
+    let res = await fetch(`${API_BASE_URL}/admin/users/${userId}/status`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(params),
     });
+
+    if (!res.ok) {
+      res = await fetch(`${API_BASE_URL}/admin/users/${userId}/status`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(params),
+      });
+    }
 
     if (res.ok) {
       const updatedUser = await res.json();
@@ -667,6 +675,17 @@ export async function updateAdminUserStatus(
       return { success: false, message: errorData.detail || "Failed to update user status." };
     }
   } catch (err: any) {
+    try {
+      const res2 = await fetch(`${API_BASE_URL}/admin/users/${userId}/status`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(params),
+      });
+      if (res2.ok) {
+        const updatedUser = await res2.json();
+        return { success: true, user: updatedUser };
+      }
+    } catch {}
     return { success: false, message: err?.message || "Network error during user status update." };
   }
 }

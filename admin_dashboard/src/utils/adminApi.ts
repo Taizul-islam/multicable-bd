@@ -672,11 +672,19 @@ export async function updateAdminUserStatus(
   params: { is_active?: boolean; is_admin?: boolean }
 ): Promise<{ success: boolean; user?: AdminUser; message?: string }> {
   try {
-    const res = await fetch(`${API_BASE_URL}/admin/users/${userId}/status`, {
+    let res = await fetch(`${API_BASE_URL}/admin/users/${userId}/status`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(params),
     });
+
+    if (!res.ok) {
+      res = await fetch(`${API_BASE_URL}/admin/users/${userId}/status`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(params),
+      });
+    }
 
     if (res.ok) {
       const updatedUser = await res.json();
@@ -686,6 +694,17 @@ export async function updateAdminUserStatus(
       return { success: false, message: errorData.detail || "Failed to update user status." };
     }
   } catch (err: any) {
+    try {
+      const res2 = await fetch(`${API_BASE_URL}/admin/users/${userId}/status`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(params),
+      });
+      if (res2.ok) {
+        const updatedUser = await res2.json();
+        return { success: true, user: updatedUser };
+      }
+    } catch {}
     return { success: false, message: err?.message || "Network error during user status update." };
   }
 }
@@ -2718,5 +2737,188 @@ export async function disconnectUserDevice(email: string, deviceId: string): Pro
     return res.ok;
   } catch {
     return false;
+  }
+}
+
+// --- RESELLERS & CLIENTS API CLIENT FUNCTIONS ---
+
+export interface AdminReseller {
+  id: number;
+  name: string;
+  email: string;
+  phone?: string;
+  credits_balance: number;
+  tier: string;
+  commission_rate: number;
+  active_sub_clients: number;
+  is_active: boolean;
+  created_at?: string;
+}
+
+export interface CreateResellerParams {
+  name: string;
+  email: string;
+  phone?: string;
+  credits_balance?: number;
+  tier?: string;
+  commission_rate?: number;
+  is_active?: boolean;
+}
+
+export interface UpdateResellerParams {
+  name?: string;
+  email?: string;
+  phone?: string;
+  credits_balance?: number;
+  tier?: string;
+  commission_rate?: number;
+  is_active?: boolean;
+}
+
+export interface ResellerClientLine {
+  id: number;
+  reseller_id: number;
+  reseller_name: string;
+  client_name: string;
+  client_email: string;
+  plan_name: string;
+  xtream_username: string;
+  max_connections: number;
+  status: string;
+  is_active: boolean;
+  expires_at?: string;
+  created_at?: string;
+}
+
+export interface CreateResellerClientParams {
+  reseller_id: number;
+  client_name: string;
+  client_email: string;
+  plan_name?: string;
+  xtream_username: string;
+  max_connections?: number;
+  duration_months?: number;
+}
+
+export async function fetchAdminResellers(): Promise<AdminReseller[]> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/admin/resellers`, { cache: "no-store" });
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data)) return data;
+    }
+  } catch {}
+  return [];
+}
+
+export async function createAdminReseller(
+  params: CreateResellerParams
+): Promise<{ success: boolean; reseller?: AdminReseller; detail?: string }> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/admin/resellers`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(params),
+    });
+    const data = await res.json();
+    if (res.ok) return { success: true, reseller: data };
+    return { success: false, detail: data.detail || "Failed to create reseller." };
+  } catch (err: any) {
+    return { success: false, detail: err?.message || "Network error." };
+  }
+}
+
+export async function updateAdminReseller(
+  resellerId: number,
+  params: UpdateResellerParams
+): Promise<{ success: boolean; reseller?: AdminReseller; detail?: string }> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/admin/resellers/${resellerId}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(params),
+    });
+    const data = await res.json();
+    if (res.ok) return { success: true, reseller: data };
+    return { success: false, detail: data.detail || "Failed to update reseller." };
+  } catch (err: any) {
+    return { success: false, detail: err?.message || "Network error." };
+  }
+}
+
+export async function topUpResellerCredits(
+  resellerId: number,
+  amount: number,
+  action: "add" | "deduct" = "add"
+): Promise<{ success: boolean; reseller?: AdminReseller; detail?: string }> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/admin/resellers/${resellerId}/credits`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ amount, action }),
+    });
+    const data = await res.json();
+    if (res.ok) return { success: true, reseller: data };
+    return { success: false, detail: data.detail || "Failed to update reseller credits." };
+  } catch (err: any) {
+    return { success: false, detail: err?.message || "Network error." };
+  }
+}
+
+export async function toggleResellerStatus(
+  resellerId: number
+): Promise<{ success: boolean; reseller?: AdminReseller; detail?: string }> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/admin/resellers/${resellerId}/status`, {
+      method: "PATCH",
+    });
+    const data = await res.json();
+    if (res.ok) return { success: true, reseller: data };
+    return { success: false, detail: data.detail || "Failed to toggle reseller status." };
+  } catch (err: any) {
+    return { success: false, detail: err?.message || "Network error." };
+  }
+}
+
+export async function deleteAdminReseller(
+  resellerId: number
+): Promise<{ success: boolean; detail?: string }> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/admin/resellers/${resellerId}`, {
+      method: "DELETE",
+    });
+    if (res.ok) return { success: true };
+    const data = await res.json();
+    return { success: false, detail: data.detail || "Failed to delete reseller." };
+  } catch (err: any) {
+    return { success: false, detail: err?.message || "Network error." };
+  }
+}
+
+export async function fetchResellerClients(): Promise<ResellerClientLine[]> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/admin/resellers/clients`, { cache: "no-store" });
+    if (res.ok) {
+      const data = await res.json();
+      if (Array.isArray(data)) return data;
+    }
+  } catch {}
+  return [];
+}
+
+export async function createResellerClient(
+  params: CreateResellerClientParams
+): Promise<{ success: boolean; client?: ResellerClientLine; detail?: string }> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/admin/resellers/clients`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(params),
+    });
+    const data = await res.json();
+    if (res.ok) return { success: true, client: data };
+    return { success: false, detail: data.detail || "Failed to create sub-client line." };
+  } catch (err: any) {
+    return { success: false, detail: err?.message || "Network error." };
   }
 }
