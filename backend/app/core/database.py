@@ -101,13 +101,61 @@ async def init_db():
                 await session.commit()
                 logger.info("Reset and seeded 5 default TV app carousel slides into PostgreSQL DB.")
 
-        # Ensure PostgreSQL auto-increment sequence for tv_app_slides is synced with MAX(id)
+        # Seed default Subscription Package Plans into DB if empty
+        async with AsyncSessionLocal() as session:
+            from app.models import Plan
+            result = await session.execute(select(Plan))
+            existing_plans = result.scalars().all()
+            if not existing_plans:
+                default_plans = [
+                    Plan(
+                        name="Test 1",
+                        price=39.99,
+                        devices_count=1,
+                        duration_months=1,
+                        description="1 Device Streaming Access",
+                        is_popular=True,
+                        active_subscribers=0,
+                        trial_days=0,
+                        features=["1000+ HD Channels", "1 Device Limit", "24/7 Support"],
+                    ),
+                    Plan(
+                        name="Pro Multi-Screen Plan",
+                        price=19.99,
+                        devices_count=3,
+                        duration_months=1,
+                        description="3 Simultaneous Devices Access for Family & Multi-Room.",
+                        is_popular=False,
+                        active_subscribers=0,
+                        trial_days=0,
+                        features=["1000+ HD Channels", "3 Devices Limit", "VOD Movie Library", "Priority Support"],
+                    ),
+                    Plan(
+                        name="Ultimate Family Plan",
+                        price=49.99,
+                        devices_count=5,
+                        duration_months=1,
+                        description="5 Simultaneous Devices Access with Full HD & 4K Streaming.",
+                        is_popular=False,
+                        active_subscribers=0,
+                        trial_days=0,
+                        features=["1000+ HD Channels", "5 Devices Limit", "Full VOD & Series", "Dedicated Server Line"],
+                    ),
+                ]
+                for p in default_plans:
+                    session.add(p)
+                await session.commit()
+                logger.info("Seeded default subscription package plans into PostgreSQL DB.")
+
+        # Ensure PostgreSQL auto-increment sequences are synced with MAX(id)
         async with AsyncSessionLocal() as session:
             try:
                 await session.execute(text("SELECT setval('tv_app_slides_id_seq', (SELECT COALESCE(MAX(id), 0) FROM tv_app_slides));"))
+                await session.execute(text("SELECT setval('plans_id_seq', (SELECT COALESCE(MAX(id), 0) FROM plans));"))
+                await session.execute(text("SELECT setval('subscriptions_id_seq', (SELECT COALESCE(MAX(id), 0) FROM subscriptions));"))
                 await session.commit()
             except Exception as seq_err:
-                logger.warning(f"Could not sync tv_app_slides_id_seq: {seq_err}")
+                logger.warning(f"Could not sync PostgreSQL sequences: {seq_err}")
 
         # Seed default IPTV categories if empty
         async with AsyncSessionLocal() as session:

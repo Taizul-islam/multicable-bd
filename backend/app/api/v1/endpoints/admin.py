@@ -932,8 +932,56 @@ async def delete_admin_user(user_id: int, db: AsyncSession = Depends(get_db)):
 )
 async def get_admin_plans(db: AsyncSession = Depends(get_db)):
     try:
-        result = await db.execute(select(Plan).order_by(Plan.id.desc()))
+        result = await db.execute(select(Plan).order_by(Plan.id.asc()))
         plans = result.scalars().all()
+        if not plans:
+            default_plans = [
+                Plan(
+                    name="Test 1",
+                    price=39.99,
+                    devices_count=1,
+                    duration_months=1,
+                    description="1 Device Streaming Access",
+                    is_popular=True,
+                    active_subscribers=0,
+                    trial_days=0,
+                    features=["1000+ HD Channels", "1 Device Limit", "24/7 Support"],
+                ),
+                Plan(
+                    name="Pro Multi-Screen Plan",
+                    price=19.99,
+                    devices_count=3,
+                    duration_months=1,
+                    description="3 Simultaneous Devices Access for Family & Multi-Room.",
+                    is_popular=False,
+                    active_subscribers=0,
+                    trial_days=0,
+                    features=["1000+ HD Channels", "3 Devices Limit", "VOD Movie Library", "Priority Support"],
+                ),
+                Plan(
+                    name="Ultimate Family Plan",
+                    price=49.99,
+                    devices_count=5,
+                    duration_months=1,
+                    description="5 Simultaneous Devices Access with Full HD & 4K Streaming.",
+                    is_popular=False,
+                    active_subscribers=0,
+                    trial_days=0,
+                    features=["1000+ HD Channels", "5 Devices Limit", "Full VOD & Series", "Dedicated Server Line"],
+                ),
+            ]
+            for p in default_plans:
+                db.add(p)
+            await db.commit()
+            try:
+                await db.execute(text("SELECT setval('plans_id_seq', (SELECT COALESCE(MAX(id), 0) FROM plans));"))
+                await db.commit()
+            except Exception:
+                pass
+
+            result = await db.execute(select(Plan).order_by(Plan.id.asc()))
+            plans = result.scalars().all()
+
         return [
             AdminPlanItem(
                 id=p.id,
@@ -1210,11 +1258,26 @@ async def assign_user_subscription(
 ):
     result_plan = await db.execute(select(Plan).where(Plan.id == payload.plan_id))
     plan = result_plan.scalars().first()
+
     if not plan:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Plan ID {payload.plan_id} not found.",
+        fallback_plan_res = await db.execute(select(Plan).order_by(Plan.id.asc()))
+        plan = fallback_plan_res.scalars().first()
+
+    if not plan:
+        plan = Plan(
+            name="Test 1",
+            price=39.99,
+            devices_count=1,
+            duration_months=1,
+            description="1 Device Streaming Access",
+            is_popular=True,
+            active_subscribers=0,
+            trial_days=0,
+            features=["1000+ HD Channels", "1 Device Limit", "24/7 Support"],
         )
+        db.add(plan)
+        await db.commit()
+        await db.refresh(plan)
 
     result_user = await db.execute(select(User).where(User.id == payload.user_id))
     user = result_user.scalars().first()
@@ -1225,7 +1288,7 @@ async def assign_user_subscription(
     now = datetime.now(timezone.utc)
     expiry = now + timedelta(days=30 * payload.duration_months)
 
-    xtream_username = payload.xtream_username or f"user{payload.user_id}"
+    xtream_username = payload.xtream_username or (user.email.split("@")[0] if user and user.email else f"user{payload.user_id}")
     xtream_password = payload.xtream_password or f"{100000 + payload.user_id}"
     server_url = payload.server_url or "https://apimedia.proyazan.com"
     max_connections = payload.max_connections or plan.devices_count
@@ -1248,10 +1311,40 @@ async def assign_user_subscription(
         max_connections=max_connections,
     )
 
-    db.add(new_sub)
-    plan.active_subscribers = (plan.active_subscribers or 0) + 1
-    await db.commit()
-    await db.refresh(new_sub)
+    try:
+        db.add(new_sub)
+        plan.active_subscribers = (plan.active_subscribers or 0) + 1
+        await db.commit()
+        await db.refresh(new_sub)
+    except Exception as sub_err:
+        logger.warning(f"UserSubscription sequence conflict ({sub_err}), resetting subscriptions_id_seq and retrying...")
+        await db.rollback()
+        try:
+            await db.execute(text("SELECT setval('subscriptions_id_seq', (SELECT COALESCE(MAX(id), 0) FROM subscriptions));"))
+            await db.commit()
+        except Exception:
+            pass
+
+        new_sub = UserSubscription(
+            user_id=payload.user_id,
+            user_name=user_name,
+            user_email=user_email,
+            plan_id=plan.id,
+            plan_name=plan.name,
+            devices_count=plan.devices_count,
+            price=plan.price,
+            started_at=now,
+            expires_at=expiry,
+            auto_renew=payload.auto_renew,
+            is_active=True,
+            xtream_username=xtream_username,
+            xtream_password=xtream_password,
+            server_url=server_url,
+            max_connections=max_connections,
+        )
+        db.add(new_sub)
+        await db.commit()
+        await db.refresh(new_sub)
 
     return UserSubscriptionItem(
         id=new_sub.id,

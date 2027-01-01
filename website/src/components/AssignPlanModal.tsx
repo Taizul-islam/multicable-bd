@@ -36,13 +36,16 @@ export default function AssignPlanModal({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    if (users.length > 0 && !selectedUserId) {
-      setSelectedUserId(users[0].id);
+    if (isOpen) {
+      if (users.length > 0) {
+        setSelectedUserId(users[0].id);
+      }
+      if (plans.length > 0) {
+        setSelectedPlanId(plans[0].id);
+      }
+      setErrorMsg(null);
     }
-    if (plans.length > 0 && !selectedPlanId) {
-      setSelectedPlanId(plans[0].id);
-    }
-  }, [users, plans, isOpen]);
+  }, [isOpen, users, plans]);
 
   // Close dropdown on outside click
   useEffect(() => {
