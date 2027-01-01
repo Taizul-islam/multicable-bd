@@ -892,16 +892,22 @@ async def update_user_status(
         user.is_active = payload.is_active
         if not payload.is_active:
             # If user suspended, deactivate active subscriptions and device sessions
-            sub_res = await db.execute(select(UserSubscription).where(UserSubscription.user_id == user.id))
-            subs = sub_res.scalars().all()
-            for s in subs:
-                s.is_active = False
-                s.status = "Suspended"
+            try:
+                sub_res = await db.execute(select(UserSubscription).where(UserSubscription.user_id == user.id))
+                subs = sub_res.scalars().all()
+                for s in subs:
+                    s.is_active = False
+                    s.status = "Suspended"
+            except Exception as sub_err:
+                logger.warning(f"Could not deactivate subscriptions for user {user.id}: {sub_err}")
 
-            dev_res = await db.execute(select(UserDeviceSession).where(UserDeviceSession.user_id == user.id))
-            devs = dev_res.scalars().all()
-            for d in devs:
-                d.is_active = False
+            try:
+                dev_res = await db.execute(select(UserDeviceSession).where(UserDeviceSession.user_id == user.id))
+                devs = dev_res.scalars().all()
+                for d in devs:
+                    d.is_active = False
+            except Exception as dev_err:
+                logger.warning(f"Could not deactivate device sessions for user {user.id}: {dev_err}")
 
     if payload.is_admin is not None:
         user.is_admin = payload.is_admin

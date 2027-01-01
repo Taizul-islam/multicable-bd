@@ -67,6 +67,62 @@ async def init_db():
                     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL
                 );
             """))
+            await conn.execute(text("""
+                CREATE TABLE IF NOT EXISTS user_device_sessions (
+                    id SERIAL PRIMARY KEY,
+                    user_id INTEGER NOT NULL,
+                    user_email VARCHAR(255) NOT NULL,
+                    device_id VARCHAR(255) NOT NULL,
+                    device_name VARCHAR(255) NOT NULL,
+                    device_type VARCHAR(100) DEFAULT 'Android TV' NOT NULL,
+                    ip_address VARCHAR(100),
+                    is_active BOOLEAN DEFAULT TRUE NOT NULL,
+                    last_ping_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL,
+                    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL
+                );
+            """))
+            await conn.execute(text("""
+                CREATE TABLE IF NOT EXISTS resellers (
+                    id SERIAL PRIMARY KEY,
+                    name VARCHAR(255) NOT NULL,
+                    email VARCHAR(255) UNIQUE NOT NULL,
+                    phone VARCHAR(50),
+                    credits_balance DOUBLE PRECISION DEFAULT 0.0 NOT NULL,
+                    tier VARCHAR(100) DEFAULT 'Gold Reseller' NOT NULL,
+                    commission_rate DOUBLE PRECISION DEFAULT 15.0 NOT NULL,
+                    active_sub_clients INTEGER DEFAULT 0 NOT NULL,
+                    is_active BOOLEAN DEFAULT TRUE NOT NULL,
+                    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL
+                );
+            """))
+            await conn.execute(text("""
+                CREATE TABLE IF NOT EXISTS reseller_clients (
+                    id SERIAL PRIMARY KEY,
+                    reseller_id INTEGER NOT NULL,
+                    reseller_name VARCHAR(255) NOT NULL,
+                    client_name VARCHAR(255) NOT NULL,
+                    client_email VARCHAR(255) NOT NULL,
+                    plan_name VARCHAR(255) DEFAULT 'Ultimate Stream Plan' NOT NULL,
+                    xtream_username VARCHAR(100) NOT NULL,
+                    max_connections INTEGER DEFAULT 1 NOT NULL,
+                    status VARCHAR(50) DEFAULT 'Active' NOT NULL,
+                    is_active BOOLEAN DEFAULT TRUE NOT NULL,
+                    expires_at TIMESTAMP WITH TIME ZONE NOT NULL,
+                    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL
+                );
+            """))
+            await conn.execute(text("""
+                CREATE TABLE IF NOT EXISTS tv_app_slides (
+                    id SERIAL PRIMARY KEY,
+                    title VARCHAR(255) NOT NULL,
+                    image_url TEXT NOT NULL,
+                    target_type VARCHAR(100) DEFAULT 'category' NOT NULL,
+                    target_value VARCHAR(500) DEFAULT '' NOT NULL,
+                    order_num INTEGER DEFAULT 0 NOT NULL,
+                    is_active BOOLEAN DEFAULT TRUE NOT NULL,
+                    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP NOT NULL
+                );
+            """))
             await conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_code VARCHAR(10);"))
             await conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS reset_code_expires_at TIMESTAMP WITH TIME ZONE;"))
             await conn.execute(text("ALTER TABLE contact_messages ADD COLUMN IF NOT EXISTS sms_service_updates BOOLEAN DEFAULT FALSE NOT NULL;"))
