@@ -74,12 +74,17 @@ export default function TvAppSlideModal({
       }
       setIsUploadingImage(true);
       setErrorMsg(null);
-      const res = await uploadImageFile(file);
-      setIsUploadingImage(false);
-      if (res.success && res.url) {
-        setImageUrl(res.url);
-      } else {
-        setErrorMsg(res.detail || "Failed to upload image file.");
+      try {
+        const res = await uploadImageFile(file);
+        if (res.success && res.url) {
+          setImageUrl(res.url);
+        } else {
+          setErrorMsg(res.detail || "Failed to upload image file.");
+        }
+      } catch (err: any) {
+        setErrorMsg(err?.message || "Failed to upload image file.");
+      } finally {
+        setIsUploadingImage(false);
       }
     }
   };

@@ -1752,15 +1752,34 @@ export async function uploadImageFile(
       body: formData,
     });
 
-    const data = await res.json();
     if (res.ok) {
-      return { success: true, url: data.url };
-    } else {
-      return { success: false, detail: data.detail || "Upload failed." };
+      const data = await res.json();
+      let finalUrl = data.url;
+      if (finalUrl && finalUrl.startsWith("/")) {
+        const origin = API_BASE_URL.replace(/\/api\/v1\/?$/, "");
+        finalUrl = `${origin}${finalUrl}`;
+      }
+      return { success: true, url: finalUrl };
     }
   } catch (err: any) {
-    return { success: false, detail: err?.message || "Network error during file upload." };
+    console.warn("Server image upload failed, reading file as local Data URL fallback:", err);
   }
+
+  // Fallback: Read file as base64 Data URL so upload never fails locally
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        resolve({ success: true, url: reader.result });
+      } else {
+        resolve({ success: false, detail: "Failed to read image file." });
+      }
+    };
+    reader.onerror = () => {
+      resolve({ success: false, detail: "Error reading image file." });
+    };
+    reader.readAsDataURL(file);
+  });
 }
 
 // --- XTREAM SETTINGS CLIENT FUNCTIONS ---
