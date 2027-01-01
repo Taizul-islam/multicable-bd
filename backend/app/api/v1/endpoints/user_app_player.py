@@ -322,7 +322,7 @@ async def _handle_device_connect(
         active_count = active_other_count + 1
 
     active_count = max(1, active_count)
-    welcome_msg = "Playlist already connected on this device" if already_connected else "Welcome to Proyazan Media"
+    welcome_msg = "Welcome to Proyazan Media"
 
     days_rem = max(0, (sub.expires_at - now).days) if (sub and sub.expires_at) else 365
 

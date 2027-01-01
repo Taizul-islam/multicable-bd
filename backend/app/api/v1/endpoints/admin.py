@@ -1190,6 +1190,31 @@ async def get_admin_subscriptions(db: AsyncSession = Depends(get_db)):
     try:
         result = await db.execute(select(UserSubscription).order_by(UserSubscription.id.desc()))
         subs = result.scalars().all()
+        now = datetime.now(timezone.utc)
+        dirty = False
+
+        for s in subs:
+            if s.expires_at:
+                e_dt = s.expires_at
+                if e_dt.tzinfo is None:
+                    e_dt = e_dt.replace(tzinfo=timezone.utc)
+                if e_dt < now:
+                    if s.is_active or s.status != "Expired":
+                        s.is_active = False
+                        s.status = "Expired"
+                        dirty = True
+                else:
+                    if not s.is_active and s.status != "Suspended":
+                        s.is_active = True
+                        s.status = "Active"
+                        dirty = True
+
+        if dirty:
+            try:
+                await db.commit()
+            except Exception:
+                await db.rollback()
+
         return [
             UserSubscriptionItem(
                 id=s.id,
@@ -1204,7 +1229,7 @@ async def get_admin_subscriptions(db: AsyncSession = Depends(get_db)):
                 expires_at=s.expires_at.isoformat() if s.expires_at else "",
                 auto_renew=s.auto_renew,
                 is_active=s.is_active,
-                status=s.status,
+                status=s.status or ("Active" if s.is_active else "Expired"),
                 xtream_username=s.xtream_username,
                 xtream_password=s.xtream_password,
                 server_url=s.server_url,
@@ -1358,45 +1383,70 @@ async def assign_user_subscription(
     user_email = user.email if user else f"user{payload.user_id}@multicablebd.com"
 
     now = datetime.now(timezone.utc)
-    expiry = now + timedelta(days=30 * payload.duration_months)
 
-    xtream_username = payload.xtream_username or (user.email.split("@")[0] if user and user.email else f"user{payload.user_id}")
-    xtream_password = payload.xtream_password or f"{100000 + payload.user_id}"
-    server_url = payload.server_url or "https://apimedia.proyazan.com"
-    max_connections = payload.max_connections or plan.devices_count
+    # Check if user already has an existing subscription record
+    existing_subs_res = await db.execute(
+        select(UserSubscription)
+        .where(
+            (UserSubscription.user_id == payload.user_id) | (UserSubscription.user_email == user_email)
+        )
+        .order_by(UserSubscription.id.desc())
+    )
+    existing_subs = list(existing_subs_res.scalars().all())
+    existing_sub = existing_subs[0] if existing_subs else None
 
-    new_sub = UserSubscription(
-        user_id=payload.user_id,
-        user_name=user_name,
-        user_email=user_email,
-        plan_id=plan.id,
-        plan_name=plan.name,
-        devices_count=plan.devices_count,
-        price=plan.price,
-        started_at=now,
-        expires_at=expiry,
-        auto_renew=payload.auto_renew,
-        is_active=True,
-        xtream_username=xtream_username,
-        xtream_password=xtream_password,
-        server_url=server_url,
-        max_connections=max_connections,
+    # Calculate start & expiry: extend from unexpired end date if available
+    start_dt = now
+    if existing_sub and existing_sub.expires_at:
+        e_dt = existing_sub.expires_at
+        if e_dt.tzinfo is None:
+            e_dt = e_dt.replace(tzinfo=timezone.utc)
+        if e_dt > now:
+            start_dt = e_dt
+
+    expiry = start_dt + timedelta(days=30 * payload.duration_months)
+
+    # Preserve existing Xtream username & password if not explicitly overridden
+    default_u = (
+        existing_sub.xtream_username
+        if existing_sub and existing_sub.xtream_username
+        else (user_email.split("@")[0] if user_email else f"user{payload.user_id}")
+    )
+    default_p = (
+        existing_sub.xtream_password
+        if existing_sub and existing_sub.xtream_password
+        else f"{100000 + payload.user_id}"
     )
 
-    try:
-        db.add(new_sub)
-        plan.active_subscribers = (plan.active_subscribers or 0) + 1
-        await db.commit()
-        await db.refresh(new_sub)
-    except Exception as sub_err:
-        logger.warning(f"UserSubscription sequence conflict ({sub_err}), resetting subscriptions_id_seq and retrying...")
-        await db.rollback()
-        try:
-            await db.execute(text("SELECT setval('subscriptions_id_seq', (SELECT COALESCE(MAX(id), 0) FROM subscriptions));"))
-            await db.commit()
-        except Exception:
-            pass
+    xtream_username = payload.xtream_username.strip() if payload.xtream_username else default_u
+    xtream_password = payload.xtream_password.strip() if payload.xtream_password else default_p
+    server_url = payload.server_url.strip() if payload.server_url else "https://apimedia.proyazan.com"
+    max_connections = payload.max_connections or plan.devices_count
 
+    if existing_sub:
+        existing_sub.plan_id = plan.id
+        existing_sub.plan_name = plan.name
+        existing_sub.devices_count = plan.devices_count
+        existing_sub.price = plan.price
+        existing_sub.started_at = now
+        existing_sub.expires_at = expiry
+        existing_sub.auto_renew = payload.auto_renew
+        existing_sub.is_active = True
+        existing_sub.status = "Active"
+        existing_sub.xtream_username = xtream_username
+        existing_sub.xtream_password = xtream_password
+        existing_sub.server_url = server_url
+        existing_sub.max_connections = max_connections
+
+        # Update all other old subscription lines for this user
+        for old_s in existing_subs[1:]:
+            old_s.is_active = True
+            old_s.status = "Active"
+
+        await db.commit()
+        await db.refresh(existing_sub)
+        sub_to_return = existing_sub
+    else:
         new_sub = UserSubscription(
             user_id=payload.user_id,
             user_name=user_name,
@@ -1409,32 +1459,69 @@ async def assign_user_subscription(
             expires_at=expiry,
             auto_renew=payload.auto_renew,
             is_active=True,
+            status="Active",
             xtream_username=xtream_username,
             xtream_password=xtream_password,
             server_url=server_url,
             max_connections=max_connections,
         )
-        db.add(new_sub)
-        await db.commit()
-        await db.refresh(new_sub)
+
+        try:
+            db.add(new_sub)
+            plan.active_subscribers = (plan.active_subscribers or 0) + 1
+            await db.commit()
+            await db.refresh(new_sub)
+        except Exception as sub_err:
+            logger.warning(f"UserSubscription sequence conflict ({sub_err}), resetting subscriptions_id_seq and retrying...")
+            await db.rollback()
+            try:
+                await db.execute(text("SELECT setval('subscriptions_id_seq', (SELECT COALESCE(MAX(id), 0) FROM subscriptions));"))
+                await db.commit()
+            except Exception:
+                pass
+
+            new_sub = UserSubscription(
+                user_id=payload.user_id,
+                user_name=user_name,
+                user_email=user_email,
+                plan_id=plan.id,
+                plan_name=plan.name,
+                devices_count=plan.devices_count,
+                price=plan.price,
+                started_at=now,
+                expires_at=expiry,
+                auto_renew=payload.auto_renew,
+                is_active=True,
+                status="Active",
+                xtream_username=xtream_username,
+                xtream_password=xtream_password,
+                server_url=server_url,
+                max_connections=max_connections,
+            )
+            db.add(new_sub)
+            await db.commit()
+            await db.refresh(new_sub)
+
+        sub_to_return = new_sub
 
     return UserSubscriptionItem(
-        id=new_sub.id,
-        user_id=new_sub.user_id,
-        user_name=new_sub.user_name,
-        user_email=new_sub.user_email,
-        plan_id=new_sub.plan_id,
-        plan_name=new_sub.plan_name,
-        devices_count=new_sub.devices_count,
-        price=new_sub.price,
-        started_at=new_sub.started_at.isoformat() if new_sub.started_at else "",
-        expires_at=new_sub.expires_at.isoformat() if new_sub.expires_at else "",
-        auto_renew=new_sub.auto_renew,
-        is_active=new_sub.is_active,
-        xtream_username=new_sub.xtream_username,
-        xtream_password=new_sub.xtream_password,
-        server_url=new_sub.server_url,
-        max_connections=new_sub.max_connections,
+        id=sub_to_return.id,
+        user_id=sub_to_return.user_id,
+        user_name=sub_to_return.user_name,
+        user_email=sub_to_return.user_email,
+        plan_id=sub_to_return.plan_id,
+        plan_name=sub_to_return.plan_name,
+        devices_count=sub_to_return.devices_count,
+        price=sub_to_return.price,
+        started_at=sub_to_return.started_at.isoformat() if sub_to_return.started_at else "",
+        expires_at=sub_to_return.expires_at.isoformat() if sub_to_return.expires_at else "",
+        auto_renew=sub_to_return.auto_renew,
+        is_active=sub_to_return.is_active,
+        status=sub_to_return.status or "Active",
+        xtream_username=sub_to_return.xtream_username,
+        xtream_password=sub_to_return.xtream_password,
+        server_url=sub_to_return.server_url,
+        max_connections=sub_to_return.max_connections,
     )
 
 
