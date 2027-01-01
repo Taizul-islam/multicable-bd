@@ -1091,48 +1091,20 @@ async def get_user_full_details(user_id: int, db: AsyncSession = Depends(get_db)
         if not active_sub_item and is_sub_active:
             active_sub_item = item
 
-    # Device sessions
+    # Fetch all connected devices matching user.id or user.email
     devs: List[UserDeviceSession] = []
     try:
         devs_res = await db.execute(
             select(UserDeviceSession)
-            .where(UserDeviceSession.user_id == user.id)
-            .order_by(UserDeviceSession.last_ping_at.desc())
+            .where(
+                (UserDeviceSession.user_id == user.id) |
+                (UserDeviceSession.user_email == user.email)
+            )
+            .order_by(UserDeviceSession.id.desc())
         )
         devs = list(devs_res.scalars().all())
-
-        if not devs and user.email:
-            devs_res2 = await db.execute(
-                select(UserDeviceSession)
-                .where(func.lower(UserDeviceSession.user_email) == user.email.lower().strip())
-                .order_by(UserDeviceSession.last_ping_at.desc())
-            )
-            devs = list(devs_res2.scalars().all())
-    except Exception as dev_err:
-        logger.warning(f"Error querying UserDeviceSession ORM: {dev_err}")
-        try:
-            raw_res = await db.execute(
-                text("SELECT id, user_id, user_email, device_id, device_name, device_type, ip_address, is_active, last_ping_at, created_at FROM user_device_sessions WHERE user_id = :uid OR LOWER(user_email) = :uemail ORDER BY id DESC"),
-                {"uid": user.id, "uemail": user.email.lower().strip()}
-            )
-            rows = raw_res.fetchall()
-            devs = [
-                UserDeviceSession(
-                    id=r[0],
-                    user_id=r[1],
-                    user_email=r[2],
-                    device_id=r[3],
-                    device_name=r[4],
-                    device_type=r[5],
-                    ip_address=r[6],
-                    is_active=r[7],
-                    last_ping_at=r[8],
-                    created_at=r[9],
-                )
-                for r in rows
-            ]
-        except Exception as raw_err:
-            logger.error(f"Error querying raw user_device_sessions: {raw_err}")
+    except Exception as e:
+        logger.warning(f"Error fetching device sessions for user {user.id}: {e}")
 
     dev_items = [
         UserDeviceSessionItem(
