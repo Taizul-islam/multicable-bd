@@ -1738,14 +1738,79 @@ export async function deleteSupportedDevice(
   }
 }
 
-// --- FILE UPLOAD CLIENT FUNCTION ---
+// --- FILE UPLOAD CLIENT FUNCTION WITH AUTO-COMPRESSION ---
+
+function compressImageFile(file: File, maxWidth = 1920, maxHeight = 1080, quality = 0.85): Promise<File> {
+  return new Promise((resolve) => {
+    if (typeof window === "undefined" || file.type === "image/svg+xml" || file.size <= 300 * 1024) {
+      resolve(file);
+      return;
+    }
+
+    const img = document.createElement("img");
+    const reader = new FileReader();
+
+    reader.onload = (e) => {
+      img.src = e.target?.result as string;
+    };
+
+    img.onload = () => {
+      let width = img.width;
+      let height = img.height;
+
+      if (width > maxWidth || height > maxHeight) {
+        if (width / height > maxWidth / maxHeight) {
+          height = Math.round((height * maxWidth) / width);
+          width = maxWidth;
+        } else {
+          width = Math.round((width * maxHeight) / height);
+          height = maxHeight;
+        }
+      }
+
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        resolve(file);
+        return;
+      }
+
+      ctx.drawImage(img, 0, 0, width, height);
+
+      canvas.toBlob(
+        (blob) => {
+          if (blob) {
+            const compressedFile = new File([blob], file.name.replace(/\.[^/.]+$/, ".jpg"), {
+              type: "image/jpeg",
+              lastModified: Date.now(),
+            });
+            resolve(compressedFile);
+          } else {
+            resolve(file);
+          }
+        },
+        "image/jpeg",
+        quality
+      );
+    };
+
+    img.onerror = () => resolve(file);
+    reader.readAsDataURL(file);
+  });
+}
 
 export async function uploadImageFile(
   file: File
 ): Promise<{ success: boolean; url?: string; detail?: string }> {
   try {
+    // Automatically compress image client-side to fit within server 1MB Nginx limit
+    const uploadFile = await compressImageFile(file);
+
     const formData = new FormData();
-    formData.append("file", file);
+    formData.append("file", uploadFile);
 
     const res = await fetch(`${API_BASE_URL}/admin/upload`, {
       method: "POST",
@@ -1760,26 +1825,22 @@ export async function uploadImageFile(
         finalUrl = `${origin}${finalUrl}`;
       }
       return { success: true, url: finalUrl };
+    } else {
+      const errText = await res.text();
+      let detail = "Upload failed.";
+      if (res.status === 413) {
+        detail = "Image file is too large for server. Please select a smaller image.";
+      } else {
+        try {
+          const parsed = JSON.parse(errText);
+          detail = parsed.detail || detail;
+        } catch {}
+      }
+      return { success: false, detail };
     }
   } catch (err: any) {
-    console.warn("Server image upload failed, reading file as local Data URL fallback:", err);
+    return { success: false, detail: err?.message || "Network error during file upload." };
   }
-
-  // Fallback: Read file as base64 Data URL so upload never fails locally
-  return new Promise((resolve) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === "string") {
-        resolve({ success: true, url: reader.result });
-      } else {
-        resolve({ success: false, detail: "Failed to read image file." });
-      }
-    };
-    reader.onerror = () => {
-      resolve({ success: false, detail: "Error reading image file." });
-    };
-    reader.readAsDataURL(file);
-  });
 }
 
 // --- XTREAM SETTINGS CLIENT FUNCTIONS ---
