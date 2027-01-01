@@ -681,19 +681,13 @@ export async function updateAdminUserStatus(
     if (res.ok) {
       const updatedUser = await res.json();
       return { success: true, user: updatedUser };
+    } else {
+      const errorData = await res.json();
+      return { success: false, message: errorData.detail || "Failed to update user status." };
     }
-  } catch {
-    // Fallback mode
+  } catch (err: any) {
+    return { success: false, message: err?.message || "Network error during user status update." };
   }
-
-  const existing = INITIAL_MOCK_USERS.find((u) => u.id === userId);
-  if (existing) {
-    if (params.is_active !== undefined) existing.is_active = params.is_active;
-    if (params.is_admin !== undefined) existing.is_admin = params.is_admin;
-    return { success: true, user: { ...existing } };
-  }
-
-  return { success: false, message: "User not found" };
 }
 
 export async function deleteAdminUser(

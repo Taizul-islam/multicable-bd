@@ -109,18 +109,24 @@ export default function UsersManagementPage() {
   const handleToggleUserActive = async (user: AdminUser) => {
     const newStatus = !user.is_active;
     const res = await updateAdminUserStatus(user.id, { is_active: newStatus });
-    if (res.success) {
-      setUsers((prev) => prev.map((u) => (u.id === user.id ? { ...u, is_active: newStatus } : u)));
-      setStatusMessage(`User ${user.email} set to ${newStatus ? "Active" : "Suspended"}`);
+    if (res.success && res.user) {
+      const updatedUser = res.user;
+      setUsers((prev) => prev.map((u) => (u.id === updatedUser.id ? updatedUser : u)));
+      setStatusMessage(`User ${updatedUser.email} set to ${updatedUser.is_active ? "Active" : "Suspended"}`);
+    } else {
+      alert(res.message || "Failed to update user active status.");
     }
   };
 
   const handleToggleUserAdmin = async (user: AdminUser) => {
     const newAdmin = !user.is_admin;
     const res = await updateAdminUserStatus(user.id, { is_admin: newAdmin });
-    if (res.success) {
-      setUsers((prev) => prev.map((u) => (u.id === user.id ? { ...u, is_admin: newAdmin } : u)));
-      setStatusMessage(`User ${user.email} ${newAdmin ? "granted Admin rights" : "demoted to Customer"}`);
+    if (res.success && res.user) {
+      const updatedUser = res.user;
+      setUsers((prev) => prev.map((u) => (u.id === updatedUser.id ? updatedUser : u)));
+      setStatusMessage(`User ${updatedUser.email} ${updatedUser.is_admin ? "granted Admin rights" : "demoted to Customer"}`);
+    } else {
+      alert(res.message || "Failed to update user role.");
     }
   };
 
