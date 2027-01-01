@@ -33,6 +33,40 @@ export default function SubscriptionsManagementPage() {
   const [viewingUserId, setViewingUserId] = useState<number | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
+  // Filters State
+  const [searchTerm, setSearchTerm] = useState("");
+  const [planFilter, setPlanFilter] = useState<string>("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "expired">("all");
+
+  const uniquePlanNames = Array.from(
+    new Set([
+      ...plans.map((p) => p.name),
+      ...subscriptions.map((s) => s.plan_name),
+    ].filter(Boolean))
+  );
+
+  const filteredSubscriptions = subscriptions.filter((sub) => {
+    const q = searchTerm.toLowerCase().trim();
+    const matchesSearch =
+      !q ||
+      sub.user_name.toLowerCase().includes(q) ||
+      sub.user_email.toLowerCase().includes(q) ||
+      (sub.xtream_username && sub.xtream_username.toLowerCase().includes(q));
+
+    const matchesPlan =
+      planFilter === "all" ||
+      sub.plan_name.toLowerCase() === planFilter.toLowerCase();
+
+    const matchesStatus =
+      statusFilter === "all"
+        ? true
+        : statusFilter === "active"
+        ? sub.is_active
+        : !sub.is_active;
+
+    return matchesSearch && matchesPlan && matchesStatus;
+  });
+
   useEffect(() => {
     loadData();
   }, []);
@@ -205,6 +239,51 @@ export default function SubscriptionsManagementPage() {
               Package Plans ({plans.length})
             </button>
           </div>
+
+          {/* Filters Bar */}
+          {activeSubTab === "active" && (
+            <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-900/90 p-3 rounded-2xl border border-slate-800">
+              <div className="relative flex-1 min-w-[200px]">
+                <input
+                  type="text"
+                  placeholder="Search subscriber, email, xtream user..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-medium text-slate-200 focus:outline-none focus:ring-2 focus:ring-[#00a3da]"
+                />
+                <svg className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {/* Filter by Plan */}
+                <select
+                  value={planFilter}
+                  onChange={(e) => setPlanFilter(e.target.value)}
+                  className="px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-bold focus:outline-none focus:ring-2 focus:ring-[#00a3da]"
+                >
+                  <option value="all">ALL PLANS</option>
+                  {uniquePlanNames.map((pName) => (
+                    <option key={pName} value={pName}>
+                      {pName}
+                    </option>
+                  ))}
+                </select>
+
+                {/* Filter by Status */}
+                <select
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value as any)}
+                  className="px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white font-bold focus:outline-none focus:ring-2 focus:ring-[#00a3da]"
+                >
+                  <option value="all">ALL STATUSES</option>
+                  <option value="active">ACTIVE ONLY</option>
+                  <option value="expired">EXPIRED ONLY</option>
+                </select>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Content Area */}
@@ -334,14 +413,14 @@ export default function SubscriptionsManagementPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-800/60 font-medium text-slate-200">
-                      {subscriptions.length === 0 ? (
+                      {filteredSubscriptions.length === 0 ? (
                         <tr>
                           <td colSpan={6} className="py-12 text-center text-slate-400 uppercase tracking-widest font-bold">
-                            No active customer subscriptions assigned yet.
+                            No matching customer subscriptions found.
                           </td>
                         </tr>
                       ) : (
-                        subscriptions.map((sub) => (
+                        filteredSubscriptions.map((sub) => (
                           <tr key={sub.id} className="hover:bg-slate-800/60 transition-colors">
                             <td className="py-4 px-5">
                               <button

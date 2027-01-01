@@ -26,7 +26,7 @@ export default function AssignPlanModal({
   const [selectedUserId, setSelectedUserId] = useState<number>(users[0]?.id || 1);
   const [selectedPlanId, setSelectedPlanId] = useState<number>(plans[0]?.id || 1);
   const [durationMonths, setDurationMonths] = useState<number>(1);
-  const [autoRenew, setAutoRenew] = useState<boolean>(true);
+  const [autoRenew] = useState<boolean>(false);
 
   // Searchable Dropdown State
   const [userSearchQuery, setUserSearchQuery] = useState("");
@@ -263,14 +263,18 @@ export default function AssignPlanModal({
             </div>
 
             <div className="flex items-center pt-5">
-              <label className="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-700">
+              <label className="flex items-center gap-2 cursor-not-allowed text-xs font-bold text-slate-400 select-none">
                 <input
                   type="checkbox"
-                  checked={autoRenew}
-                  onChange={(e) => setAutoRenew(e.target.checked)}
-                  className="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500 border-slate-300"
+                  disabled
+                  checked={false}
+                  onChange={() => {}}
+                  className="w-4 h-4 rounded text-slate-400 border-slate-300 bg-slate-100 cursor-not-allowed"
                 />
-                <span>Enable Auto-Renewal</span>
+                <div className="flex flex-col">
+                  <span className="text-slate-500">Enable Auto-Renewal</span>
+                  <span className="text-[9px] font-normal text-slate-400">(Disabled for manual admin assignments)</span>
+                </div>
               </label>
             </div>
           </div>
