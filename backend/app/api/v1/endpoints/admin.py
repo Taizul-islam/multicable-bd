@@ -2294,21 +2294,29 @@ async def upload_admin_file(file: UploadFile = File(...)):
             detail=f"File extension '{ext}' is not supported. Allowed: {', '.join(allowed_extensions)}",
         )
 
-    # Base directory relative to website root
-    base_dir = os.path.abspath(
-        os.path.join(os.path.dirname(__file__), "..", "..", "..", "..", "..")
-    )
-    upload_dir = os.path.join(base_dir, "public", "images", "uploads")
-    os.makedirs(upload_dir, exist_ok=True)
+    # Base directories for backend and website static uploads
+    app_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+    backend_upload_dir = os.path.join(app_dir, "public", "images", "uploads")
+    os.makedirs(backend_upload_dir, exist_ok=True)
+
+    project_root = os.path.abspath(os.path.join(app_dir, ".."))
+    website_upload_dir = os.path.join(project_root, "website", "public", "images", "uploads")
+    os.makedirs(website_upload_dir, exist_ok=True)
 
     timestamp = int(datetime.now(timezone.utc).timestamp())
     clean_base = re.sub(r"[^\w-]", "", os.path.splitext(file.filename)[0].lower())
     clean_filename = f"{clean_base}_{timestamp}{ext}"
-    target_filepath = os.path.join(upload_dir, clean_filename)
+
+    target_backend_filepath = os.path.join(backend_upload_dir, clean_filename)
+    target_website_filepath = os.path.join(website_upload_dir, clean_filename)
 
     try:
-        with open(target_filepath, "wb") as buffer:
+        with open(target_backend_filepath, "wb") as buffer:
             shutil.copyfileobj(file.file, buffer)
+        try:
+            shutil.copyfile(target_backend_filepath, target_website_filepath)
+        except Exception as copy_err:
+            logger.warning(f"Could not copy upload file to website dir: {copy_err}")
     except Exception as e:
         logger.error(f"Error saving uploaded image file: {e}")
         raise HTTPException(status_code=500, detail="Failed to save image file on server.")

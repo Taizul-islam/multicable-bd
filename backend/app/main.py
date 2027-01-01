@@ -1,5 +1,7 @@
+import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from app.core.config import settings
 from app.core.database import init_db
 from app.api.v1.router import api_router
@@ -34,6 +36,15 @@ app.include_router(api_router, prefix=settings.API_V1_STR)
 # Include root User App Player API router for player_api.php compatibility
 from app.api.v1.endpoints import user_app_player
 app.include_router(user_app_player.router, tags=["User App Player API"])
+
+# Mount static file directories for uploaded images (/images/uploads and /images)
+base_backend_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+uploads_dir = os.path.join(base_backend_dir, "public", "images", "uploads")
+images_dir = os.path.join(base_backend_dir, "public", "images")
+os.makedirs(uploads_dir, exist_ok=True)
+
+app.mount("/images/uploads", StaticFiles(directory=uploads_dir), name="images_uploads")
+app.mount("/images", StaticFiles(directory=images_dir), name="images_static")
 
 
 @app.get("/", include_in_schema=False)
