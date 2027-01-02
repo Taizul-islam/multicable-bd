@@ -774,6 +774,18 @@ export async function disconnectAdminDeviceSession(sessionId: number): Promise<b
   }
 }
 
+export async function toggleAdminDeviceSessionStatus(sessionId: number): Promise<boolean> {
+  try {
+    let res = await fetch(`${API_BASE_URL}/admin/users/device-sessions/${sessionId}/toggle`, { method: "POST" });
+    if (!res.ok) {
+      res = await fetch(`${API_BASE_URL}/admin/users/device-sessions/${sessionId}/status`, { method: "PATCH" });
+    }
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
 // --- PLANS & SUBSCRIPTION CLIENT FUNCTIONS ---
 
 export async function fetchAdminPlans(): Promise<AdminPlan[]> {

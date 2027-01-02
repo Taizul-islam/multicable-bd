@@ -8,6 +8,7 @@ import {
   UserFullDetailsData,
   fetchUserFullDetails,
   disconnectAdminDeviceSession,
+  toggleAdminDeviceSessionStatus,
 } from "@/utils/adminApi";
 
 interface UserDetailsModalProps {
@@ -64,8 +65,8 @@ export default function UserDetailsModal({
   const user = details?.user;
   const activeSub = details?.active_subscription || details?.subscriptions[0];
   const subscriptions = details?.subscriptions || [];
-  const rawDevices = details?.device_sessions || [];
-  const devices = rawDevices.filter((d) => d.is_active);
+  const allDevices = details?.device_sessions || [];
+  const activeDevices = allDevices.filter((d) => d.is_active);
 
   const handleCopy = (text: string, label: string) => {
     navigator.clipboard.writeText(text);
@@ -73,9 +74,9 @@ export default function UserDetailsModal({
     setTimeout(() => setCopiedField(null), 2000);
   };
 
-  const handleDisconnectDevice = async (sessionId: number) => {
+  const handleToggleDeviceStatus = async (sessionId: number) => {
     setDisconnectingId(sessionId);
-    const ok = await disconnectAdminDeviceSession(sessionId);
+    const ok = await toggleAdminDeviceSessionStatus(sessionId);
     setDisconnectingId(null);
     if (ok && userId) {
       loadFullDetails(userId);
@@ -167,9 +168,9 @@ export default function UserDetailsModal({
                 : "border-transparent text-slate-400 hover:text-white"
             }`}
           >
-            <span>📱 Connected Devices</span>
-            <span className="px-1.5 py-0.5 rounded-full bg-slate-800 text-slate-300 text-[10px] font-bold">
-              {devices.length}
+            <span>📱 Devices &amp; Sessions</span>
+            <span className="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 text-[10px] font-bold">
+              {activeDevices.length} / {allDevices.length}
             </span>
           </button>
         </div>
@@ -207,7 +208,7 @@ export default function UserDetailsModal({
 
                     <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800">
                       <span className="text-[10px] font-extrabold text-slate-400 uppercase tracking-wider block">Device Sessions</span>
-                      <span className="text-sm font-bold text-emerald-400 mt-1 block">{devices.length} Connected</span>
+                      <span className="text-sm font-bold text-emerald-400 mt-1 block">{activeDevices.length} Connected ({allDevices.length} Total)</span>
                     </div>
                   </div>
 
@@ -450,15 +451,15 @@ export default function UserDetailsModal({
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <h3 className="text-xs font-extrabold text-slate-300 uppercase tracking-wider">
-                      Live Active Device Sessions ({devices.length})
+                      Registered Device Sessions ({activeDevices.length} Connected / {allDevices.length} Total)
                     </h3>
                   </div>
 
-                  {devices.length === 0 ? (
+                  {allDevices.length === 0 ? (
                     <div className="py-16 text-center bg-slate-900/40 rounded-2xl border border-dashed border-slate-800 space-y-2">
                       <div className="text-3xl">📱</div>
                       <div className="text-xs font-extrabold text-slate-400 uppercase tracking-wider">
-                        No active streaming device sessions logged in for this account.
+                        No streaming device sessions registered for this account.
                       </div>
                     </div>
                   ) : (
@@ -470,11 +471,12 @@ export default function UserDetailsModal({
                             <th className="py-3 px-4">Type</th>
                             <th className="py-3 px-4">IP Address</th>
                             <th className="py-3 px-4">Last Activity</th>
+                            <th className="py-3 px-4">Status</th>
                             <th className="py-3 px-4 text-right">Action</th>
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-800/60 font-medium text-slate-200">
-                          {devices.map((d) => (
+                          {allDevices.map((d) => (
                             <tr key={d.id} className="hover:bg-slate-800/50 transition-colors">
                               <td className="py-3.5 px-4 font-bold text-white flex items-center gap-2">
                                 <span>📱</span> {d.device_name}
@@ -484,13 +486,34 @@ export default function UserDetailsModal({
                               <td className="py-3.5 px-4 font-mono text-slate-400 text-[11px]">
                                 {d.last_ping_at ? new Date(d.last_ping_at).toLocaleString() : "Recently"}
                               </td>
+                              <td className="py-3.5 px-4">
+                                {d.is_active ? (
+                                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[9px] font-black uppercase">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                                    CONNECTED
+                                  </span>
+                                ) : (
+                                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700 text-[9px] font-extrabold uppercase">
+                                    <span className="w-1.5 h-1.5 rounded-full bg-slate-500" />
+                                    DISCONNECTED
+                                  </span>
+                                )}
+                              </td>
                               <td className="py-3.5 px-4 text-right">
                                 <button
-                                  onClick={() => handleDisconnectDevice(d.id)}
+                                  onClick={() => handleToggleDeviceStatus(d.id)}
                                   disabled={disconnectingId === d.id}
-                                  className="px-3 py-1 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 border border-rose-500/30 font-extrabold text-[10px] uppercase tracking-wider cursor-pointer transition-all disabled:opacity-50"
+                                  className={`px-3 py-1 rounded-xl font-extrabold text-[10px] uppercase tracking-wider cursor-pointer transition-all border disabled:opacity-50 ${
+                                    d.is_active
+                                      ? "bg-rose-500/20 hover:bg-rose-500/30 text-rose-400 border-rose-500/30"
+                                      : "bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 border-emerald-500/30"
+                                  }`}
                                 >
-                                  {disconnectingId === d.id ? "Disconnecting..." : "Disconnect"}
+                                  {disconnectingId === d.id
+                                    ? "Processing..."
+                                    : d.is_active
+                                    ? "Disconnect"
+                                    : "Connect"}
                                 </button>
                               </td>
                             </tr>

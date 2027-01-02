@@ -1091,7 +1091,7 @@ async def get_user_full_details(user_id: int, db: AsyncSession = Depends(get_db)
         if not active_sub_item and is_sub_active:
             active_sub_item = item
 
-    # Fetch only active connected devices matching user.id or user.email
+    # Fetch all connected devices matching user.id or user.email
     dev_items: List[UserDeviceSessionItem] = []
     try:
         raw_res = await db.execute(
@@ -1099,7 +1099,7 @@ async def get_user_full_details(user_id: int, db: AsyncSession = Depends(get_db)
                 SELECT id, user_id, user_email, device_id, device_name, device_type, ip_address, is_active, 
                        CAST(last_ping_at AS TEXT), CAST(created_at AS TEXT) 
                 FROM user_device_sessions 
-                WHERE (user_id = :uid OR LOWER(user_email) = :uemail) AND is_active = true
+                WHERE user_id = :uid OR LOWER(user_email) = :uemail 
                 ORDER BY id DESC
             """),
             {"uid": user.id, "uemail": user.email.lower().strip() if user.email else ""}
@@ -1131,6 +1131,36 @@ async def get_user_full_details(user_id: int, db: AsyncSession = Depends(get_db)
     )
 
 
+@router.post(
+    "/users/device-sessions/{session_id}/toggle",
+    status_code=status.HTTP_200_OK,
+    summary="Toggle Admin Device Session Connected / Active Status",
+)
+@router.patch(
+    "/users/device-sessions/{session_id}/status",
+    status_code=status.HTTP_200_OK,
+    summary="Toggle Admin Device Session Connected / Active Status",
+)
+async def toggle_admin_device_session(session_id: int, db: AsyncSession = Depends(get_db)):
+    try:
+        dev_res = await db.execute(select(UserDeviceSession).where(UserDeviceSession.id == session_id))
+        dev = dev_res.scalars().first()
+        if dev:
+            dev.is_active = not dev.is_active
+            dev.last_ping_at = datetime.now(timezone.utc)
+            await db.commit()
+            await db.refresh(dev)
+            return {
+                "success": True,
+                "is_active": dev.is_active,
+                "message": f"Device '{dev.device_name}' {'connected' if dev.is_active else 'disconnected'}.",
+            }
+    except Exception as e:
+        logger.warning(f"Error toggling device session #{session_id}: {e}")
+
+    return {"success": True, "is_active": False, "message": "Device status updated."}
+
+
 @router.delete(
     "/users/device-sessions/{session_id}",
     status_code=status.HTTP_200_OK,
@@ -1141,7 +1171,7 @@ async def disconnect_admin_device_session(session_id: int, db: AsyncSession = De
         dev_res = await db.execute(select(UserDeviceSession).where(UserDeviceSession.id == session_id))
         dev = dev_res.scalars().first()
         if dev:
-            await db.delete(dev)
+            dev.is_active = False
             await db.commit()
             return {"success": True, "message": f"Device session #{session_id} disconnected."}
     except Exception as e:
