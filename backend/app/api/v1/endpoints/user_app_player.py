@@ -330,8 +330,30 @@ async def _handle_device_connect(
         days_rem = 3650
         exp_timestamp = "1893456000"
     else:
-        days_rem = max(0, (sub.expires_at - now).days) if (sub and sub.expires_at) else 365
-        exp_timestamp = str(int(sub.expires_at.timestamp())) if (sub and sub.expires_at) else "1893456000"
+        try:
+            if sub and sub.expires_at:
+                exp_dt = sub.expires_at
+                if exp_dt.tzinfo is None:
+                    exp_dt = exp_dt.replace(tzinfo=timezone.utc)
+                days_rem = max(0, (exp_dt - now).days)
+                exp_timestamp = str(int(exp_dt.timestamp()))
+            else:
+                days_rem = 365
+                exp_timestamp = "1893456000"
+        except Exception:
+            days_rem = 365
+            exp_timestamp = "1893456000"
+
+    try:
+        if sub and sub.started_at:
+            start_dt = sub.started_at
+            if start_dt.tzinfo is None:
+                start_dt = start_dt.replace(tzinfo=timezone.utc)
+            start_timestamp = str(int(start_dt.timestamp()))
+        else:
+            start_timestamp = "1700000000"
+    except Exception:
+        start_timestamp = "1700000000"
 
     user_info = {
         "username": sub_username,
@@ -345,7 +367,7 @@ async def _handle_device_connect(
         "exp_date": exp_timestamp,
         "is_trial": "0",
         "active_cons": str(active_count),
-        "created_at": str(int(sub.started_at.timestamp())) if (sub and sub.started_at) else "1700000000",
+        "created_at": start_timestamp,
         "max_connections": str(max_allowed),
         "allowed_output_formats": ["m3u8", "ts", "rtmp", "mp4"],
         "token": create_stream_token(sub_username, device_id=q_device_id),
