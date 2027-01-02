@@ -64,7 +64,8 @@ export default function UserDetailsModal({
   const user = details?.user;
   const activeSub = details?.active_subscription || details?.subscriptions[0];
   const subscriptions = details?.subscriptions || [];
-  const devices = details?.device_sessions || [];
+  const rawDevices = details?.device_sessions || [];
+  const devices = rawDevices.filter((d) => d.is_active);
 
   const handleCopy = (text: string, label: string) => {
     navigator.clipboard.writeText(text);

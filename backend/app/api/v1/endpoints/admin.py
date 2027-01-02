@@ -1091,7 +1091,7 @@ async def get_user_full_details(user_id: int, db: AsyncSession = Depends(get_db)
         if not active_sub_item and is_sub_active:
             active_sub_item = item
 
-    # Fetch all connected devices matching user.id or user.email (safe timestamp casting to avoid timezone parsing errors)
+    # Fetch only active connected devices matching user.id or user.email
     dev_items: List[UserDeviceSessionItem] = []
     try:
         raw_res = await db.execute(
@@ -1099,7 +1099,7 @@ async def get_user_full_details(user_id: int, db: AsyncSession = Depends(get_db)
                 SELECT id, user_id, user_email, device_id, device_name, device_type, ip_address, is_active, 
                        CAST(last_ping_at AS TEXT), CAST(created_at AS TEXT) 
                 FROM user_device_sessions 
-                WHERE user_id = :uid OR LOWER(user_email) = :uemail 
+                WHERE (user_id = :uid OR LOWER(user_email) = :uemail) AND is_active = true
                 ORDER BY id DESC
             """),
             {"uid": user.id, "uemail": user.email.lower().strip() if user.email else ""}
