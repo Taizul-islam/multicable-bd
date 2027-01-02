@@ -5,6 +5,8 @@ import AdminLayout from "@/components/AdminLayout";
 import PlanModal from "@/components/PlanModal";
 import AssignPlanModal from "@/components/AssignPlanModal";
 import UserDetailsModal from "@/components/UserDetailsModal";
+import UserModal from "@/components/UserModal";
+import SuspendUserModal from "@/components/SuspendUserModal";
 import { siteConfig } from "@/config/siteConfig";
 import {
   fetchAdminPlans,
@@ -14,6 +16,8 @@ import {
   rejectSubscription,
   assignUserSubscription,
   fetchAdminUsers,
+  updateAdminUser,
+  updateAdminUserStatus,
   AdminPlan,
   UserSubscription,
   AdminUser,
@@ -31,6 +35,10 @@ export default function SubscriptionsManagementPage() {
   const [editingPlan, setEditingPlan] = useState<AdminPlan | null>(null);
   const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
   const [viewingUserId, setViewingUserId] = useState<number | null>(null);
+  const [editingUser, setEditingUser] = useState<AdminUser | null>(null);
+  const [isUserModalOpen, setIsUserModalOpen] = useState(false);
+  const [suspendingUser, setSuspendingUser] = useState<AdminUser | null>(null);
+  const [assigningUser, setAssigningUser] = useState<AdminUser | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   // Filters State
@@ -168,6 +176,51 @@ export default function SubscriptionsManagementPage() {
       loadData();
     } else {
       throw new Error(res.message || "Failed to assign plan.");
+    }
+  };
+
+  const handleOpenEditUser = (user: AdminUser) => {
+    setEditingUser(user);
+    setIsUserModalOpen(true);
+  };
+
+  const handleSaveUser = async (formData: any) => {
+    if (editingUser) {
+      const res = await updateAdminUser(editingUser.id, formData);
+      if (res.success && res.user) {
+        setStatusMessage(`User account updated successfully.`);
+        loadData();
+      } else {
+        throw new Error(res.message || "Failed to update user");
+      }
+    }
+  };
+
+  const handleOpenSuspendUser = (user: AdminUser) => {
+    setSuspendingUser(user);
+  };
+
+  const handleSuspendConfirmed = async () => {
+    if (!suspendingUser) return;
+    const newStatus = !suspendingUser.is_active;
+    const res = await updateAdminUserStatus(suspendingUser.id, { is_active: newStatus });
+    if (res.success && res.user) {
+      setStatusMessage(`User ${res.user.email} set to ${res.user.is_active ? "Active" : "Suspended"}`);
+      setSuspendingUser(null);
+      loadData();
+    } else {
+      alert(res.message || "Failed to update user status.");
+    }
+  };
+
+  const handleToggleUserAdmin = async (user: AdminUser) => {
+    const newAdmin = !user.is_admin;
+    const res = await updateAdminUserStatus(user.id, { is_admin: newAdmin });
+    if (res.success && res.user) {
+      setStatusMessage(`User ${res.user.email} ${res.user.is_admin ? "granted Admin rights" : "demoted to Customer"}`);
+      loadData();
+    } else {
+      alert(res.message || "Failed to update user role.");
     }
   };
 
@@ -479,6 +532,7 @@ export default function SubscriptionsManagementPage() {
       />
 
       {/* Assign Plan Modal */}
+      {/* Assign Plan Modal */}
       <AssignPlanModal
         isOpen={isAssignModalOpen}
         onClose={() => setIsAssignModalOpen(false)}
@@ -486,12 +540,50 @@ export default function SubscriptionsManagementPage() {
         plans={plans}
         onAssign={handleAssignPlanSave}
       />
-      {/* User Details Modal */}
+
+      {/* User Details Modal with Action Buttons */}
       <UserDetailsModal
         isOpen={Boolean(viewingUserId)}
         onClose={() => setViewingUserId(null)}
         userId={viewingUserId}
+        onAssignPlan={(u) => setAssigningUser(u)}
+        onEditUser={(u) => handleOpenEditUser(u)}
+        onSuspendUser={(u) => handleOpenSuspendUser(u)}
+        onToggleAdmin={(u) => handleToggleUserAdmin(u)}
       />
+
+      {/* User Edit Modal */}
+      <UserModal
+        isOpen={isUserModalOpen}
+        onClose={() => setIsUserModalOpen(false)}
+        onSave={handleSaveUser}
+        userToEdit={editingUser}
+      />
+
+      {/* Suspend User Modal */}
+      {suspendingUser && (
+        <SuspendUserModal
+          isOpen={Boolean(suspendingUser)}
+          onClose={() => setSuspendingUser(null)}
+          onConfirm={handleSuspendConfirmed}
+          userToSuspend={suspendingUser}
+        />
+      )}
+
+      {/* Assign Plan Modal for User Details Modal Trigger */}
+      {assigningUser && (
+        <AssignPlanModal
+          isOpen={Boolean(assigningUser)}
+          onClose={() => setAssigningUser(null)}
+          users={users}
+          plans={plans}
+          preselectedUserId={assigningUser.id}
+          onAssign={async (params) => {
+            await handleAssignPlanSave(params);
+            setAssigningUser(null);
+          }}
+        />
+      )}
     </AdminLayout>
   );
 }
