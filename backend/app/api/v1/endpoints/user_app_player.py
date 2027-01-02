@@ -185,7 +185,7 @@ async def _handle_device_connect(
     device_name: Optional[str],
     db: AsyncSession
 ):
-    now = datetime.now(timezone.utc)
+    now = datetime.now().replace(tzinfo=None)
     sub_res = await db.execute(
         select(UserSubscription)
         .where(
@@ -494,11 +494,15 @@ async def _handle_stream_redirect(
         )
 
     # Check 4: Subscription Active Status & Expiration Check (Exempt for Admin accounts)
-    now = datetime.now(timezone.utc)
+    now = datetime.now().replace(tzinfo=None)
     is_admin_user = user_acct.is_admin
 
     if not is_admin_user:
-        if not sub.is_active or (sub.expires_at and sub.expires_at < now):
+        exp_dt = sub.expires_at
+        if exp_dt and exp_dt.tzinfo is not None:
+            exp_dt = exp_dt.replace(tzinfo=None)
+
+        if not sub.is_active or (exp_dt and exp_dt < now):
             logger.warning(f"⛔ STREAM BLOCKED (EXPIRED): User {sub_username} status={sub.status}, exp={sub.expires_at}")
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
